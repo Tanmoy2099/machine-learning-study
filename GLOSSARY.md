@@ -10,6 +10,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **AdaBoost** — the original boosting algorithm, which trains weak learners sequentially, reweighting examples after each round to emphasize the ones just misclassified, then combines all rounds into a weighted vote. See [Ensemble Methods](03-classical-ml/05-ensemble-methods.md).
 
+**Adam** — an optimizer that combines momentum's running mean of gradients with RMSProp's running mean of squared gradients, bias-corrects both, and updates `w ← w − α·m̂/(√v̂ + ε)`; the default first-choice optimizer for most neural networks. See [Optimizers](04-neural-networks/05-optimizers.md).
+
 **Adjusted Rand Index (ARI)** — a metric comparing two clusterings (typically a predicted one against known ground-truth labels) that corrects the raw agreement rate for the agreement expected by chance; 1.0 is a perfect match and 0.0 is chance-level agreement. See [Clustering](03-classical-ml/08-clustering.md).
 
 **Agglomerative Clustering** — a hierarchical clustering method that starts with every point as its own cluster and repeatedly merges the closest pair, producing a dendrogram of nested groupings. See [Clustering](03-classical-ml/08-clustering.md).
@@ -18,7 +20,11 @@ _This glossary is populated incrementally as each part of the book is written._
 
 ## B
 
+**Backpropagation** — the algorithm that computes the exact gradient of the loss with respect to every weight in a network via one forward pass and one backward pass, by applying the chain rule systematically from the output layer back to the input, reusing intermediate results. See [Backpropagation](04-neural-networks/02-backpropagation.md).
+
 **Bagging (Bootstrap Aggregating)** — an ensemble technique that trains many models in parallel on random bootstrap samples of the data and averages their predictions, cancelling out variance without changing bias. See [Ensemble Methods](03-classical-ml/05-ensemble-methods.md).
+
+**Batch Normalization** — a technique that normalizes a layer's pre-activations to zero mean and unit variance within each mini-batch, then applies a learned scale `γ` and shift `β`; it counters vanishing/exploding gradients and lets networks train at much greater depth. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
 
 **Bayes' Theorem** — the rule `P(A|B) = P(B|A)P(A)/P(B)` for updating a prior belief into a posterior belief after seeing evidence. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
@@ -41,6 +47,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Classification** — the supervised learning task in which the label is one of a finite set of categories, so the model predicts *which one* rather than *how much*. See [What Is Machine Learning](02-ml-foundations/01-what-is-machine-learning.md).
 
 **Clustering** — the unsupervised task of grouping unlabeled examples so that members of a group resemble one another more than they resemble members of other groups. See [What Is Machine Learning](02-ml-foundations/01-what-is-machine-learning.md).
+
+**Computational Graph** — a representation of a sequence of operations as nodes and edges, where each node's inputs are the outputs of earlier nodes; backpropagation traverses this graph backward, applying the chain rule at each node. See [Backpropagation](04-neural-networks/02-backpropagation.md).
 
 **Conditional Probability** — `P(A|B) = P(A and B)/P(B)`, the probability of *A* given that *B* is known to have happened. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
@@ -74,9 +82,11 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Dot Product** — the operation `u · v = Σ u_i v_i` that collapses two equal-length vectors into a single number representing a weighted total; geometrically it equals `||u|| ||v|| cos θ` and so measures similarity. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
+**Dropout** — a regularization technique that randomly zeroes each neuron's output with probability `p` on every training forward pass, rescaling survivors by `1/(1−p)` so the expected signal stays constant; dropout is simply turned off at evaluation time. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
+
 ## E
 
-**Early Stopping** — halting training at the point where validation error stops falling and begins to rise, the cheapest form of regularization. See [Bias, Variance, and Overfitting](02-ml-foundations/03-bias-variance-overfitting.md).
+**Early Stopping** — halting training at the point where validation error stops falling and begins to rise, the cheapest form of regularization; typically implemented by checkpointing the model with the best validation metric seen so far. See [Bias, Variance, and Overfitting](02-ml-foundations/03-bias-variance-overfitting.md) and [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
 
 **Eigenvalue** — the scalar *λ* by which a matrix stretches one of its eigenvectors, satisfying `Av = λv`. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
@@ -89,6 +99,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Entropy** — a measure, in bits, of how mixed a node's class labels are, `H = −Σ pᵢ log₂(pᵢ)`; it is zero for a pure node and maximal when classes are balanced, and decision trees split to reduce it. See [Decision Trees](03-classical-ml/04-decision-trees.md).
 
 **Expectation** — the long-run average value of a random variable, `E[X] = Σ x·P(X = x)` for a discrete variable. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
+
+**Exploding Gradient** — the growth of gradients toward very large values as they are multiplied backward through many layers each with a per-layer factor greater than 1, causing unstable or divergent training; the mirror-image failure of the vanishing gradient. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
 
 ## F
 
@@ -105,6 +117,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Gradient** — the vector of partial derivatives of a function, `∇f = [∂f/∂x₁, ..., ∂f/∂xₙ]`; it points in the direction of steepest ascent and its length is that steepest rate. See [Calculus](01-math-foundations/02-calculus.md).
 
 **Gradient Boosting** — a boosting variant that fits each new weak model to the residual errors (more generally, the negative gradient of the loss) of the current ensemble, allowing it to optimize any differentiable loss function. See [Ensemble Methods](03-classical-ml/05-ensemble-methods.md).
+
+**Gradient Clipping** — capping the magnitude of a computed gradient before it updates weights, most commonly by rescaling the whole gradient vector down to a fixed L2 norm when it exceeds a threshold, preserving direction while preventing exploding gradients from destabilizing training. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
 
 **Gradient Descent** — the iterative optimization procedure `w ← w − α∇L(w)`, which repeatedly steps against the gradient to reduce a loss function. See [Optimization Basics](01-math-foundations/04-optimization-basics.md).
 
@@ -140,7 +154,11 @@ _This glossary is populated incrementally as each part of the book is written._
 
 ## L
 
+**L1/L2 Regularization** — adding a penalty term to the loss proportional to the sum of absolute weights (L1/lasso) or squared weights (L2/ridge), scaled by `λ`; L2's gradient contribution `λw` makes it equivalent to weight decay, while L1's `λ·sign(w)` can drive weights to exactly zero. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
+
 **Label** — the output column a supervised model is trained to predict; also called the target, the response, or the dependent variable. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
+
+**Leaky ReLU** — the activation `LeakyReLU(z) = z` for `z > 0` and `αz` otherwise, with a small constant `α` (commonly `0.01`), fixing plain ReLU's zero gradient for negative inputs by giving it a small nonzero slope instead. See [Activation Functions](04-neural-networks/03-activation-functions.md).
 
 **Learning Curve** — a plot of training and validation error against the *number of training examples*, read to decide whether collecting more data would help. See [Bias, Variance, and Overfitting](02-ml-foundations/03-bias-variance-overfitting.md).
 
@@ -168,6 +186,10 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Min-Max Normalization** — the rescaling `x' = (x − min)/(max − min)` that maps a column onto `[0, 1]`; it is defined entirely by the two most extreme values, so a single outlier ruins it. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
 
+**MLP (Multilayer Perceptron)** — a network of stacked layers of perceptron-like units — an input layer, one or more hidden layers, and an output layer — where each hidden unit draws its own decision boundary and later layers combine them; the ancestor architecture of every neural network in this book. See [The Perceptron and the Multilayer Perceptron](04-neural-networks/01-perceptron-and-mlp.md).
+
+**Momentum** — an optimizer enhancement that accumulates a running "velocity" from past gradients, weighted so recent gradients count more, and steps by the velocity rather than the raw gradient, letting consistent directions build up speed. See [Optimizers](04-neural-networks/05-optimizers.md).
+
 **MSE** — mean squared error, `(1/n) Σ (yᵢ − ŷᵢ)²`; it penalizes large errors disproportionately and is in squared units, so RMSE (its square root) is what you report. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 ## N
@@ -192,6 +214,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **PCA (Principal Component Analysis)** — a linear dimensionality-reduction technique that rotates the data onto a new orthogonal set of axes, ordered by how much variance they capture, so that keeping only the first few retains most of the information while discarding the rest. See [Dimensionality Reduction](03-classical-ml/09-dimensionality-reduction.md).
 
+**Perceptron** — a simplified model of a neuron that computes a weighted sum of its inputs and fires (outputs 1) if the sum clears a threshold, else stays silent (outputs 0); Rosenblatt's 1958 learning algorithm updates its weights from misclassified examples but can only separate linearly separable data. See [The Perceptron and the Multilayer Perceptron](04-neural-networks/01-perceptron-and-mlp.md).
+
 **Precision** — `TP/(TP + FP)`, the fraction of the examples a model flagged as positive that really were positive; it divides by the *column* of the confusion matrix, which the model controls. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 **Probability Distribution** — the complete specification of how probability is spread across a random variable's possible values, given by a probability mass function for discrete variables and a probability density function for continuous ones. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
@@ -213,7 +237,11 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Reinforcement Learning** — learning without a fixed dataset, where an agent takes actions in an environment that returns rewards, and must find a policy maximizing total reward. See [What Is Machine Learning](02-ml-foundations/01-what-is-machine-learning.md).
 
+**ReLU (Rectified Linear Unit)** — the activation `ReLU(z) = max(0, z)`, with derivative exactly `1` for positive inputs and `0` for negative ones; its non-shrinking derivative largely sidesteps the vanishing gradient problem, making it the default activation for modern deep networks. See [Activation Functions](04-neural-networks/03-activation-functions.md).
+
 **RMSE** — root mean squared error, `√MSE`; it is in the same units as `y` and is always at least as large as MAE, with the gap measuring how uneven the errors are. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
+
+**RMSProp** — an optimizer that keeps a running average of squared gradients per parameter and divides that parameter's step by the square root of the average, automatically shrinking steps for parameters with a history of large gradients. See [Optimizers](04-neural-networks/05-optimizers.md).
 
 **ROC Curve** — the plot of true positive rate against false positive rate across every possible classification threshold; it is invariant to class balance and its area is the AUC. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
@@ -245,6 +273,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 ## T
 
+**Tanh** — the activation `tanh(z) = (e^z − e^{-z})/(e^z + e^{-z})`, a rescaling of sigmoid to the range `(−1, 1)` with derivative `1 − tanh²(z)`. See [Activation Functions](04-neural-networks/03-activation-functions.md).
+
 **Tensor** — an array of numbers with any number of indices, generalizing scalars (0), vectors (1), and matrices (2) to higher dimensions such as batches of images. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
 **Train/Validation/Test Split** — partitioning the data before any other step into a set used to fit parameters, a set used many times to choose models and hyperparameters, and a set touched exactly once to report an honest final number. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
@@ -259,6 +289,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 ## V
 
+**Vanishing Gradient** — the shrinkage of gradients toward zero as they are multiplied backward through many layers each with a per-layer derivative factor less than 1 (e.g., sigmoid's derivative is bounded by `0.25`), which for decades made deep networks nearly untrainable; ReLU-family activations largely avoid it. See [Activation Functions](04-neural-networks/03-activation-functions.md).
+
 **Variance** — the average squared distance of a random variable from its mean, `Var(X) = E[X²] − (E[X])²`, measuring how spread out its values are. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
 **Vector** — an ordered list of numbers, written in bold as **v**, representing either a data point or a set of model parameters, and picturable as an arrow in space. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
@@ -268,6 +300,8 @@ _This glossary is populated incrementally as each part of the book is written._
 ## W
 
 **WCSS (Within-Cluster Sum of Squares)** — the k-means objective, the total squared distance from every point to its assigned centroid, `Σᵢ ‖xᵢ − μ_{c(i)}‖²`; also called inertia in scikit-learn. It always decreases as `k` grows, which is why choosing `k` needs the elbow method or silhouette score rather than raw WCSS. See [Clustering](03-classical-ml/08-clustering.md).
+
+**Weight Decay** — the effect of L2 regularization rewritten as `w ← w(1−αλ) − α·∂L/∂w`: every update first multiplicatively shrinks each weight toward zero by a constant factor, before the usual gradient step is applied. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
 
 ## X
 ## Y
