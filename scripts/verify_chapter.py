@@ -80,8 +80,9 @@ def verify_chapter(path: str) -> list[str]:
         exercise_text = exercises_section.group(1)
         exercise_count = len(re.findall(r"^\d+\.", exercise_text, re.MULTILINE))
         # Check if any exercise contains a coding indicator
-        # Match exercise lines and check if they or following lines contain code markers or keywords
-        exercises = re.findall(r"^\d+\..*?(?=\n\d+\.|$)", exercise_text, re.MULTILINE | re.DOTALL)
+        # Split exercises on lookahead anchored to line-start numbered items
+        # This captures each exercise's FULL text including multi-line content (e.g., code fences on following lines)
+        exercises = re.split(r"\n(?=\d+\.)", exercise_text)
         for exercise in exercises:
             if re.search(r"```|coding|code|implement", exercise, re.IGNORECASE):
                 has_coding_exercise = True

@@ -170,8 +170,8 @@ def test_each_required_heading_individually_enforced(tmp_path, heading):
     assert any(heading in v for v in violations)
 
 
-def test_python_blocks_both_under_from_scratch_fails(tmp_path):
-    """Two python blocks both under From-Scratch Implementation with none under Library."""
+def test_missing_python_from_library_implementation(tmp_path):
+    """Missing python code block under Library Implementation (but has one under From-Scratch)."""
     content = make_valid_chapter().replace(
         textwrap.dedent(
             """
@@ -247,3 +247,38 @@ def test_missing_coding_exercise(tmp_path):
     violations = verify_chapter(str(path))
     # Should report missing a coding exercise
     assert any("coding exercise" in v.lower() for v in violations)
+
+
+def test_coding_exercise_with_fence_on_next_line(tmp_path):
+    """Four exercises where the fourth (coding) has a code fence on the line after the numbered item.
+
+    This tests the multi-line exercise extraction: the fourth exercise is purely conceptual text
+    on its own line, but the code fence is on the following line. The existing regex with
+    re.MULTILINE incorrectly stops at the first line break, dropping the fence from the match.
+    This test should pass after the fix (indicating that the fence is now properly captured).
+    """
+    content = make_valid_chapter().replace(
+        textwrap.dedent(
+            """
+            1. Conceptual question one?
+            2. Conceptual question two?
+            3. Conceptual question three?
+            4. Coding exercise one.
+            """
+        ).strip(),
+        textwrap.dedent(
+            """
+            1. Conceptual question one?
+            2. Conceptual question two?
+            3. Conceptual question three?
+            4. Write a function.
+            ```python
+            def foo(): pass
+            ```
+            """
+        ).strip(),
+    )
+    path = write_chapter(tmp_path, content)
+    violations = verify_chapter(str(path))
+    # Should NOT report missing a coding exercise because the fourth exercise contains a code fence
+    assert verify_chapter(str(path)) == []
