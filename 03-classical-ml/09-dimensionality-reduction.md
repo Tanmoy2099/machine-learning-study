@@ -210,7 +210,7 @@ C = [    2.0    160.0 ]
 
 **Step 2:** Total variance is now `2.0 + 20000.0 = 20002.0`, of which feature 2 supplies 99.99%.
 
-**Step 3:** The eigenvalues come out as `20003.28` and `1.72`, so the explained variance ratios are **0.999964 and 0.000036**, and PC1 is `[0.008000, 0.999968]` — essentially "just feature 2". **PCA has become a unit converter.** It reports that one direction explains 99.996% of the variance, which is true and completely uninformative.
+**Step 3:** The eigenvalues come out as `20001.28` and `0.71995` (they sum to the trace, `20002.0`), so the explained variance ratios are **0.999964 and 0.000036**, and PC1 is `[0.008000, 0.999968]` — essentially "just feature 2". **PCA has become a unit converter.** It reports that one direction explains 99.996% of the variance, which is true and completely uninformative.
 
 **Step 4:** Standardize instead — subtract each feature's mean and divide by its standard deviation, as in [Data, Features, and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md). Every column then has variance exactly 1, and the covariance matrix of standardized data *is* the **correlation matrix**:
 

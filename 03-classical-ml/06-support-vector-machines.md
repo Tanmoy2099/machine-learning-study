@@ -664,32 +664,33 @@ Two API notes. `SVC(kernel="linear")` and `LinearSVC` are *different implementat
 
    **Answer.**
 
-   *(a) By inspection.* The positives sit above the negatives. Scanning down from the positive cluster, the point closest to the negatives is **Q = (2,4)** — P is further left and R is further up-right. Scanning up from the negatives, the closest are **T = (2,2)** and, by symmetry along the `x₁ + x₂` diagonal, **U = (0,3)** — both have `x₁ + x₂ = 4`, while S has `x₁ + x₂ = 2`. So the candidates are **Q, T and U**, and the kerbs are the diagonals `x₁ + x₂ = 6` (through Q) and `x₁ + x₂ = 4` (through T and U).
+   *(a) By inspection — tentatively.* The positives sit above the negatives. Scanning down from the positive cluster, **Q = (2,4)** looks like the point closest to the negatives — P is further left and R is further up-right. Scanning up from the negatives, **S = (1,1)** and **T = (2,2)** both look close, with U = (0,3) looking further away. But this is exactly the unreliable step the exercise is testing: "looks close" is a judgment about position, not about the actual signed distance `y·f(x)`, and eyeballing a 2-D scatter plot is a poor substitute for computing it. Treat **P, Q, R, S, T, U** all as candidates until verified below — do not commit to an answer before Step (b)'s numbers are checked in Step (c)'s table.
 
-   *(b) Canonical form.* By the same symmetry argument as the chapter's worked example, `w = (c, c)`. Impose functional margin 1 on Q and on T:
-   - Q: `+1·(2c + 4c + b) = 1`, so `6c + b = 1`.
-   - T: `−1·(2c + 2c + b) = 1`, so `4c + b = −1`.
+   *(b) Solving for `w` and `b`.* Do not assume `w = (c, c)` by symmetry — nothing here guarantees the two classes are mirror images, and assuming it is exactly the mistake that produces a wrong answer. Instead, take three candidates that plausibly bound the street — **Q** from the positive side and **T, U** from the negative side — and impose functional margin exactly 1 on all three, solving for `w = (w₁, w₂)` and `b`:
+   - Q(2,4), class +1: `2w₁ + 4w₂ + b = 1`
+   - T(2,2), class −1: `−(2w₁ + 2w₂ + b) = 1`, i.e. `2w₁ + 2w₂ + b = −1`
+   - U(0,3), class −1: `−(3w₂ + b) = 1`, i.e. `3w₂ + b = −1`
 
-   Subtracting: `2c = 2`, so **`c = 1`** and `b = −1 − 4 = −5`. So **`w = (1, 1)`, `b = −5`**, and the boundary is `x₁ + x₂ = 5`.
+   Subtracting the T equation from the U equation: `(2w₁ + 2w₂ + b) − (3w₂ + b) = -1 - (-1) = 0`, so `2w₁ − w₂ = 0`, i.e. `w₂ = 2w₁`. Subtracting the T equation from the Q equation: `2w₂ = 2`, so `w₂ = 1` and hence `w₁ = 0.5`. From the U equation, `b = −1 − 3(1) = −4`. So **`w = (0.5, 1)`, `b = −4`**, and the boundary is `0.5x₁ + x₂ = 4`, i.e. `x₁ + 2x₂ = 8`.
 
-   *(c) Margin.* `||w|| = √2 = 1.4142`, so the margin is `2/1.4142 = **1.4142**` — which is `2/√2 = √2`, and matches the kerbs at `x₁+x₂ = 4` and `6` being two diagonal units apart.
+   *(c) Margin.* `||w|| = √(0.5² + 1²) = √1.25 = 1.1180`, so the margin is `2/1.1180 = **1.7889**`.
 
-   *Verification of all six points* with `f(x) = x₁ + x₂ − 5`:
+   *Verification of all six points* with `f(x) = 0.5x₁ + x₂ − 4`, confirmed against `sklearn.svm.SVC(kernel="linear", C=1e6)` fit on the same six points:
 
    | point | class | `f(x)` | `y·f(x)` | SV? |
    |---|---|---|---|---|
-   | P (1,5) | +1 | +1 | **1** | **YES** |
-   | Q (2,4) | +1 | +1 | **1** | **YES** |
-   | R (4,6) | +1 | +5 | 5 | no |
-   | S (1,1) | −1 | −3 | 3 | no |
-   | T (2,2) | −1 | −1 | **1** | **YES** |
-   | U (0,3) | −1 | −2 | **1** | **YES** |
+   | P (1,5) | +1 | 1.5 | 1.5 | no |
+   | Q (2,4) | +1 | 1.0 | **1** | **YES** |
+   | R (4,6) | +1 | 4.0 | 4.0 | no |
+   | S (1,1) | −1 | −2.5 | 2.5 | no |
+   | T (2,2) | −1 | −1.0 | **1** | **YES** |
+   | U (0,3) | −1 | −1.0 | **1** | **YES** |
 
-   **A correction, and the point of the exercise.** P = (1,5) also has `x₁ + x₂ = 6` and therefore *also* sits on the positive kerb — inspection missed it because "furthest left" is not the same as "furthest from the boundary". There are **four support vectors: P, Q, T and U.** Always verify inspection by computing `y·f(x)`; the eye judges the wrong distance.
+   **The point of the exercise.** S looked like a close negative point by eye — it is not; at `y·f(x) = 2.5` it sits well outside the margin. And T and U are *not* symmetric: `T` has `x₁ + x₂ = 4` while `U` has `x₁ + x₂ = 3` — the two negative-side kerb points are not mirror images of each other, which is exactly why assuming `w = (c, c)` fails here. There are **three support vectors: Q, T and U.** Always verify inspection by computing `y·f(x)`; the eye judges the wrong distance, and it is easy to be wrong in either direction — including a point (S) instead of excluding one, or excluding a point that should be included.
 
-   *(d) Deletion and movement.* Only **R and S** have `y·f(x) > 1`, so those two can be deleted with no effect whatsoever. Moving R from (4,6) to (40,60) gives `f = 95`, still far outside the margin, so **the model does not change at all** — an SVM is completely insensitive to a point moving *away* from the boundary. Move Q to (2, 3.5) instead and everything shifts, because Q is a support vector.
+   *(d) Deletion and movement.* **P, R and S** all have `y·f(x) > 1`, so those three can be deleted with no effect whatsoever — the model is fully determined by the three support vectors Q, T and U. Moving R from (4,6) to (40,60) gives `f = 0.5(40) + 60 − 4 = 76`, still far outside the margin, so **the model does not change at all** — an SVM is completely insensitive to a point moving *away* from the boundary. Move Q instead and everything shifts, because Q is a support vector.
 
-2. **Hinge loss and the meaning of `C`.** A linear SVM has learned `w = (1, 1)` and `b = −5` (the model from Exercise 1). Compute the hinge loss for these four new points, classify each into one of the four regions from the chapter's table, and then compute the objective `J = ½||w||² + C·Σξ` at `C = 0.5` and at `C = 5`. Finally: if the model could shrink to `w = (0.5, 0.5)`, `b = −2.5` at the cost of raising the total hinge to 4.5, at which `C` would it prefer to?
+2. **Hinge loss and the meaning of `C`.** A linear SVM has learned `w = (1, 1)` and `b = −5` (a different, simpler model than Exercise 1's — do not mix the two up). Compute the hinge loss for these four new points, classify each into one of the four regions from the chapter's table, and then compute the objective `J = ½||w||² + C·Σξ` at `C = 0.5` and at `C = 5`. Finally: if the model could shrink to `w = (0.5, 0.5)`, `b = −2.5` at the cost of raising the total hinge to 4.5, at which `C` would it prefer to?
 
    | point | `x₁` | `x₂` | true class |
    |---|---|---|---|
@@ -781,30 +782,30 @@ Two API notes. `SVC(kernel="linear")` and `LinearSVC` are *different implementat
    ```
    RBF kernel, C = 1, sweeping gamma:
        gamma   train    test     gap   #SV    SV %
-       0.001  0.5250  0.5250  0.0000   360  100.0%
-       0.010  0.5250  0.5250  0.0000   360  100.0%
-       0.100  0.8306  0.8125  0.0181   235   65.3%
-       1.000  0.8583  0.8333  0.0250   161   44.7%
-      10.000  0.8722  0.8375  0.0347   190   52.8%
-     100.000  0.9861  0.6750  0.3111   329   91.4%
-    1000.000  1.0000  0.5292  0.4708   360  100.0%
+       0.001  0.6333  0.5833  0.0500   360  100.0%
+       0.010  0.7000  0.6583  0.0417   360  100.0%
+       0.100  0.9861  0.9583  0.0278   127   35.3%
+       1.000  0.9833  0.9708  0.0125    63   17.5%
+      10.000  0.9917  0.9708  0.0208   167   46.4%
+     100.000  1.0000  0.9583  0.0417   329   91.4%
+    1000.000  1.0000  0.7125  0.2875   359   99.7%
 
    other kernels on the same data (C = 1):
-     linear              train 0.5250   test 0.5250   #SV 360
-     poly degree 2       train 0.8556   test 0.8375   #SV 205
-     poly degree 3       train 0.8583   test 0.8250   #SV 176
-     rbf (gamma=scale)   train 0.8583   test 0.8333   #SV 161
+     linear              train 0.6000   test 0.5458   #SV 351
+     poly degree 2       train 0.9833   test 0.9667   #SV  45
+     poly degree 3       train 0.9861   test 0.9667   #SV  32
+     rbf (gamma=scale)   train 0.9833   test 0.9667   #SV  64
    ```
 
    **What to read from it.**
 
-   *The two failure modes are at opposite ends, and both show 100% support vectors.* At `γ = 0.001` the kernel is nearly constant — every point looks equally similar to every other — so the model collapses to predicting one class and scores **0.5250 on both train and test**, exactly the majority-class rate. At `γ = 1000` the model scores **1.0000 on train and 0.5292 on test**: it has memorized every point as its own island and learned nothing. Note that the *same diagnostic* — all 360 points retained as support vectors — flags both, so the count alone does not tell you which failure you have. The train score does: 0.5250 means underfitting, 1.0000 means memorizing.
+   *The two failure modes sit at opposite ends of the `γ` range, and both show a very high support-vector count — but the story in between is not as tidy as a single sentence would like.* At `γ = 0.001` the kernel is nearly constant — every point looks almost equally similar to every other — and the model badly underfits: **0.6333 train, 0.5833 test**, all 360 points retained as support vectors. This is *not* the majority-class rate (the classes are an exactly balanced 180/180 split, so chance is 0.50): the model has learned a weak, biased signal — it predicts one class for 252 of the 360 training rows despite the balanced labels — but nowhere near the true circular boundary. At `γ = 1000` the model scores **1.0000 on train and 0.7125 on test**: it has memorized almost every point as its own island (359 of 360 support vectors) and generalizes far worse than the underfit end, though — notably — not down to chance. The support-vector *count* alone does not distinguish the two failure modes; the train score does: 0.6333 signals underfitting, 1.0000 signals memorizing.
 
-   *The support-vector fraction predicts the gap.* Order the rows by SV%: 44.7% → gap 0.0250, 52.8% → gap 0.0347, 65.3% → gap 0.0181, 91.4% → gap **0.3111**, 100% → gap **0.4708**. Below about 65% the gap stays under 4 points; above 90% it explodes. **This is computable from the training set alone**, which makes it a genuine early-warning signal rather than a post-hoc observation, and a good thing to monitor when a test set is precious.
+   *The support-vector fraction is a real but noisy predictor of the gap, not a clean one.* Ordered by SV%: 17.5% → gap 0.0125, 35.3% → gap 0.0278, 46.4% → gap 0.0208, 91.4% → gap **0.0417**, 99.7% → gap **0.2875**, 100% (`γ=0.01`) → gap 0.0417, 100% (`γ=0.001`) → gap 0.0500. The broad pattern holds — the smallest gaps cluster at low-to-moderate SV% and the worst gap (0.2875) sits at the highest SV% — but it is not monotonic: going from 35.3% to 46.4% support vectors the gap actually *shrinks* (0.0278 → 0.0208), and the two 100%-SV rows (the two underfitting `γ` values) have smaller gaps than the 99.7%-SV memorizing row. That is because "nearly every point is a support vector" has two different causes here — a kernel too flat to separate anything, or a kernel so sharp it walls off every point — and they do not produce the same size of train-test gap. **The honest reading: a support-vector fraction above roughly 90% is a reliable red flag worth checking before you touch the test set, but the fraction is not a precise dial on the size of the gap.**
 
-   *The best `γ` is 10 by test accuracy (0.8375) with `γ = 1` close behind (0.8333),* but note that `γ = 10` already has a larger gap and a rising SV count — it is on the edge. `gamma="scale"` picks a value in that safe zone automatically and reaches 0.8333, which is why it is the default.
+   *The best `γ` is a tie between 1.0 and 10.0 on test accuracy (both 0.9708), and the tie-break matters.* `γ = 1.0` reaches that score with the smaller gap (0.0125) and far fewer support vectors (17.5% vs. 46.4%) — the safer model of the two, sitting further from the edge. `gamma="scale"` lands nearby, at test 0.9667 with 17.8% support vectors, which is why it is a sane default: it does not find the single best cell, but it reliably lands in the safe region.
 
-   *The kernel choice matters more than the tuning here.* The **linear kernel scores 0.5250 — chance** — because concentric circles are the textbook case with no linear boundary: the classes differ by radius, not by any direction. A **degree-2 polynomial kernel reaches 0.8375**, tying the best RBF result, and that is not a coincidence: the boundary is a circle, `x₁² + x₂² = r²`, which is exactly a degree-2 polynomial, so the degree-2 feature space contains the true boundary. **When you know the shape of the boundary, a matched polynomial kernel is as good as an RBF and easier to reason about.** Degree 3 is slightly worse (0.8250) — extra capacity with nothing to spend it on.
+   *The kernel choice matters more than fine-tuning `γ` here, but the linear kernel is not exactly at chance.* The **linear kernel scores 0.5458 on test** (chance is 0.50) — close to useless, because concentric circles are the textbook case with no linear boundary: the classes differ by radius, not by any direction, so a straight line can do only marginally better than guessing on this particular split. A **degree-2 polynomial kernel reaches 0.9667**, essentially matching the best RBF result (0.9708), and that is not a coincidence: the boundary is a circle, `x₁² + x₂² = r²`, which is exactly a degree-2 polynomial, so the degree-2 feature space contains the true boundary. **When you know the shape of the boundary, a matched polynomial kernel is as good as an RBF and easier to reason about.** Degree 3 does no better (0.9667 also) and uses fewer support vectors (32 vs. 45) — extra degree with nothing further to spend it on here.
 
 5. **Compare SVM to logistic regression, precisely.** Both minimize "regularizer + loss on a linear score". (a) Write both objectives and name the only difference. (b) Which points influence each fit? (c) Which gives usable probabilities? (d) You need a binary classifier on 3,000 documents with 40,000 TF-IDF features, and downstream you must threshold at an expected-cost-optimal point. Which do you pick?
 
@@ -834,9 +835,9 @@ Two API notes. `SVC(kernel="linear")` and `LinearSVC` are *different implementat
 - **The soft-margin objective is `½‖w‖² + C·Σ max(0, 1 − yᵢ f(xᵢ))`** — the same "regularizer + loss" shape as L2 logistic regression, with hinge substituted for log loss. That single substitution is the entire difference between the two models.
 - **`C` is an *inverse* regularization strength — large `C` means less regularization.** Getting this backwards is the most common SVM interview error. In the seven-point outlier example, `C = 0.01` gave a margin of **31.42** with 3 training errors, and `C = 10` gave a margin of **0.7070** with 0 errors; the exact crossover between the wide (`w = (2/3,2/3)`, hinge 1.3333) and narrow (`w = (2,2)`, hinge 0) candidates is at `C = 8/3 = 2.6667`.
 - **The kernel trick replaces every dot product `xᵢ·xⱼ` with `K(xᵢ,xⱼ) = φ(xᵢ)·φ(xⱼ)`, computing the model in a high-dimensional space without ever constructing it.** Verified: for `a = (1,2)`, `b = (3,1)` and `K = (a·b + 1)²`, the explicit 6-D map sums `1 + 6 + 4 + 9 + 4 + 12 = 36`, and the kernel gets 36 from `(5+1)²` in 2-D. Valid kernels are those satisfying **Mercer's condition** (positive semi-definite kernel matrix).
-- **Kernels turn inseparable problems separable.** A linear SVM scores 0.50 on XOR — pure chance — while degree-2 polynomial and RBF kernels both score 1.00. On concentric circles the linear kernel scores **0.5250 (chance)** and a degree-2 polynomial kernel scores **0.8375**, because the true boundary `x₁² + x₂² = r²` lives in the degree-2 feature space.
-- **`gamma` controls RBF flexibility and is the usual cause of SVM overfitting.** Measured on noisy circles at `C = 1`: `γ = 0.001` underfits to 0.5250/0.5250, `γ = 1` gives 0.8583/0.8333, and `γ = 1000` gives **1.0000 train / 0.5292 test.** `C` and `γ` interact along a diagonal ridge and must be tuned **jointly** on a log grid.
-- **The support-vector fraction is a free overfitting diagnostic, computable without a test set.** Below ~65% of training points retained, the train-test gap stayed under 4 points; at 91.4% it was 31 points and at 100% it was 47 points.
+- **Kernels turn inseparable problems separable.** A linear SVM scores 0.50 on XOR — pure chance — while degree-2 polynomial and RBF kernels both score 1.00. On concentric circles the linear kernel scores **0.5458 (near chance)** and a degree-2 polynomial kernel scores **0.9667**, essentially matching the best RBF result, because the true boundary `x₁² + x₂² = r²` lives in the degree-2 feature space.
+- **`gamma` controls RBF flexibility and is the usual cause of SVM overfitting.** Measured on noisy circles at `C = 1`: `γ = 0.001` underfits to 0.6333/0.5833, `γ = 1` gives 0.9833/0.9708, and `γ = 1000` gives **1.0000 train / 0.7125 test.** `C` and `γ` interact along a diagonal ridge and must be tuned **jointly** on a log grid.
+- **The support-vector fraction is a useful but imprecise overfitting diagnostic, computable without a test set.** At 17.5% of training points retained the gap was 1.3 points; at 91.4% it was 4.2 points and at 99.7% it was 28.8 points. Above roughly 90% it is a reliable red flag, but the fraction does not shrink or grow the gap in a clean, monotonic way — two very different failure modes (underfitting and memorizing) can both push the fraction toward 100%.
 - **Kernel SVMs scale roughly `O(n²)` in the number of examples.** Measured: `SVC(rbf)` went from 0.0011s at n=500 to **0.1493s at n=8,000** (16× data, 136× time) while `LinearSVC` stayed flat at ~0.001s. This is why SVMs lost the industry, and why the rule is **linear kernel for large `n`, RBF for `n` in the thousands.**
 - **Always scale features before an SVM.** The margin is a Euclidean distance, so an unscaled large-range feature dominates `‖w‖` and the kernel. Put `StandardScaler` in the pipeline, always.
 - **Fit the linear kernel first.** On noisy moons, linear reached 0.8500 and the best RBF 0.8833 — a real but modest 3.3-point gain for two extra hyperparameters and a super-linear fit cost. If linear is within a point, ship linear.
