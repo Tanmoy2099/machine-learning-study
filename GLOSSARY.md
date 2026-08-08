@@ -8,9 +8,17 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Accuracy** — the fraction of all predictions that were correct, `(TP + TN)/n`; it is misleading whenever the classes are imbalanced, because the true-negative count dominates it. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
+**AdaBoost** — the original boosting algorithm, which trains weak learners sequentially, reweighting examples after each round to emphasize the ones just misclassified, then combines all rounds into a weighted vote. See [Ensemble Methods](03-classical-ml/05-ensemble-methods.md).
+
+**Adjusted Rand Index (ARI)** — a metric comparing two clusterings (typically a predicted one against known ground-truth labels) that corrects the raw agreement rate for the agreement expected by chance; 1.0 is a perfect match and 0.0 is chance-level agreement. See [Clustering](03-classical-ml/08-clustering.md).
+
+**Agglomerative Clustering** — a hierarchical clustering method that starts with every point as its own cluster and repeatedly merges the closest pair, producing a dendrogram of nested groupings. See [Clustering](03-classical-ml/08-clustering.md).
+
 **AUC** — the area under the ROC curve, equal to the probability that a randomly chosen positive example is scored above a randomly chosen negative one; 0.5 is random guessing and 1.0 is a perfect ranker. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 ## B
+
+**Bagging (Bootstrap Aggregating)** — an ensemble technique that trains many models in parallel on random bootstrap samples of the data and averages their predictions, cancelling out variance without changing bias. See [Ensemble Methods](03-classical-ml/05-ensemble-methods.md).
 
 **Bayes' Theorem** — the rule `P(A|B) = P(B|A)P(A)/P(B)` for updating a prior belief into a posterior belief after seeing evidence. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
@@ -20,7 +28,13 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Binomial Distribution** — the distribution of the number of successes in *n* independent Bernoulli trials, each with success probability *p*. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
+**Boosting** — an ensemble technique that trains weak models sequentially, each one focused on correcting the mistakes of its predecessors, and sums them into a strong model; it attacks bias rather than variance. See [Ensemble Methods](03-classical-ml/05-ensemble-methods.md).
+
+**Border Point** — in DBSCAN, a point that is within distance `ε` of a core point but does not itself have enough neighbors to be a core point. See [Clustering](03-classical-ml/08-clustering.md).
+
 ## C
+
+**Centroid** — the mean position of all points assigned to a cluster; k-means alternates between assigning points to their nearest centroid and recomputing centroids from the new assignments. See [Clustering](03-classical-ml/08-clustering.md).
 
 **Chain Rule** — the differentiation rule `dy/dx = (dy/du)(du/dx)` for a composed function, stating that rates of change multiply along a chain; it is the basis of backpropagation. See [Calculus](01-math-foundations/02-calculus.md).
 
@@ -34,6 +48,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Convex Function** — a function shaped like a single bowl, so that any local minimum is also its global minimum. See [Optimization Basics](01-math-foundations/04-optimization-basics.md).
 
+**Core Point** — in DBSCAN, a point that has at least `minPts` other points within distance `ε` of it; clusters grow outward from core points. See [Clustering](03-classical-ml/08-clustering.md).
+
 **Correlation** — the unit-free measure `r = Cov(X,Y)/(s_X s_Y)`, between −1 and 1, of how strongly two variables are *linearly* associated; it never establishes causation. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
 **Covariance** — the average product of two variables' deviations from their means, measuring whether they tend to move together. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
@@ -43,6 +59,14 @@ _This glossary is populated incrementally as each part of the book is written._
 ## D
 
 **Data Leakage** — the presence in training of information that will not be available at prediction time, such as scaling before splitting or randomly splitting time-ordered rows; it produces offline scores that collapse in production. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
+
+**DBSCAN** — a density-based clustering algorithm that groups points reachable from each other through chains of dense neighborhoods, classifying every point as a core, border, or noise point, and naturally discovers non-convex clusters without being told the number of clusters. See [Clustering](03-classical-ml/08-clustering.md).
+
+**Decision Boundary** — the surface in feature space where a classifier's predicted class changes; for logistic regression and linear SVMs it is a straight line or hyperplane, `wᵀx = 0`. See [Logistic Regression](03-classical-ml/02-logistic-regression.md).
+
+**Decision Tree** — a model that predicts by asking a sequence of if/else questions about feature values, splitting the data at each node to make the resulting groups as pure as possible, and predicting from the leaf an example lands in. See [Decision Trees](03-classical-ml/04-decision-trees.md).
+
+**Dendrogram** — a tree diagram recording the order and distance at which agglomerative clustering merged points and clusters, which can be cut at any height to produce a chosen number of clusters. See [Clustering](03-classical-ml/08-clustering.md).
 
 **Derivative** — the instantaneous rate of change of a function at a point, defined as `f'(x) = lim_{h→0} (f(x+h) − f(x))/h` and equal to the slope of the tangent line there. See [Calculus](01-math-foundations/02-calculus.md).
 
@@ -58,7 +82,11 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Eigenvector** — a nonzero vector whose direction a matrix leaves unchanged, being only stretched or shrunk by the corresponding eigenvalue. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
+**Elbow Method** — a heuristic for choosing the number of clusters `k` in k-means: plot within-cluster sum of squares (WCSS) against `k` and pick the point where the drop-off sharply flattens. See [Clustering](03-classical-ml/08-clustering.md).
+
 **Empirical Risk Minimization** — the core substitution of supervised learning: because the true expected loss on unseen data cannot be computed, you instead minimize the average loss on the training data and hope the two track each other. See [What Is Machine Learning](02-ml-foundations/01-what-is-machine-learning.md).
+
+**Entropy** — a measure, in bits, of how mixed a node's class labels are, `H = −Σ pᵢ log₂(pᵢ)`; it is zero for a pure node and maximal when classes are balanced, and decision trees split to reduce it. See [Decision Trees](03-classical-ml/04-decision-trees.md).
 
 **Expectation** — the long-run average value of a random variable, `E[X] = Σ x·P(X = x)` for a discrete variable. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
@@ -72,11 +100,17 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Gaussian Distribution** — the bell-shaped continuous distribution determined entirely by its mean *μ* and standard deviation *σ*, also called the normal distribution. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
+**Gini Impurity** — an alternative to entropy for measuring how mixed a node's class labels are, `Gini = 1 − Σ pᵢ²`, cheaper to compute (no logarithm) and used as the default splitting criterion in many decision tree implementations. See [Decision Trees](03-classical-ml/04-decision-trees.md).
+
 **Gradient** — the vector of partial derivatives of a function, `∇f = [∂f/∂x₁, ..., ∂f/∂xₙ]`; it points in the direction of steepest ascent and its length is that steepest rate. See [Calculus](01-math-foundations/02-calculus.md).
+
+**Gradient Boosting** — a boosting variant that fits each new weak model to the residual errors (more generally, the negative gradient of the loss) of the current ensemble, allowing it to optimize any differentiable loss function. See [Ensemble Methods](03-classical-ml/05-ensemble-methods.md).
 
 **Gradient Descent** — the iterative optimization procedure `w ← w − α∇L(w)`, which repeatedly steps against the gradient to reduce a loss function. See [Optimization Basics](01-math-foundations/04-optimization-basics.md).
 
 ## H
+
+**Hinge Loss** — the loss `max(0, 1 − y·f(x))` used by soft-margin SVMs; it is exactly zero once a point is correctly classified with margin at least 1, which is what makes only a handful of support vectors matter. See [Support Vector Machines](03-classical-ml/06-support-vector-machines.md).
 
 **Hypothesis Space** — the family of candidate functions a learning algorithm is allowed to search over; choosing it is what "choosing a model type" means. See [What Is Machine Learning](02-ml-foundations/01-what-is-machine-learning.md).
 
@@ -88,10 +122,22 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Independence** — the property that two events carry no information about each other, equivalent to `P(A and B) = P(A)·P(B)`. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
+**Information Gain** — the reduction in impurity (entropy or Gini) achieved by splitting a node on a given feature; a decision tree greedily picks the split with the highest information gain at each step. See [Decision Trees](03-classical-ml/04-decision-trees.md).
+
 **Irreducible Error** — the noise variance `σ²` in the labels themselves, a floor on test error that no amount of data or model capacity can beat; a model that appears to beat it is leaking. See [Bias, Variance, and Overfitting](02-ml-foundations/03-bias-variance-overfitting.md).
 
 ## J
+
 ## K
+
+**K-Means** — an unsupervised clustering algorithm that alternates between assigning each point to its nearest centroid and recomputing centroids as the mean of their assigned points, converging to a local minimum of within-cluster sum of squares. See [Clustering](03-classical-ml/08-clustering.md).
+
+**k-means++** — an initialization scheme for k-means that picks each starting centroid with probability proportional to its squared distance from the centroids already chosen, spreading initial centroids out and making a bad local minimum much less likely than random initialization. See [Clustering](03-classical-ml/08-clustering.md).
+
+**Kernel Trick** — the technique of computing the effect of mapping data into a much higher-dimensional feature space, via a kernel function that returns the dot product in that space directly, without ever constructing the mapping explicitly; it lets SVMs fit nonlinear boundaries at linear-model cost. See [Support Vector Machines](03-classical-ml/06-support-vector-machines.md).
+
+**KNN (K-Nearest Neighbors)** — a lazy learner that makes no training pass at all, instead storing the training data and, at prediction time, finding the `k` closest stored points to a query and voting (classification) or averaging (regression) their labels. See [K-Nearest Neighbors](03-classical-ml/03-k-nearest-neighbors.md).
+
 ## L
 
 **Label** — the output column a supervised model is trained to predict; also called the target, the response, or the dependent variable. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
@@ -100,6 +146,10 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Learning Rate** — the positive scalar *α* in gradient descent that scales each step; too small converges impractically slowly and too large causes oscillation or divergence. See [Optimization Basics](01-math-foundations/04-optimization-basics.md).
 
+**Linkage** — the rule that turns a distance between individual points into a distance between whole clusters in agglomerative clustering — single (nearest pair), complete (farthest pair), average, or Ward (smallest increase in total WCSS) — and which one you choose largely determines the resulting dendrogram. See [Clustering](03-classical-ml/08-clustering.md).
+
+**Lloyd's Algorithm** — the standard k-means training loop: alternate assigning each point to its nearest centroid and recomputing centroids from the current assignments until nothing changes. See [Clustering](03-classical-ml/08-clustering.md).
+
 **Local Minimum** — a point lower than everything immediately around it but not necessarily the lowest point overall; gradient descent halts there because the gradient is zero. See [Optimization Basics](01-math-foundations/04-optimization-basics.md).
 
 **Loss Function** — a single number, computed as a function of a model's parameters, that measures how wrong the model's predictions are; training means minimizing it. See [Optimization Basics](01-math-foundations/04-optimization-basics.md).
@@ -107,6 +157,8 @@ _This glossary is populated incrementally as each part of the book is written._
 ## M
 
 **MAE** — mean absolute error, `(1/n) Σ |yᵢ − ŷᵢ|`; it is in the same units as `y`, treats every error proportionally, and is robust to outliers. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
+
+**Margin** — the width of the empty "street" a support vector machine maximizes between the decision boundary and the closest points of each class, equal to `2/‖w‖`; a wider margin generally means better generalization. See [Support Vector Machines](03-classical-ml/06-support-vector-machines.md).
 
 **Matrix** — a rectangular grid of numbers arranged in rows and columns, written *m*×*n* for *m* rows and *n* columns, and used to represent datasets and linear transformations. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
@@ -119,6 +171,10 @@ _This glossary is populated incrementally as each part of the book is written._
 **MSE** — mean squared error, `(1/n) Σ (yᵢ − ŷᵢ)²`; it penalizes large errors disproportionately and is in squared units, so RMSE (its square root) is what you report. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 ## N
+
+**Naive Bayes** — a probabilistic classifier that applies Bayes' theorem while "naively" assuming every feature is conditionally independent given the class, which lets it estimate a joint distribution from per-feature statistics alone and remains effective even when the independence assumption is violated. See [Naive Bayes](03-classical-ml/07-naive-bayes.md).
+
+**Noise Point** — in DBSCAN, a point that is neither a core point nor within reach of one, and is therefore assigned no cluster (label `-1`) rather than being forced into the nearest group. See [Clustering](03-classical-ml/08-clustering.md).
 
 **Non-Convex Function** — a function with multiple valleys, saddle points, and plateaus, so that gradient descent may settle in a local rather than global minimum depending on where it starts. See [Optimization Basics](01-math-foundations/04-optimization-basics.md).
 
@@ -134,6 +190,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Partial Derivative** — the derivative `∂f/∂x` of a multi-input function with respect to one variable while all others are held fixed. See [Calculus](01-math-foundations/02-calculus.md).
 
+**PCA (Principal Component Analysis)** — a linear dimensionality-reduction technique that rotates the data onto a new orthogonal set of axes, ordered by how much variance they capture, so that keeping only the first few retains most of the information while discarding the rest. See [Dimensionality Reduction](03-classical-ml/09-dimensionality-reduction.md).
+
 **Precision** — `TP/(TP + FP)`, the fraction of the examples a model flagged as positive that really were positive; it divides by the *column* of the confusion matrix, which the model controls. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 **Probability Distribution** — the complete specification of how probability is spread across a random variable's possible values, given by a probability mass function for discrete variables and a probability density function for continuous ones. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
@@ -142,6 +200,8 @@ _This glossary is populated incrementally as each part of the book is written._
 ## R
 
 **R² (Coefficient of Determination)** — `1 − SS_res/SS_tot`, the fraction of the variance in `y` a regression model explains relative to always predicting the mean; 0 matches that baseline and negative values are worse than it. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
+
+**Random Forest** — a bagging ensemble of decision trees that also randomizes the subset of features considered at each split, decorrelating the trees so that averaging them removes more variance than bagging alone. See [Ensemble Methods](03-classical-ml/05-ensemble-methods.md).
 
 **Random Variable** — a rule that assigns a number to each outcome of an uncertain experiment, allowing outcomes to be averaged and analyzed arithmetically. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
@@ -165,6 +225,12 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Scalar** — a single number, as opposed to a vector, matrix, or tensor. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
+**Sigmoid** — the S-shaped function `σ(z) = 1/(1 + e^{−z})` that squashes any real number into `(0, 1)`, turning a linear score into a probability; logistic regression's output layer. See [Logistic Regression](03-classical-ml/02-logistic-regression.md).
+
+**Silhouette Score** — a cluster-quality measure for each point, `s = (b − a)/max(a, b)`, where `a` is mean distance to its own cluster and `b` is mean distance to the nearest other cluster; averaged over all points, it helps choose the number of clusters `k` without knowing the true labels. See [Clustering](03-classical-ml/08-clustering.md).
+
+**Softmax** — the generalization of sigmoid to `K` classes, `softmax(z)_k = e^{z_k} / Σⱼ e^{z_j}`, which turns a vector of raw scores (logits) into a probability distribution over classes. See [Logistic Regression](03-classical-ml/02-logistic-regression.md).
+
 **Specificity** — `TN/(TN + FP)`, the fraction of the genuinely negative examples correctly cleared; `1 − specificity` is the false positive rate that forms the x-axis of the ROC curve. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 **Standard Deviation** — the square root of the variance, expressing a distribution's spread in the same units as the original data. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
@@ -172,6 +238,10 @@ _This glossary is populated incrementally as each part of the book is written._
 **Standardization** — the rescaling `z = (x − μ)/σ` that gives a column mean 0 and standard deviation 1 without changing the shape of its distribution; also called z-score normalization. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
 
 **Supervised Learning** — learning from examples that each carry a known label, so the model fits a mapping from inputs to answers; it splits into classification and regression. See [What Is Machine Learning](02-ml-foundations/01-what-is-machine-learning.md).
+
+**Support Vector** — one of the (typically few) training points that lie exactly on the margin of a support vector machine; deleting or moving any non-support-vector point leaves the fitted model unchanged. See [Support Vector Machines](03-classical-ml/06-support-vector-machines.md).
+
+**SVM (Support Vector Machine)** — a classifier that finds the linear boundary maximizing the margin between classes, made robust to non-separable data by the soft margin and made nonlinear by the kernel trick. See [Support Vector Machines](03-classical-ml/06-support-vector-machines.md).
 
 ## T
 
@@ -193,7 +263,12 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Vector** — an ordered list of numbers, written in bold as **v**, representing either a data point or a set of model parameters, and picturable as an arrow in space. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
+**Vector Quantization** — compressing high-dimensional vectors by running k-means on them and storing only each vector's centroid index, the technique behind product quantization in billion-scale vector search and behind palette-based image compression. See [Clustering](03-classical-ml/08-clustering.md).
+
 ## W
+
+**WCSS (Within-Cluster Sum of Squares)** — the k-means objective, the total squared distance from every point to its assigned centroid, `Σᵢ ‖xᵢ − μ_{c(i)}‖²`; also called inertia in scikit-learn. It always decreases as `k` grows, which is why choosing `k` needs the elbow method or silhouette score rather than raw WCSS. See [Clustering](03-classical-ml/08-clustering.md).
+
 ## X
 ## Y
 ## Z
