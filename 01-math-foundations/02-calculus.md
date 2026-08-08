@@ -654,7 +654,10 @@ print(sp.factor(sp.diff(f4, x)))           # 30*x*(3*x**2 + 1)**4
 print(sp.diff(f4, x).subs(x, 1))           # 7680
 
 sig = 1 / (1 + sp.exp(-x))                 # sigmoid
-print(sp.simplify(sp.diff(sig, x)))        # exp(x)/(exp(x) + 1)**2  == s(1-s)
+# Use factor, not simplify: sp.simplify would return 1/(4*cosh(x/2)**2),
+# which is correct but written with the hyperbolic cosine, a function this
+# book never uses. factor keeps the answer in terms of exp alone.
+print(sp.factor(sp.diff(sig, x)))          # exp(x)/(exp(x) + 1)**2  == s(1-s)
 print(sp.diff(sig, x).subs(x, 0))          # 1/4
 
 # --- Partial derivatives and the gradient ----------------------------------

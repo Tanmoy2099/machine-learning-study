@@ -177,7 +177,7 @@ The learning rate *α* controls how far each step goes. Because our example has 
 
 **Step 3:** Gradient at 4.8812 is `5.7624`, step `0.057624`, so `w₃ = 4.823576`. Loss: `(2.823576)² + 1 ≈ 7.97258 + 1 = 8.97258`.
 
-**Step 4:** Similarly `w₄ = 4.76710448`, loss `≈ 8.65684`.
+**Step 4:** Similarly `w₄ = 4.76710448`, loss `= (2.76710448)² + 1 ≈ 8.65687`.
 
 After four iterations we have crawled from 5.0 to 4.767, versus 3.229 with `α = 0.1`. The loss went from 10 to 8.66 instead of to 2.51. It *is* converging — `0.98^t` does go to zero — but slowly: reaching within 0.01 of the minimum takes about 283 iterations at `α = 0.01` versus about 26 at `α = 0.1`. In a real training run where each iteration costs a full pass over millions of examples, that difference is the difference between a one-hour job and a twelve-hour job.
 
@@ -211,7 +211,7 @@ The parameter oscillates with growing amplitude and the loss climbs without boun
 
 | *α* | factor `1 − 2α` | `w₄` | `L(w₄)` | behavior |
 |---|---|---|---|---|
-| 0.01 | 0.98 | 4.7671 | 8.6568 | converging, far too slowly |
+| 0.01 | 0.98 | 4.7671 | 8.6569 | converging, far too slowly |
 | 0.1 | 0.8 | 3.2288 | 2.5099 | converging at a good rate |
 | 0.5 | 0.0 | 2.0 | 1.0 | exact, hit in one step |
 | 1.0 | −1.0 | 5.0 | 10.0 | oscillating, no progress ever |
@@ -383,23 +383,30 @@ def gradient_descent(loss_fn, grad_fn, w_start, learning_rate,
 
     Returns (final_w, history) where history is a list of
     (iteration, w, gradient, loss) tuples.
+
+    Bookkeeping convention, matching the table in The Math section: each row
+    reports the CURRENT w, the gradient AT that w, and the step that is about
+    to be taken FROM it. So row t's gradient is what produces row t+1's w.
     """
     w = w_start
-    history = [(0, w, grad_fn(w), loss_fn(w))]
+
+    def report(i, w):
+        g = grad_fn(w)                 # which way is uphill, and how steeply
+        step = learning_rate * g       # scale it down so we do not overshoot
+        if verbose:
+            print(f"  {i:>4} {w:>14.8f} {g:>14.8f} {step:>12.8f} {loss_fn(w):>16.8f}")
+        return (i, w, g, loss_fn(w)), g, step
 
     if verbose:
         print(f"  {'iter':>4} {'w':>14} {'gradient':>14} {'step':>12} {'loss':>16}")
-        print(f"  {0:>4} {w:>14.8f} {grad_fn(w):>14.8f} {'-':>12} {loss_fn(w):>16.8f}")
+
+    row, g, step = report(0, w)
+    history = [row]
 
     for i in range(1, n_iterations + 1):
-        g = grad_fn(w)                 # which way is uphill, and how steeply
-        step = learning_rate * g       # scale it down so we do not overshoot
         w = w - step                   # move DOWNHILL: subtract
-        current_loss = loss_fn(w)
-        history.append((i, w, g, current_loss))
-
-        if verbose:
-            print(f"  {i:>4} {w:>14.8f} {g:>14.8f} {step:>12.8f} {current_loss:>16.8f}")
+        row, g, step = report(i, w)
+        history.append(row)
 
         # Stop early if the gradient is essentially zero: we are at a flat point.
         if abs(g) < tolerance:
@@ -634,13 +641,20 @@ The important thing to see is that `optimizer.step()` is exactly `w ← w − α
        """Classify a run from its loss history alone."""
        if losses[-1] > losses[0] * 1.01:
            return "diverged"
-       # Converged: the loss has essentially stopped changing AND is near the
-       # best value seen. Oscillating: it moved a lot but never settled.
-       recent_change = abs(losses[-1] - losses[-2])
-       if recent_change < tol and losses[-1] <= min(losses) + tol:
-           return "converged"
-       if losses[-1] > min(losses) + tol:
+       # The subtle case is alpha = 1.0, where w bounces 5, -1, 5, -1, ...
+       # The LOSS is then a flat line at 10 -- it never changes, so "the loss
+       # stopped changing" on its own would wrongly read as converged. The
+       # missing test is whether the run ever made any PROGRESS at all.
+       improved = losses[-1] < losses[0] - tol
+       if not improved:
+           # Flat, but flat at the value we started with: every step is being
+           # undone by the next one. That is oscillation, not convergence.
            return "oscillating"
+       # It did improve. If the loss has also stopped changing, it has settled.
+       if abs(losses[-1] - losses[-2]) < tol:
+           return "converged"
+       # Improving but still moving: also heading for convergence, just not
+       # there yet within the iteration budget.
        return "converged"
 
 

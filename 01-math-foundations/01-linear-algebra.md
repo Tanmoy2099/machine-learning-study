@@ -821,30 +821,41 @@ print(np.linalg.norm([1.0, -2.0, 2.0]))   # 3.0
 
 # --- Eigenvalues and eigenvectors ------------------------------------------
 S = np.array([[2.0, 1.0], [1.0, 2.0]])
-eigenvalues, eigenvectors = np.linalg.eig(S)
-print(eigenvalues)                 # [3. 1.]
-print(eigenvectors)                # columns are the eigenvectors, unit length:
-                                   # [[ 0.7071 -0.7071]
-                                   #  [ 0.7071  0.7071]]
-# Column 0 is [0.7071, 0.7071], which is [1,1] scaled to length 1
-# (1/sqrt(2) = 0.7071). Column 1 is [-0.7071, 0.7071], which is [1,-1]
-# scaled to length 1 and pointing the opposite way -- an eigenvector times
-# any nonzero scalar is still an eigenvector, so this is the same direction.
 
-# Verify the defining equation A v = lambda v for the first pair:
-v0 = eigenvectors[:, 0]
-print(S @ v0)                      # [2.1213 2.1213]
-print(eigenvalues[0] * v0)         # [2.1213 2.1213]  <- identical
+# S is SYMMETRIC, so use eigh (the "h" is for Hermitian, the complex-number
+# generalization of symmetric). By the spectral theorem above, a symmetric
+# matrix has real eigenvalues, and eigh exploits that to return real numbers.
+# The general np.linalg.eig makes no such assumption and returns COMPLEX
+# dtype -- [3.+0.j, 1.+0.j] -- which is correct but awkward to read and
+# less numerically stable here. For symmetric matrices, always reach for eigh.
+eigenvalues, eigenvectors = np.linalg.eigh(S)
+print(eigenvalues)                 # [1. 3.]   <- eigh sorts ASCENDING
+print(eigenvectors)                # columns are the eigenvectors, unit length:
+                                   # [[-0.7071  0.7071]
+                                   #  [ 0.7071  0.7071]]
+# Column 1 is [0.7071, 0.7071], which is [1,1] scaled to length 1
+# (1/sqrt(2) = 0.7071), paired with lambda = 3. Column 0 is
+# [-0.7071, 0.7071], which is [1,-1] scaled to length 1 and pointing the
+# opposite way, paired with lambda = 1 -- an eigenvector times any nonzero
+# scalar is still an eigenvector, so this is the same direction we derived.
+
+# Verify the defining equation A v = lambda v for the lambda = 3 pair:
+v1 = eigenvectors[:, 1]
+print(S @ v1)                      # [2.1213 2.1213]
+print(eigenvalues[1] * v1)         # [2.1213 2.1213]  <- identical
 
 # --- Cosine similarity, used constantly in Part 6 --------------------------
 def cosine_similarity(x, y):
     return (x @ y) / (np.linalg.norm(x) * np.linalg.norm(y))
 
-print(cosine_similarity(np.array([1.0, 1.0]), np.array([2.0, 2.0])))  # 1.0
-print(cosine_similarity(np.array([1.0, 0.0]), np.array([0.0, 1.0])))  # 0.0
+# Round before printing: [2,2] is exactly 2x [1,1], so the true answer is
+# exactly 1.0, but the un-rounded computation returns 0.9999999999999998 --
+# the same floating-point rounding seen with P @ P^-1 above.
+print(round(cosine_similarity(np.array([1.0, 1.0]), np.array([2.0, 2.0])), 10))  # 1.0
+print(round(cosine_similarity(np.array([1.0, 0.0]), np.array([0.0, 1.0])), 10))  # 0.0
 ```
 
-Two habits worth forming now. First, print `.shape` before every matrix multiplication until the `(m×n)(n×p)` rule is automatic. Second, remember that `*` is element-wise and `@` is matrix multiplication; silently getting the wrong one is the classic way to produce a model that trains but never learns.
+Three habits worth forming now. First, print `.shape` before every matrix multiplication until the `(m×n)(n×p)` rule is automatic. Second, remember that `*` is element-wise and `@` is matrix multiplication; silently getting the wrong one is the classic way to produce a model that trains but never learns. Third — and this is the same point the `P @ P^-1` output made in the previous section — never compare a floating-point result to an exact value with `==`. The cosine similarity of `[1,1]` and `[2,2]` is *mathematically* exactly 1.0, but the divisions and square roots along the way leave `0.9999999999999998`. Round it for display, and compare it with a tolerance (`abs(score - 1.0) < 1e-9`) in code. Exercise 6 below relies on scaled vectors scoring exactly 1.0, and it rounds for exactly this reason.
 
 ## Exercises
 
