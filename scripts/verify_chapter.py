@@ -41,12 +41,29 @@ def verify_chapter(path: str) -> list[str]:
             f"Too few mermaid diagrams: found {mermaid_count}, need at least {MIN_MERMAID_BLOCKS}."
         )
 
-    python_block_count = len(re.findall(r"```python", text))
-    if python_block_count < 2:
+    # Check for python blocks in specific sections
+    from_scratch_section = re.search(
+        r"## From-Scratch Implementation\n(.*?)\n## Library Implementation", text, re.DOTALL
+    )
+    library_section = re.search(
+        r"## Library Implementation\n(.*?)\n## Exercises", text, re.DOTALL
+    )
+
+    from_scratch_has_python = False
+    library_has_python = False
+
+    if from_scratch_section:
+        from_scratch_has_python = bool(re.search(r"```python", from_scratch_section.group(1)))
+    if library_section:
+        library_has_python = bool(re.search(r"```python", library_section.group(1)))
+
+    if not from_scratch_has_python:
         violations.append(
-            "Missing python code block(s): need at least one under "
-            "'From-Scratch Implementation' and one under 'Library Implementation' "
-            f"(found {python_block_count} total)."
+            "Missing python code block under '## From-Scratch Implementation'."
+        )
+    if not library_has_python:
+        violations.append(
+            "Missing python code block under '## Library Implementation'."
         )
 
     if not re.search(r"\*\*Step \d+", text) and not re.search(r"^Step \d+", text, re.MULTILINE):
@@ -58,12 +75,26 @@ def verify_chapter(path: str) -> list[str]:
         r"## Exercises\n(.*?)\n## Key Takeaways", text, re.DOTALL
     )
     exercise_count = 0
+    has_coding_exercise = False
     if exercises_section:
-        exercise_count = len(re.findall(r"^\d+\.", exercises_section.group(1), re.MULTILINE))
+        exercise_text = exercises_section.group(1)
+        exercise_count = len(re.findall(r"^\d+\.", exercise_text, re.MULTILINE))
+        # Check if any exercise contains a coding indicator
+        # Match exercise lines and check if they or following lines contain code markers or keywords
+        exercises = re.findall(r"^\d+\..*?(?=\n\d+\.|$)", exercise_text, re.MULTILINE | re.DOTALL)
+        for exercise in exercises:
+            if re.search(r"```|coding|code|implement", exercise, re.IGNORECASE):
+                has_coding_exercise = True
+                break
+
     if exercise_count < MIN_EXERCISES:
         violations.append(
             f"Too few exercises: found {exercise_count}, need at least {MIN_EXERCISES} "
             "(3-5 conceptual + 1-2 coding)."
+        )
+    if exercise_count >= MIN_EXERCISES and not has_coding_exercise:
+        violations.append(
+            "Missing a coding exercise (expected at least one exercise involving code or implementation)."
         )
 
     return violations

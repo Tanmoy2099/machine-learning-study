@@ -168,3 +168,82 @@ def test_each_required_heading_individually_enforced(tmp_path, heading):
     path = write_chapter(tmp_path, content)
     violations = verify_chapter(str(path))
     assert any(heading in v for v in violations)
+
+
+def test_python_blocks_both_under_from_scratch_fails(tmp_path):
+    """Two python blocks both under From-Scratch Implementation with none under Library."""
+    content = make_valid_chapter().replace(
+        textwrap.dedent(
+            """
+            ## Library Implementation
+
+            ```python
+            from sklearn.linear_model import LinearRegression
+            ```
+            """
+        ),
+        textwrap.dedent(
+            """
+            ## Library Implementation
+
+            Some explanation without code.
+            """
+        ),
+    )
+    path = write_chapter(tmp_path, content)
+    violations = verify_chapter(str(path))
+    # Should report missing python code block from Library Implementation section
+    assert any("Library Implementation" in v for v in violations)
+
+
+def test_missing_python_from_scratch_implementation(tmp_path):
+    """Missing python code block under From-Scratch Implementation."""
+    content = make_valid_chapter().replace(
+        textwrap.dedent(
+            """
+            ## From-Scratch Implementation
+
+            ```python
+            def fit(x, y):
+                return x + y
+            ```
+            """
+        ),
+        textwrap.dedent(
+            """
+            ## From-Scratch Implementation
+
+            Some explanation without code.
+            """
+        ),
+    )
+    path = write_chapter(tmp_path, content)
+    violations = verify_chapter(str(path))
+    # Should report missing python code block from From-Scratch Implementation section
+    assert any("From-Scratch Implementation" in v for v in violations)
+
+
+def test_missing_coding_exercise(tmp_path):
+    """Four purely conceptual exercises with no coding exercise."""
+    content = make_valid_chapter().replace(
+        textwrap.dedent(
+            """
+            1. Conceptual question one?
+            2. Conceptual question two?
+            3. Conceptual question three?
+            4. Coding exercise one.
+            """
+        ).strip(),
+        textwrap.dedent(
+            """
+            1. Conceptual question one?
+            2. Conceptual question two?
+            3. Conceptual question three?
+            4. Conceptual question four?
+            """
+        ).strip(),
+    )
+    path = write_chapter(tmp_path, content)
+    violations = verify_chapter(str(path))
+    # Should report missing a coding exercise
+    assert any("coding exercise" in v.lower() for v in violations)
