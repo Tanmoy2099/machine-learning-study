@@ -250,7 +250,7 @@ Output:
 
 ```
 MSE: 51.5
-MAE (L1Loss): 3.5999999046325688
+MAE (L1Loss): 3.5999999046325684
 Huber (delta=1.0): 3.25
 BCE: 0.3413660526275635
 CrossEntropyLoss (from recovered logits): 0.4337502717971802
@@ -269,14 +269,14 @@ Every value matches the NumPy computation to within float32/float64 rounding —
 3. **Choosing a loss.** A model predicts house prices, and the training data contains a handful of luxury mansions whose prices are 50–100x the median. Which loss — MSE, MAE, or Huber — would you recommend, and why, in terms of what happened in the worked example above?
    **Answer:** Huber (or MAE). The mansions are exactly the kind of outlier that made MSE jump from `3.25` (Huber) to `51.5` in the worked example — under MSE, the model's training signal would be dominated by fitting the handful of mansions well, at the expense of accuracy on the typical house, since their squared residuals vastly outweigh everyone else's. Huber keeps the smooth, well-conditioned quadratic gradient for the typical (well-fit) houses while capping how much the mansions can dominate the total loss.
 
-4. **Coding exercise.** Using the `categorical_cross_entropy` function from From-Scratch Implementation, compute the loss for a batch of 3 examples with softmax outputs `p = [[0.9,0.05,0.05],[0.34,0.33,0.33],[0.02,0.03,0.95]]` and true classes `[0, 1, 2]` (as one-hot). Report the per-example losses and the mean, and explain in one sentence why example 2's loss is much larger than the others despite the model still assigning the (barely) highest probability to the correct class.
+4. **Coding exercise.** Using the `categorical_cross_entropy` function from From-Scratch Implementation, compute the loss for a batch of 3 examples with softmax outputs `p = [[0.9,0.05,0.05],[0.34,0.33,0.33],[0.02,0.03,0.95]]` and true classes `[0, 1, 2]` (as one-hot). Report the per-example losses and the mean, and explain in one sentence why example 2's loss is much larger than the others.
    **Answer:** Run: `y = np.eye(3)[[0,1,2]]`, `p = np.array([[0.9,0.05,0.05],[0.34,0.33,0.33],[0.02,0.03,0.95]])`, `categorical_cross_entropy(y, p)`.
 
    ```
    per-example: [-log(0.9), -log(0.33), -log(0.95)] = [0.105361, 1.108663, 0.051293]
    mean: 0.421772
    ```
-   Example 2's loss (`1.108663`) is far larger than examples 1 and 3 because cross-entropy penalizes low confidence in the true class, not just correctness of the argmax — putting only `0.33` probability on the correct class (barely edging out `0.34` and `0.33` for the wrong classes) is a near-toss-up prediction, and the loss reflects that uncertainty even though the argmax happens to be right.
+   Example 2's loss (`1.108663`) is far larger than examples 1 and 3 because the model actually gets this one wrong: with `p = [0.34, 0.33, 0.33]` the argmax is index 0, not the true class (index 1), so this is a genuine misclassification, not just low confidence on a correct call — and cross-entropy correctly reflects that with a much higher loss than the confident, correct predictions in examples 1 and 3.
 
 ## Key Takeaways
 

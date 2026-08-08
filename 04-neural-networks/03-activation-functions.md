@@ -64,13 +64,27 @@ using `e^{-z}/(1+e^{-z}) = 1 - 1/(1+e^{-z}) = 1 - σ(z)`. So `σ'(z) = σ(z)(1-�
 
 **Step 1: relationship to sigmoid.** `tanh(z) = 2σ(2z) - 1` (stated without re-deriving; it is a rescaling of sigmoid to range `(-1, 1)` instead of `(0, 1)`, verified numerically below).
 
-**Step 2: derivative.** Using the quotient rule on `sinh(z)/cosh(z)` (or differentiating the sigmoid relationship in Step 1), the standard result is:
+**Step 2: derivative, via the sigmoid relationship from Step 1.** Differentiate `tanh(z) = 2σ(2z) - 1` directly, applying the chain rule to the inner `2z` and Sigmoid's Step 2 result `σ'(u) = σ(u)(1-σ(u))`:
+
+```
+d/dz [2σ(2z) - 1] = 2 · σ'(2z) · d/dz[2z] = 2 · σ(2z)(1-σ(2z)) · 2 = 4σ(2z)(1-σ(2z))
+```
+
+**Step 3: rewrite `4σ(2z)(1-σ(2z))` in terms of `tanh(z)`.** From Step 1, `σ(2z) = [tanh(z)+1]/2`, so `1-σ(2z) = [1-tanh(z)]/2`. Substituting:
+
+```
+4 · [tanh(z)+1]/2 · [1-tanh(z)]/2 = [tanh(z)+1]·[1-tanh(z)] = 1 - tanh²(z)
+```
+
+using the difference-of-squares identity `(a+1)(1-a) = 1-a²`. So:
 
 ```
 tanh'(z) = 1 - tanh²(z)
 ```
 
-**Step 3: numeric evaluation.**
+confirming the same result the quotient rule gives on `sinh(z)/cosh(z) = (e^z-e^{-z})/(e^z+e^{-z})` directly.
+
+**Step 4: numeric evaluation.**
 
 | `z` | `tanh(z)` | `tanh'(z) = 1-tanh²(z)` |
 |---|---|---|
@@ -80,7 +94,7 @@ tanh'(z) = 1 - tanh²(z)
 | 1  | 0.761594 | 0.419974 |
 | 2  | 0.964028 | 0.070651 |
 
-**Step 4: why tanh over sigmoid.** Tanh is **zero-centered** (output range `(-1,1)` straddles 0), which tends to make gradient descent in the layer that follows better-behaved — sigmoid's always-positive output means every weight in the next layer receives gradients that are all the same sign, which slows convergence (this effect is discussed further in Chapter 6 of this part on regularization and training dynamics). Tanh's peak derivative is `1.0` at `z=0`, four times sigmoid's `0.25` — a real improvement — but it still saturates in both tails almost identically to sigmoid (compare `tanh'(2)=0.0707` to `σ'(2)=0.1050`; both are small), so it does not solve vanishing gradients, only reduces it somewhat.
+**Step 5: why tanh over sigmoid.** Tanh is **zero-centered** (output range `(-1,1)` straddles 0), which tends to make gradient descent in the layer that follows better-behaved — sigmoid's always-positive output means every weight in the next layer receives gradients that are all the same sign, which slows convergence (this effect is discussed further in Chapter 6 of this part on regularization and training dynamics). Tanh's peak derivative is `1.0` at `z=0`, four times sigmoid's `0.25` — a real improvement — but it still saturates in both tails almost identically to sigmoid (compare `tanh'(2)=0.0707` to `σ'(2)=0.1050`; both are small), so it does not solve vanishing gradients, only reduces it somewhat.
 
 ### ReLU (Rectified Linear Unit)
 
@@ -244,6 +258,13 @@ for name, f, df in [("sigmoid", sigmoid, dsigmoid), ("tanh", tanh, dtanh),
                      ("relu", relu, drelu), ("leaky_relu", leaky_relu, dleaky_relu)]:
     print(f"{name:11s} f={np.round(f(xs), 6)}  df={np.round(df(xs), 6)}")
 
+# --- tanh(z) = 2*sigmoid(2z) - 1 check ---
+tanh_direct = tanh(xs)
+tanh_via_sigmoid = 2 * sigmoid(2 * xs) - 1
+print("\ntanh(z) direct:      ", np.round(tanh_direct, 6))
+print("2*sigmoid(2z)-1:     ", np.round(tanh_via_sigmoid, 6))
+print("max abs difference:", np.max(np.abs(tanh_direct - tanh_via_sigmoid)))
+
 # --- linear-collapse check: two linear layers vs one equivalent layer ---
 rng = np.random.default_rng(0)
 W1, b1 = rng.normal(size=(3, 2)), rng.normal(size=3)
@@ -272,6 +293,10 @@ sigmoid     f=[0.119203 0.268941 0.5      0.731059 0.880797]  df=[0.104994 0.196
 tanh        f=[-0.964028 -0.761594  0.        0.761594  0.964028]  df=[0.070651 0.419974 1.       0.419974 0.070651]
 relu        f=[0. 0. 0. 1. 2.]  df=[0. 0. 0. 1. 1.]
 leaky_relu  f=[-0.02 -0.01  0.    1.    2.  ]  df=[0.01 0.01 0.01 1.   1.  ]
+
+tanh(z) direct:       [-0.964028 -0.761594  0.        0.761594  0.964028]
+2*sigmoid(2z)-1:      [-0.964028 -0.761594  0.        0.761594  0.964028]
+max abs difference: 2.220446049250313e-16
 
 stacked linear layers: [-2.77012135 -3.04929793]
 single equivalent layer: [-2.77012135 -3.04929793]

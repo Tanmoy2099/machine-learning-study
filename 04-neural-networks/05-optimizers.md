@@ -12,7 +12,7 @@ All three methods are worked on the same running example: minimize `f(w) = w²` 
 
 ### Plain Gradient Descent, Recap
 
-The update rule from [Optimization Basics](../01-math-foundations/04-optimization-basics.md): `w ← w − α·∇f(w)`. On this problem: `w ← w − α·2w = w(1 − 2α)`. With `α=0.1`: `w ← 0.8w`, so the trajectory is `5, 4, 3.2, 2.56, ...` — steady, geometric decay, but it never "speeds up" even along this perfectly smooth, single-direction slope, because it has no memory of previous steps. Momentum and Adam, worked below, both converge to `w=0` in fewer or comparably many steps while also handling much bumpier, less well-behaved loss surfaces than this one.
+The update rule from [Optimization Basics](../01-math-foundations/04-optimization-basics.md): `w ← w − α·∇f(w)`. On this problem: `w ← w − α·2w = w(1 − 2α)`. With `α=0.1`: `w ← 0.8w`, so the trajectory is `5, 4, 3.2, 2.56, ...` — steady, geometric decay, but it never "speeds up" even along this perfectly smooth, single-direction slope, because it has no memory of previous steps. After 10 steps, plain GD reaches `w = 5×0.8¹⁰ ≈ 0.537`. Momentum and Adam, worked below, are not faster on *this* simple, well-conditioned toy problem — momentum's own trajectory overshoots past zero before settling, and Adam's normalized step size actually makes it converge more slowly here, only reaching `w≈4.01` after the same 10 steps. Their real advantage is robustness on the much bumpier, badly-conditioned, or sparse-gradient loss surfaces that plain GD struggles with, which a single smooth toy problem like `f(w)=w²` cannot demonstrate.
 
 ### Momentum
 
@@ -56,9 +56,9 @@ w ← w − α·∇f(w) / (√s + ε)
 
 **Step 2: update 1.** Gradient: `∇f(5)=10`. Squared-gradient average: `s = 0.9×0 + 0.1×10² = 10.0`. `√s = 3.162278`. Step: `0.1×10 / (3.162278+ε) = 0.316228`. Weight: `w = 5 − 0.316228 = 4.683772`.
 
-**Step 3: update 2.** Gradient: `∇f(4.683772) = 9.367544`. `s = 0.9×10.0 + 0.1×9.367544² = 9.0 + 0.1×87.75093 = 17.775089`. `√s = 4.216051`. Step: `0.1×9.367544 / 4.216051 = 0.222218`. Weight: `w = 4.683772 − 0.222218 = 4.461554`.
+**Step 3: update 2.** Gradient: `∇f(4.683772) = 9.367544`. `s = 0.9×10.0 + 0.1×9.367544² = 9.0 + 0.1×87.750890 = 17.775089`. `√s = 4.216051`. Step: `0.1×9.367544 / 4.216051 = 0.222188`. Weight: `w = 4.683772 − 0.222188 = 4.461585`.
 
-**Step 4: update 3.** Gradient: `∇f(4.461554)=8.923108`. `s = 0.9×17.775089+0.1×8.923108² = 15.997580+0.1×79.62185=23.959875`. `√s=4.894883`. Step: `0.1×8.923108/4.894883=0.182297`. Weight: `w=4.461554−0.182297=4.279257`.
+**Step 4: update 3.** Gradient: `∇f(4.461585)=8.923169`. `s = 0.9×17.775089+0.1×8.923169² = 15.997580+0.1×79.62294=23.959874`. `√s=4.894882`. Step: `0.1×8.923169/4.894882=0.182296`. Weight: `w=4.461585−0.182296=4.279289`.
 
 | step | gradient | `s` | `√s` | step size | `w` before → after |
 |---|---|---|---|---|---|
@@ -222,7 +222,7 @@ adam_traj = [w]
 for t in range(1, 11):
     w, m, v, _ = adam_step(w, m, v, t)
     adam_traj.append(w)
-print("adam:    ", [round(x, 4) for x in adam_traj])
+print("adam:    ", [round(float(x), 4) for x in adam_traj])
 ```
 
 Output:
@@ -235,8 +235,8 @@ step 3: grad=4.6000 v=19.9000 w=0.3100
 
 === RMSProp, 3 hand-verified steps ===
 step 1: grad=10.0000 s=10.000000 w=4.683772
-step 2: grad=9.3675 s=17.775089 w=4.461554
-step 3: grad=8.9232 s=23.959875 w=4.279257
+step 2: grad=9.3675 s=17.775089 w=4.461585
+step 3: grad=8.9232 s=23.959875 w=4.279289
 
 === Adam, 2 hand-verified steps ===
 t=1: grad=10.0000 m=1.0000 v=0.1000 w=4.900000

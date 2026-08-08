@@ -42,7 +42,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Centroid** — the mean position of all points assigned to a cluster; k-means alternates between assigning points to their nearest centroid and recomputing centroids from the new assignments. See [Clustering](03-classical-ml/08-clustering.md).
 
-**Chain Rule** — the differentiation rule `dy/dx = (dy/du)(du/dx)` for a composed function, stating that rates of change multiply along a chain; it is the basis of backpropagation. See [Calculus](01-math-foundations/02-calculus.md).
+**Chain Rule** — the differentiation rule `dy/dx = (dy/du)(du/dx)` for a composed function, stating that rates of change multiply along a chain; it is the basis of backpropagation. See [Calculus](01-math-foundations/02-calculus.md) and [Backpropagation](04-neural-networks/02-backpropagation.md).
 
 **Classification** — the supervised learning task in which the label is one of a finite set of categories, so the model predicts *which one* rather than *how much*. See [What Is Machine Learning](02-ml-foundations/01-what-is-machine-learning.md).
 
@@ -253,7 +253,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Scalar** — a single number, as opposed to a vector, matrix, or tensor. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
-**Sigmoid** — the S-shaped function `σ(z) = 1/(1 + e^{−z})` that squashes any real number into `(0, 1)`, turning a linear score into a probability; logistic regression's output layer. See [Logistic Regression](03-classical-ml/02-logistic-regression.md).
+**Sigmoid** — the S-shaped function `σ(z) = 1/(1 + e^{−z})` that squashes any real number into `(0, 1)`, turning a linear score into a probability; logistic regression's output layer. See [Logistic Regression](03-classical-ml/02-logistic-regression.md) and [Activation Functions](04-neural-networks/03-activation-functions.md).
 
 **Silhouette Score** — a cluster-quality measure for each point, `s = (b − a)/max(a, b)`, where `a` is mean distance to its own cluster and `b` is mean distance to the nearest other cluster; averaged over all points, it helps choose the number of clusters `k` without knowing the true labels. See [Clustering](03-classical-ml/08-clustering.md).
 

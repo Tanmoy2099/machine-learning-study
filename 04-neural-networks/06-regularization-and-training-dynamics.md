@@ -285,7 +285,7 @@ Output:
 
 ```
 === L2 vs L1 regularized update ===
-L2: penalty_grad=0.2, total_grad=0.7000000000000001, w_new=1.9299999999999997
+L2: penalty_grad=0.2, total_grad=0.7, w_new=1.93
 L1: penalty_grad=0.1, total_grad=0.6, w_new=1.94
 
 === Dropout on a 3-4-1 network's forward pass ===
@@ -293,8 +293,8 @@ hidden pre-activations z1: [ 1.   -1.15  0.2   0.95]
 hidden activations h (post-ReLU): [1.   0.   0.2  0.95]
 dropout mask: [1 0 1 0]
 h after masking + inverted-dropout scale: [2.  0.  0.4 0. ]
-output without dropout: 0.64
-output with dropout: 0.85
+output without dropout: 0.6400000000000001
+output with dropout: 0.8500000000000001
 
 === Batch normalization on a batch of 4 activations ===
 mean=4.0, var=2.0
@@ -358,14 +358,14 @@ Output:
 BatchNorm1d output: [-1.6213150024414062, 0.5, 0.5, 2.6213150024414062]
 
 Dropout(p=0.5), train mode: [2.0, 0.0, 0.4000000059604645, 1.899999976158142]
-Dropout(p=0.5), eval mode (no-op): [1.0, 0.0, 0.20000000298023224, 0.949999988842011]
+Dropout(p=0.5), eval mode (no-op): [1.0, 0.0, 0.20000000298023224, 0.949999988079071]
 
 SGD w/ weight_decay=0.1, one step from w=2.0, base grad=0.5: 1.9299999475479126
 ```
 
 ```
 original grad norm: 13.0
-clipped grad: [1.153846025466919, -1.5384616851806641, 4.615384578704834]
+clipped grad: [1.153846025466919, -1.538461446762085, 4.615384101867676]
 ```
 
 `BatchNorm1d`'s output matches the hand computation to float32 precision. `SGD(weight_decay=0.1)` reproduces `1.93` exactly (up to float32 rounding), confirming weight decay is implemented as the same `w(1-αλ) - α·∂L/∂w` derived above. `clip_grad_norm_` reproduces the hand-clipped gradient exactly. The `Dropout` module's train-mode output happened to zero index 1 (already zero from the input) rather than the exact `[1,0,1,0]` mask used in the hand example — dropout's mask is randomly drawn each call, and this run illustrates the same `1/(1-p)` scaling mechanism (surviving entries `2.0`, `0.4`, `1.9` are each the input doubled) rather than reproducing the specific mask chosen for the worked example above.
