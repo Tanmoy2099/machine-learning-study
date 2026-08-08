@@ -7,9 +7,13 @@
 
 A self-study Markdown book that teaches machine learning from absolute
 first principles (assuming no prior math background) through classical
-ML, deep learning, and modern LLM training/fine-tuning. Written so a
-motivated 15-year-old can start at Part 1 and, part by part, build up
-to understanding how large language models are trained and fine-tuned.
+ML, deep learning, modern LLM training/fine-tuning, and ML systems —
+written so a motivated 15-year-old can start at Part 1 and, part by
+part, build up to being a fully job-ready ML engineer (industry bar:
+a Meta-level ML engineering role). The explicit goal is that this book
+is **self-sufficient** — a reader who completes it should not need to
+consult outside material to learn machine learning or to prepare for
+ML engineering interviews.
 
 Primary use case: a reference the author (Tan) returns to repeatedly —
 organized for both linear reading and targeted lookup.
@@ -23,11 +27,29 @@ needed, before being used anywhere else in the book.
 ## Scope
 
 Classical ML → Deep Learning → Large Language Models (pretraining,
-fine-tuning, PEFT/LoRA, RLHF/alignment, inference optimization).
-Excludes narrower specialized tracks (reinforcement learning as a
-standalone field, graph neural networks, full MLOps/infra) beyond
-what's needed to understand the above — those may become future,
-separate additions if desired, not part of this spec.
+fine-tuning, PEFT/LoRA, RLHF/alignment, inference optimization) →
+ML Interviews & Systems (system design, distributed/large-scale
+training, coding-interview patterns, applied case studies).
+
+Excludes reinforcement learning as a standalone field and graph
+neural networks as standalone parts — these are large enough topics
+to warrant their own future specs if the user wants to extend the
+book later. Full production MLOps/infrastructure (CI/CD pipelines,
+orchestration, observability at scale) is covered only to the depth
+needed for ML system design interviews and practical engineering,
+not as an SRE/platform-engineering treatment.
+
+## Rigor Level
+
+Applied rigor throughout: every formula gets a full step-by-step
+derivation and a worked numeric example, but the book does not
+include formal mathematical proofs (e.g., convergence proofs,
+PAC-learning theorems, VC-dimension bounds). Where a classical proof
+is well known and relevant, it's mentioned by name with an intuitive
+explanation of what it guarantees, with a pointer in "Further
+reading" for readers who want the formal treatment — the book itself
+stays focused on understanding and applying results, not proving
+them from axioms.
 
 ## Structure
 
@@ -89,6 +111,14 @@ Machine Learning/
 │   ├── 01-data-pipelines-and-feature-engineering.md
 │   ├── 02-experiment-tracking-and-debugging.md
 │   └── 03-deployment-basics.md
+├── 08-ml-interviews-and-systems/
+│   ├── 01-ml-system-design-fundamentals.md
+│   ├── 02-recommendation-systems.md
+│   ├── 03-ranking-and-search-systems.md
+│   ├── 04-feature-stores-and-data-at-scale.md
+│   ├── 05-distributed-and-large-scale-training.md
+│   ├── 06-ml-coding-interview-patterns.md
+│   └── 07-applied-ml-case-studies.md
 └── appendices/
     ├── formula-cheatsheet.md
     └── further-reading.md
@@ -146,7 +176,8 @@ Built and reviewed **one part at a time**, in dependency order:
 6. Part 5 — Deep Learning Architectures
 7. Part 6 — Large Language Models
 8. Part 7 — Practical ML Engineering
-9. Appendices
+9. Part 8 — ML Interviews & Systems
+10. Appendices
 
 After each part, the user reviews before the next part starts.
 `README.md` and `GLOSSARY.md` are updated incrementally as each part
@@ -167,7 +198,9 @@ lands (not written once and left static).
 - Reinforcement learning as a standalone track.
 - Graph neural networks.
 - Full MLOps/infrastructure (CI/CD, orchestration, monitoring at
-  production scale) beyond the basics chapter in Part 7.
+  production scale) beyond what Part 7 and Part 8 need for practical
+  engineering and system-design purposes.
+- Formal mathematical proofs (see Rigor Level above).
 
 These may become their own future specs if the user wants to extend
 the book later.
