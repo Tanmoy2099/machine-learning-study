@@ -86,7 +86,8 @@ A lookup reference for every named formula introduced in this book. Each entry g
 ## Part 3: Classical ML
 
 ### Linear Regression
-- **Hypothesis** — `ŷ = wᵀx` (bias folded in via a constant-1 feature) — the linear model's prediction — [Linear Regression](../03-classical-ml/01-linear-regression.md#the-hypothesis)
+- **Simple Linear Regression Hypothesis** — `ŷ = w₁x + b` — predictions on a single input feature — [Linear Regression](../03-classical-ml/01-linear-regression.md#simple-linear-regression)
+- **Multiple Linear (Multilinear) Regression Hypothesis** — `ŷ = w₁x₁ + ... + w_d x_d + b = wᵀx` (bias folded in via design matrix) — predictions on multiple input features — [Linear Regression](../03-classical-ml/01-linear-regression.md#multiple-linear-multilinear-regression)
 - **Mean Squared Error** — `MSE(w) = (1/n) Σ_i (wᵀx_i − y_i)²` — the least-squares loss — [Linear Regression](../03-classical-ml/01-linear-regression.md#the-loss-mean-squared-error)
 - **Normal Equation** — `XᵀXw = Xᵀy`, i.e. `w = (XᵀX)⁻¹Xᵀy` — closed-form least-squares solution — [Linear Regression](../03-classical-ml/01-linear-regression.md#deriving-the-normal-equation)
 - **Gradient of MSE / GD Update** — `∇L(w) = (2/n)Xᵀ(Xw − y)`, `w ← w − α∇L(w)` — iterative alternative to the normal equation — [Linear Regression](../03-classical-ml/01-linear-regression.md#gradient-descent-for-linear-regression)

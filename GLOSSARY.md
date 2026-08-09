@@ -258,6 +258,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **L1/L2 Regularization** — adding a penalty term to the loss proportional to the sum of absolute weights (L1/lasso) or squared weights (L2/ridge), scaled by `λ`; L2's gradient contribution `λw` makes it equivalent to weight decay, while L1's `λ·sign(w)` can drive weights to exactly zero. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
 
+**Linear Regression** — a supervised learning model that fits a linear relationship between input features and a continuous target by minimizing the sum of squared differences (mean squared error) between predictions and actual values. See [Linear Regression](03-classical-ml/01-linear-regression.md).
+
 **Label** — the output column a supervised model is trained to predict; also called the target, the response, or the dependent variable. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
 
 **Layer Normalization** — normalizing each token's (or example's) own vector to mean 0 and variance 1 across its features, then applying a learned scale and shift; unlike batch normalization it normalizes across features rather than across a batch, which is what makes it well suited to transformers. See [Transformers](05-deep-learning-architectures/04-transformers.md).
@@ -315,6 +317,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Momentum** — an optimizer enhancement that accumulates a running "velocity" from past gradients, weighted so recent gradients count more, and steps by the velocity rather than the raw gradient, letting consistent directions build up speed. See [Optimizers](04-neural-networks/05-optimizers.md).
 
 **MSE** — mean squared error, `(1/n) Σ (yᵢ − ŷᵢ)²`; it penalizes large errors disproportionately and is in squared units, so RMSE (its square root) is what you report. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
+
+**Multiple Linear Regression (Multilinear Regression)** — a linear regression model that maps multiple input features to a continuous target using a multi-dimensional hyperplane `ŷ = w₁x₁ + ... + w_d x_d + b`. See [Linear Regression](03-classical-ml/01-linear-regression.md).
 
 **Multi-Head Attention** — running several independent scaled dot-product attention computations in parallel, each on its own lower-dimensional slice of the query/key/value space, then concatenating their outputs, so different heads can specialize in different kinds of relationships. See [The Attention Mechanism](05-deep-learning-architectures/03-attention-mechanism.md).
 

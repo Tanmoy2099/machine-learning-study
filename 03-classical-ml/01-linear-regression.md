@@ -30,23 +30,25 @@ Linear regression matters far beyond bakeries. It is the model every other model
 
 ## The Math
 
-### The Hypothesis
+### Simple Linear Regression
 
-A **hypothesis** is the family of functions the model is allowed to choose from. For linear regression with a single input feature it is:
+For a single input feature, the model learns a straight line. The family of functions the model is allowed to choose from — the **hypothesis** — is:
 
 ```
 ŷ = w₁x + b
 ```
 
-Read: the prediction `ŷ` ("y-hat") equals the input `x` scaled by the **weight** `w₁` and shifted by the **bias** or **intercept** `b`. That is the equation of a line, written the way machine learning writes it rather than the way high-school algebra does (`y = mx + c` — same thing, different letters).
+Read: the prediction `ŷ` ("y-hat") equals the input `x` scaled by the **weight** `w₁` and shifted by the **bias** or **intercept** `b`. This is simple linear regression.
 
-With `d` input features — flour, oven temperature, humidity, baker's years of experience — the hypothesis generalizes to:
+### Multiple Linear (Multilinear) Regression
+
+When the dataset contains multiple input features (such as flour, oven temperature, humidity, etc.), the model generalizes to a multi-dimensional plane or hyperplane. For `d` input features, the hypothesis is:
 
 ```
 ŷ = w₁x₁ + w₂x₂ + ... + w_d x_d + b
 ```
 
-Each weight `wⱼ` answers one question: *holding everything else fixed, how much does the prediction change when feature `j` goes up by one unit?* That interpretability is linear regression's superpower and the reason it is still used in medicine and economics where a black box is unacceptable.
+Each weight `wⱼ` answers one question: *holding everything else fixed, how much does the prediction change when feature `j` goes up by one unit?* This is **multiple linear regression** (sometimes called **multilinear regression**).
 
 **The bias trick.** Carrying `b` separately clutters every formula. The standard fix is to invent a fake feature `x₀` that is always `1`, and call its weight `w₀ = b`. Then
 
