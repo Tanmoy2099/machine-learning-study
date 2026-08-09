@@ -1,4 +1,6 @@
 .worktrees/
 **/venv/
 **/__pycache__/
+graphify-out/
+
 
