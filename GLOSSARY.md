@@ -32,7 +32,11 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Batch Normalization** — a technique that normalizes a layer's pre-activations to zero mean and unit variance within each mini-batch, then applies a learned scale `γ` and shift `β`; it counters vanishing/exploding gradients and lets networks train at much greater depth. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
 
+**Batch Inference** — scoring a large population of examples together on a schedule (hourly, nightly, weekly) by reading an input table and writing an output table, optimizing for throughput rather than the latency of any single prediction. See [Deployment Basics](07-practical-ml-engineering/03-deployment-basics.md).
+
 **Bayes' Theorem** — the rule `P(A|B) = P(B|A)P(A)/P(B)` for updating a prior belief into a posterior belief after seeing evidence. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
+
+**Bayesian Optimization** — a hyperparameter search strategy that fits a probabilistic model (commonly a Gaussian process) of "hyperparameters → validation loss" from every trial run so far, and uses it to choose the next combination expected to be most informative, typically reaching a strong result in fewer trials than random search at the cost of running sequentially rather than in parallel. See [Experiment Tracking and Debugging](07-practical-ml-engineering/02-experiment-tracking-and-debugging.md).
 
 **Bernoulli Distribution** — the distribution of a single yes/no trial, taking the value 1 with probability *p* and 0 with probability `1 − p`. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
@@ -56,6 +60,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 ## C
 
+**Canary Release** — a gradual rollout technique that shifts a small, increasing fraction of live traffic to a new model version while closely monitoring its metrics, so a regression is caught and can be rolled back before it reaches most users. See [Deployment Basics](07-practical-ml-engineering/03-deployment-basics.md).
+
 **Causal Language Modeling** — the self-supervised pretraining objective of predicting the next token given only the tokens before it, trained with cross-entropy loss against the true next token at every position; the objective behind GPT-style decoder-only models. See [Pretraining Objectives](06-large-language-models/02-pretraining-objectives.md).
 
 **Causal Masking** — the technique of zeroing out (setting to `-∞` before softmax) every attention score from a query position to any key position that comes after it, so a decoder-only model's prediction at position `i` can never see positions `> i`; what makes autoregressive generation well-defined. See [GPT Architecture Deep Dive](06-large-language-models/03-gpt-architecture-deep-dive.md).
@@ -74,6 +80,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Computational Graph** — a representation of a sequence of operations as nodes and edges, where each node's inputs are the outputs of earlier nodes; backpropagation traverses this graph backward, applying the chain rule at each node. See [Backpropagation](04-neural-networks/02-backpropagation.md).
 
+**Concept Drift** — a change, after deployment, in the relationship between a model's features and its label — as opposed to a change in the features' own distribution (data drift) — e.g. a spam filter's word features stay similarly distributed while spammers' tactics change what those same words now indicate. See [Deployment Basics](07-practical-ml-engineering/03-deployment-basics.md).
+
 **Context Window** — the maximum number of tokens a model can attend over at once (as input plus generated output); it bounds how many few-shot examples, retrieved documents, or how much conversation history can be included in a single prompt. See [Prompting and In-Context Learning](06-large-language-models/07-prompting-and-in-context-learning.md).
 
 **Conditional Probability** — `P(A|B) = P(A and B)/P(B)`, the probability of *A* given that *B* is known to have happened. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
@@ -90,11 +98,15 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Covariance** — the average product of two variables' deviations from their means, measuring whether they tend to move together. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
+**Cross-Fitting (Out-of-Fold Encoding)** — computing a statistic (most often a target encoding) for each row using only the *other* folds of the training data, never the row's own fold, so no row's encoded feature is derived from its own label. See [Data Pipelines and Feature Engineering](07-practical-ml-engineering/01-data-pipelines-and-feature-engineering.md).
+
 **Cross-Validation** — the procedure of splitting the data into *k* folds, training *k* fresh models each holding out a different fold, and averaging the *k* scores to get a less noisy performance estimate. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 ## D
 
 **DPO (Direct Preference Optimization)** — an alternative to full RLHF that fine-tunes a model directly on preference pairs using a closed-form loss derived from the same Bradley-Terry preference model as a reward model, skipping the separate reward-model-training and reinforcement-learning stages entirely. See [RLHF and Alignment](06-large-language-models/06-rlhf-and-alignment.md).
+
+**Data Drift (Covariate Shift)** — a change, after deployment, in the distribution of an input feature even though the relationship between features and label has not changed — e.g. average order size grows as a customer base matures, but a given order size still predicts the same outcome probability. See [Deployment Basics](07-practical-ml-engineering/03-deployment-basics.md).
 
 **Data Leakage** — the presence in training of information that will not be available at prediction time, such as scaling before splitting or randomly splitting time-ordered rows; it produces offline scores that collapse in production. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
 
@@ -138,6 +150,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Expectation** — the long-run average value of a random variable, `E[X] = Σ x·P(X = x)` for a discrete variable. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
+**Experiment Tracking** — the discipline of recording, for every training run, everything needed to reproduce and compare it: hyperparameters, resulting metrics, the code version (a git commit), and the data version (a dataset snapshot identifier), typically via a tool like MLflow. See [Experiment Tracking and Debugging](07-practical-ml-engineering/02-experiment-tracking-and-debugging.md).
+
 **Emergent Abilities** — capabilities of a language model (such as reliably benefiting from chain-of-thought prompting) that appear only once model scale crosses some threshold, rather than improving smoothly and predictably with scale the way loss does. See [Prompting and In-Context Learning](06-large-language-models/07-prompting-and-in-context-learning.md).
 
 **Exploding Gradient** — the growth of gradients toward very large values as they are multiplied backward through many layers each with a per-layer factor greater than 1, causing unstable or divergent training; the mirror-image failure of the vanishing gradient. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
@@ -147,6 +161,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **F1 Score** — the harmonic mean of precision and recall, `2TP/(2TP + FP + FN)`; it is dominated by whichever of the two is smaller and ignores true negatives entirely, which is why it survives class imbalance. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 **Feature** — one input column of a dataset, that is, one measured property of an example; also called an attribute, a predictor, or an independent variable. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
+
+**Feature Engineering** — transforming raw columns into inputs a model can better exploit, via techniques such as binning, polynomial and interaction terms, and target encoding, going beyond basic imputation, encoding, and scaling. See [Data Pipelines and Feature Engineering](07-practical-ml-engineering/01-data-pipelines-and-feature-engineering.md).
 
 **Few-Shot Prompting** — providing a handful of worked input/output examples in a prompt before the actual query, so the model's next-token predictions are conditioned on having just seen the desired pattern repeated, without any change to its weights. See [Prompting and In-Context Learning](06-large-language-models/07-prompting-and-in-context-learning.md).
 
@@ -172,6 +188,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Gradient Descent** — the iterative optimization procedure `w ← w − α∇L(w)`, which repeatedly steps against the gradient to reduce a loss function. See [Optimization Basics](01-math-foundations/04-optimization-basics.md).
 
+**Grid Search** — a hyperparameter search strategy that evaluates every combination in a fixed, explicit grid of values per hyperparameter; exhaustive but its resolution is fixed in advance, so it can never test a value between two grid points. See [Experiment Tracking and Debugging](07-practical-ml-engineering/02-experiment-tracking-and-debugging.md).
+
 **GRU (Gated Recurrent Unit)** — a simplified alternative to the LSTM that merges the cell and hidden states into one vector and uses only two gates (update and reset) instead of three, with roughly 25% fewer parameters and comparable performance on many tasks. See [Recurrent Networks](05-deep-learning-architectures/02-recurrent-networks.md).
 
 ## H
@@ -179,6 +197,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **HumanEval** — a benchmark of 164 hand-written Python programming problems, each with hidden unit tests, scoring a model's generated code by executing it (`pass@k`); measures code-generation correctness directly rather than via text overlap. See [Evaluating LLMs](06-large-language-models/08-evaluating-llms.md).
 
 **Hinge Loss** — the loss `max(0, 1 − y·f(x))` used by soft-margin SVMs; it is exactly zero once a point is correctly classified with margin at least 1, which is what makes only a handful of support vectors matter. See [Support Vector Machines](03-classical-ml/06-support-vector-machines.md).
+
+**Hyperparameter Search** — the systematic process of trying different combinations of settings chosen before training (learning rate, regularization strength, number of trees) and comparing validation performance to pick the best; grid search, random search, and Bayesian optimization are the three standard strategies for deciding which combinations to try. See [Experiment Tracking and Debugging](07-practical-ml-engineering/02-experiment-tracking-and-debugging.md).
 
 **Hypothesis Space** — the family of candidate functions a learning algorithm is allowed to search over; choosing it is what "choosing a model type" means. See [What Is Machine Learning](02-ml-foundations/01-what-is-machine-learning.md).
 
@@ -205,6 +225,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **k-means++** — an initialization scheme for k-means that picks each starting centroid with probability proportional to its squared distance from the centroids already chosen, spreading initial centroids out and making a bad local minimum much less likely than random initialization. See [Clustering](03-classical-ml/08-clustering.md).
 
 **Kernel (Filter)** — the small weight matrix (typically 3×3 or 5×5) that a convolutional layer slides across an input, applying the same weights at every position to detect a specific local pattern regardless of where it appears. See [Convolutional Networks](05-deep-learning-architectures/01-convolutional-networks.md).
+
+**KS Statistic (Kolmogorov-Smirnov Statistic)** — a drift-detection measure equal to the largest vertical gap between two samples' empirical cumulative distribution functions, `D = max_x |F_train(x) − F_prod(x)|`; it catches shape differences between distributions that a simple mean/variance comparison can miss. See [Deployment Basics](07-practical-ml-engineering/03-deployment-basics.md).
 
 **Kernel Trick** — the technique of computing the effect of mapping data into a much higher-dimensional feature space, via a kernel function that returns the dot product in that space directly, without ever constructing the mapping explicitly; it lets SVMs fit nonlinear boundaries at linear-model cost. See [Support Vector Machines](03-classical-ml/06-support-vector-machines.md).
 
@@ -262,6 +284,10 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Mode Collapse** — a GAN failure mode in which the generator discovers that producing only a narrow slice of the real data distribution already fools the discriminator, and stops exploring the rest, yielding realistic but low-diversity output. See [Generative Models](05-deep-learning-architectures/06-generative-models.md).
 
+**Model Serialization** — writing a trained model's learned parameters (and, for some formats, its architecture) to a file that can be reloaded into a running process without repeating training, e.g. `joblib.dump`/`joblib.load` for scikit-learn or a `state_dict` saved with `torch.save` for PyTorch. See [Deployment Basics](07-practical-ml-engineering/03-deployment-basics.md).
+
+**Model Serving** — wrapping a loaded model behind a callable interface, typically an API endpoint, so other software can request predictions repeatedly and reliably at the latency and scale a product needs. See [Deployment Basics](07-practical-ml-engineering/03-deployment-basics.md).
+
 **Momentum** — an optimizer enhancement that accumulates a running "velocity" from past gradients, weighted so recent gradients count more, and steps by the velocity rather than the raw gradient, letting consistent directions build up speed. See [Optimizers](04-neural-networks/05-optimizers.md).
 
 **MSE** — mean squared error, `(1/n) Σ (yᵢ − ŷᵢ)²`; it penalizes large errors disproportionately and is in squared units, so RMSE (its square root) is what you report. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
@@ -279,6 +305,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Norm (L1/L2)** — a measure of a vector's size: the L2 (Euclidean) norm is straight-line length `sqrt(Σ v_i²)` and the L1 (Manhattan) norm is `Σ |v_i|`; they later become L2 and L1 regularization. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
 ## O
+
+**Online (Real-Time) Inference** — a persistently running service that accepts one request and returns one prediction within a tight latency budget (milliseconds to low seconds), required whenever a decision blocks a user-facing action. See [Deployment Basics](07-practical-ml-engineering/03-deployment-basics.md).
 
 **One-Hot Encoding** — replacing a nominal categorical column of `C` categories with `C` binary columns, exactly one of which is 1 per row, so no false ordering or spacing is imposed. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
 
@@ -324,6 +352,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Random Forest** — a bagging ensemble of decision trees that also randomizes the subset of features considered at each split, decorrelating the trees so that averaging them removes more variance than bagging alone. See [Ensemble Methods](03-classical-ml/05-ensemble-methods.md).
 
+**Random Search** — a hyperparameter search strategy that samples combinations at random from a specified distribution over each hyperparameter for a fixed budget of trials, instead of enumerating a grid; for a given budget it tests more distinct values along every hyperparameter dimension than grid search, and is the standard default beyond one or two hyperparameters. See [Experiment Tracking and Debugging](07-practical-ml-engineering/02-experiment-tracking-and-debugging.md).
+
 **Random Variable** — a rule that assigns a number to each outcome of an uncertain experiment, allowing outcomes to be averaged and analyzed arithmetically. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
 **Recall** — `TP/(TP + FN)`, the fraction of the genuinely positive examples that the model found; it divides by the *row* of the confusion matrix, which is fixed by the data. Also called sensitivity or the true positive rate. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
@@ -364,6 +394,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Scalar** — a single number, as opposed to a vector, matrix, or tensor. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
+**Shadow Deployment** — running a new model version on live traffic without letting its predictions affect any real decision, purely to compare its behavior against the current production model risk-free before any rollout. See [Deployment Basics](07-practical-ml-engineering/03-deployment-basics.md).
+
 **Sigmoid** — the S-shaped function `σ(z) = 1/(1 + e^{−z})` that squashes any real number into `(0, 1)`, turning a linear score into a probability; logistic regression's output layer. See [Logistic Regression](03-classical-ml/02-logistic-regression.md) and [Activation Functions](04-neural-networks/03-activation-functions.md).
 
 **Silhouette Score** — a cluster-quality measure for each point, `s = (b − a)/max(a, b)`, where `a` is mean distance to its own cluster and `b` is mean distance to the nearest other cluster; averaged over all points, it helps choose the number of clusters `k` without knowing the true labels. See [Clustering](03-classical-ml/08-clustering.md).
@@ -389,6 +421,8 @@ _This glossary is populated incrementally as each part of the book is written._
 ## T
 
 **Tanh** — the activation `tanh(z) = (e^z − e^{-z})/(e^z + e^{-z})`, a rescaling of sigmoid to the range `(−1, 1)` with derivative `1 − tanh²(z)`. See [Activation Functions](04-neural-networks/03-activation-functions.md).
+
+**Target Encoding** — replacing a categorical value with a single number, `mean(y | category)` computed on training data, optionally smoothed toward the global mean and cross-fitted to avoid leaking a row's own label; the standard treatment for high-cardinality categoricals. See [Data Pipelines and Feature Engineering](07-practical-ml-engineering/01-data-pipelines-and-feature-engineering.md).
 
 **Tensor** — an array of numbers with any number of indices, generalizing scalars (0), vectors (1), and matrices (2) to higher dimensions such as batches of images. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
