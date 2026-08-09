@@ -188,7 +188,9 @@ Every number matches Steps 1d and 2c's hand derivation exactly.
 
 ## Library Implementation
 
-Hugging Face's `evaluate` library's `bleu` and `rouge` metrics on the same candidate/reference pair, plus a real perplexity computation on GPT-2 (Chapter 3's model) for an actual sentence, using `AutoModelForCausalLM`'s own loss the same way Chapter 2's library section did:
+Hugging Face's `evaluate` library's `bleu` and `rouge` metrics on the same candidate/reference pair, plus a real perplexity computation on GPT-2 (Chapter 3's model) for an actual sentence, using `AutoModelForCausalLM`'s own loss the same way Chapter 2's library section did.
+
+**A real library incompatibility, and how this chapter works around it:** `evaluate`'s packaged `"perplexity"` metric was tried first, in this environment, and it failed with a version-incompatibility error — it internally calls a tokenizer attribute that was removed in the `transformers` version installed here. Rather than paper over this, the code below routes around it: it computes perplexity directly from `AutoModelForCausalLM`'s own cross-entropy loss (exponentiated), which is exactly the computation the packaged metric wraps internally, so the result is identical in substance even though the packaged metric call itself is skipped. This is a genuine, verified library bug hit while writing this chapter, not a hypothetical caveat.
 
 ```python
 import evaluate

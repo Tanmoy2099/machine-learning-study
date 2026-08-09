@@ -24,18 +24,18 @@ where `E`, `A`, `B`, `alpha`, `beta` are constants **fit to observed training ru
 
 `D^beta = (10^{10})^{0.28} ≈ 630.96`, so `B/D^beta = 410.7 / 630.96 ≈ 0.651` — the same for both models.
 
-For `N1 = 10^8`: `N1^alpha = (10^8)^{0.34} ≈ 529.13`, so `A/N1^alpha = 406.4 / 529.13 ≈ 0.768`. `L(N1, D) = 1.69 + 0.768 + 0.651 ≈ 3.109`.
+For `N1 = 10^8`: `N1^alpha = (10^8)^{0.34} ≈ 524.807`, so `A/N1^alpha = 406.4 / 524.807 ≈ 0.7744`. `L(N1, D) = 1.69 + 0.7744 + 0.651 ≈ 3.1153`.
 
 For `N2 = 10^9`: `N2^alpha = (10^9)^{0.34} ≈ 1148.15`, so `A/N2^alpha = 406.4 / 1148.15 ≈ 0.354`. `L(N2, D) = 1.69 + 0.354 + 0.651 ≈ 2.695`.
 
 | Quantity | `N1 = 10^8` | `N2 = 10^9` |
 |---|---|---|
-| `N^alpha` | `529.13` | `1148.15` |
-| `A / N^alpha` | `0.768` | `0.354` |
+| `N^alpha` | `524.807` | `1148.15` |
+| `A / N^alpha` | `0.7744` | `0.354` |
 | `B / D^beta` (same `D` both) | `0.651` | `0.651` |
-| `L(N, D)` | `3.109` | `2.695` |
+| `L(N, D)` | `3.1153` | `2.695` |
 
-Increasing `N` tenfold (`100M → 1B` parameters), holding data fixed, drops predicted loss from `3.109` to `2.695` nats/token — a real but *sublinear* improvement, exactly the diminishing-returns behavior the `alpha<1` exponent predicts. Both values are recomputed to full floating-point precision in the From-Scratch Implementation section below, confirming `L(10^9, 10^{10}) = 2.694875...` and `L(10^8, 10^{10}) = 3.115295...` exactly.
+Increasing `N` tenfold (`100M → 1B` parameters), holding data fixed, drops predicted loss from `3.1153` to `2.695` nats/token — a real but *sublinear* improvement, exactly the diminishing-returns behavior the `alpha<1` exponent predicts. Both values are recomputed to full floating-point precision in the From-Scratch Implementation section below, confirming `L(10^9, 10^{10}) = 2.694875...` and `L(10^8, 10^{10}) = 3.115295...` exactly.
 
 ### Step 2: The Compute-Optimal Tradeoff
 
