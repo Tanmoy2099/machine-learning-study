@@ -1,2 +1,2 @@
 .worktrees/
-**/**/venv
+**/**/venv__pycache__/
