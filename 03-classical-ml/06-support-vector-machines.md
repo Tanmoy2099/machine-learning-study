@@ -673,7 +673,7 @@ Two API notes. `SVC(kernel="linear")` and `LinearSVC` are *different implementat
 
    Subtracting the T equation from the U equation: `(2w₁ + 2w₂ + b) − (3w₂ + b) = -1 - (-1) = 0`, so `2w₁ − w₂ = 0`, i.e. `w₂ = 2w₁`. Subtracting the T equation from the Q equation: `2w₂ = 2`, so `w₂ = 1` and hence `w₁ = 0.5`. From the U equation, `b = −1 − 3(1) = −4`. So **`w = (0.5, 1)`, `b = −4`**, and the boundary is `0.5x₁ + x₂ = 4`, i.e. `x₁ + 2x₂ = 8`.
 
-   *(c) Margin.* `||w|| = √(0.5² + 1²) = √1.25 = 1.1180`, so the margin is `2/1.1180 = **1.7889**`.
+   *(c) Margin.* `||w|| = √(0.5² + 1²) = √1.25 = 1.1180`, so the margin is `2/1.1180` = **1.7889**.
 
    *Verification of all six points* with `f(x) = 0.5x₁ + x₂ − 4`, confirmed against `sklearn.svm.SVC(kernel="linear", C=1e6)` fit on the same six points:
 
@@ -712,8 +712,8 @@ Two API notes. `SVC(kernel="linear")` and `LinearSVC` are *different implementat
    *Step 3 — the regularizer.* `½||w||² = ½(1² + 1²) = 1`.
 
    *Step 4 — objective at each `C`.*
-   - `C = 0.5`: `J = 1 + 0.5(8) = 1 + 4 = **5**`.
-   - `C = 5`: `J = 1 + 5(8) = 1 + 40 = **41**`.
+   - `C = 0.5`: `J = 1 + 0.5(8) = 1 + 4` = **5**.
+   - `C = 5`: `J = 1 + 5(8) = 1 + 40` = **41**.
 
    Note that only the second term changed; `C` scales how loudly the errors shout.
 

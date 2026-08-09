@@ -879,8 +879,8 @@ Work each one out on paper before reading the answer.
 3. **Norms and their difference.** For **v** = `[2, -3, 6]`, compute `||v||_1` and `||v||_2`. Then explain in one sentence why L1 regularization drives model parameters to exactly zero while L2 regularization only shrinks them.
 
    **Answer.**
-   L1: `|2| + |−3| + |6| = 2 + 3 + 6 = **11**`.
-   L2: squares are `4 + 9 + 36 = 49`, and `sqrt(49) = **7**`.
+   L1: `|2| + |−3| + |6| = 2 + 3 + 6` = **11**.
+   L2: squares are `4 + 9 + 36 = 49`, and `sqrt(49)` = **7**.
    The reason for the different regularization behavior: the L1 penalty changes by a *constant* amount for a given change in a parameter no matter how small that parameter already is, so the pressure toward zero never weakens and parameters can be pushed all the way to 0; the L2 penalty is quadratic, so its pressure shrinks in proportion to the parameter, becoming negligible near zero and leaving many tiny-but-nonzero values instead.
 
 4. **Eigenvalues by hand.** Find the eigenvalues and one eigenvector for each, for the matrix

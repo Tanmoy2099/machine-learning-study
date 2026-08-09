@@ -551,14 +551,14 @@ Finally, read the learning curve. Training error *rises* (0.0410 → 0.0805) as 
 2. **Ridge arithmetic and the shrinkage factor.** Data `x = [2, 4, 6, 8]`, `y = [5, 9, 14, 18]`, model `ŷ = wx`. (a) Compute `Σxy` and `Σx²`. (b) Find `w` for `λ = 0, 30, 120`. (c) State the shrinkage factor in each case. (d) What `λ` reduces `w` to one quarter of the OLS value? (e) You now have 400 data points instead of 4, drawn from the same process. What happens to the effect of `λ = 30`, and what does that say about the relationship between data volume and regularization?
 
    **Answer.**
-   **Step 1: (a) `Σxy`.** `2(5) + 4(9) + 6(14) + 8(18) = 10 + 36 + 84 + 144 = **274**`.
-   **Step 2: `Σx²`.** `4 + 16 + 36 + 64 = **120**`.
-   **Step 3: (b) `λ = 0`.** `w = 274/120 = **2.2833**` — the OLS solution.
-   **Step 4: `λ = 30`.** `w = 274/(120 + 30) = 274/150 = **1.8267**`.
-   **Step 5: `λ = 120`.** `w = 274/(120 + 120) = 274/240 = **1.1417**`, exactly half of 2.2833 ✓ — confirming the rule that `λ = Σx²` halves the weight.
-   **Step 6: (c) Shrinkage factors.** `Σx²/(Σx² + λ)`: at `λ = 0` it is `120/120 = **1.000**` (no shrinkage); at `λ = 30`, `120/150 = **0.800**`; at `λ = 120`, `120/240 = **0.500**`. Check: `2.2833 × 0.8 = 1.8267` ✓ and `2.2833 × 0.5 = 1.1417` ✓.
-   **Step 7: (d)** We need `120/(120 + λ) = 0.25`, so `120 + λ = 480`, giving `λ = **360**`. Verify: `274/480 = 0.5708`, and `2.2833/4 = 0.5708` ✓. The general rule: to keep a fraction `c` of the OLS weight, set `λ = Σx²(1 − c)/c`.
-   **Step 8: (e)** With 100× as many points from the same process, `Σx²` grows roughly 100-fold to about 12,000. The shrinkage factor becomes `12000/12030 ≈ **0.9975**` — `λ = 30` now shrinks the weight by a quarter of one percent instead of 20%, essentially no regularization at all. **The data term scales with `n` while the penalty term does not**, so the same `λ` regularizes progressively less as data accumulates. Two consequences: `λ` must be re-tuned whenever the dataset size changes materially, and "more data" and "more regularization" are genuinely interchangeable defenses against variance — which is why libraries often normalize the loss by `n` so that `λ` retains a stable meaning.
+   **Step 1: (a) `Σxy`.** `2(5) + 4(9) + 6(14) + 8(18) = 10 + 36 + 84 + 144` = **274**.
+   **Step 2: `Σx²`.** `4 + 16 + 36 + 64` = **120**.
+   **Step 3: (b) `λ = 0`.** `w = 274/120` = **2.2833** — the OLS solution.
+   **Step 4: `λ = 30`.** `w = 274/(120 + 30) = 274/150` = **1.8267**.
+   **Step 5: `λ = 120`.** `w = 274/(120 + 120) = 274/240` = **1.1417**, exactly half of 2.2833 ✓ — confirming the rule that `λ = Σx²` halves the weight.
+   **Step 6: (c) Shrinkage factors.** `Σx²/(Σx² + λ)`: at `λ = 0` it is `120/120` = **1.000** (no shrinkage); at `λ = 30`, `120/150` = **0.800**; at `λ = 120`, `120/240` = **0.500**. Check: `2.2833 × 0.8 = 1.8267` ✓ and `2.2833 × 0.5 = 1.1417` ✓.
+   **Step 7: (d)** We need `120/(120 + λ) = 0.25`, so `120 + λ = 480`, giving `λ` = **360**. Verify: `274/480 = 0.5708`, and `2.2833/4 = 0.5708` ✓. The general rule: to keep a fraction `c` of the OLS weight, set `λ = Σx²(1 − c)/c`.
+   **Step 8: (e)** With 100× as many points from the same process, `Σx²` grows roughly 100-fold to about 12,000. The shrinkage factor becomes `12000/12030` ≈ **0.9975** — `λ = 30` now shrinks the weight by a quarter of one percent instead of 20%, essentially no regularization at all. **The data term scales with `n` while the penalty term does not**, so the same `λ` regularizes progressively less as data accumulates. Two consequences: `λ` must be re-tuned whenever the dataset size changes materially, and "more data" and "more regularization" are genuinely interchangeable defenses against variance — which is why libraries often normalize the loss by `n` so that `λ` retains a stable meaning.
 
 3. **Read three learning curves.** For each, say whether the problem is bias or variance, whether more data helps, and what you would do next.
    (a) Training error rises from 0.02 to 0.31 and validation falls from 0.36 to 0.33 as `n` goes 50 → 5,000; the two curves are 0.02 apart at the end and flat.

@@ -99,7 +99,7 @@ Accuracy = (TP + TN) / (TP + TN + FP + FN)
 
 **Step 4:** Accuracy is the fraction correct, so divide.
 
-**Worked example.** `(6 + 9)/20 = 15/20 = **0.75**`, or 75%.
+**Worked example.** `(6 + 9)/20 = 15/20` = **0.75**, or 75%.
 
 ### Precision and Recall
 
@@ -131,12 +131,12 @@ Recall    = TP / (TP + FN)          "of what was real, how much did we flag?"
 **The mnemonic:** both metrics have `TP` on top and differ only in the denominator. **Precision divides by the column** (what the model predicted); **recall divides by the row** (what was actually true). Recall is also called **sensitivity** or the **true positive rate**.
 
 **Worked example.**
-**Step 1: Precision.** `TP/(TP + FP) = 6/(6 + 3) = 6/9 = **0.6667**`. Of the 9 patients we flagged, 6 genuinely had the disease — a third of our alarms were false.
-**Step 2: Recall.** `TP/(TP + FN) = 6/(6 + 2) = 6/8 = **0.75**`. Of the 8 patients who had the disease, we caught 6 and missed 2.
+**Step 1: Precision.** `TP/(TP + FP) = 6/(6 + 3) = 6/9` = **0.6667**. Of the 9 patients we flagged, 6 genuinely had the disease — a third of our alarms were false.
+**Step 2: Recall.** `TP/(TP + FN) = 6/(6 + 2) = 6/8` = **0.75**. Of the 8 patients who had the disease, we caught 6 and missed 2.
 
 **Two more from the same matrix**, which you need for ROC:
-**Specificity** (true negative rate) `= TN/(TN + FP) = 9/(9 + 3) = 9/12 = **0.75**` — of the healthy patients, what fraction did we correctly clear?
-**False positive rate** `= FP/(FP + TN) = 3/12 = **0.25**` = `1 − specificity`.
+**Specificity** (true negative rate) `= TN/(TN + FP) = 9/(9 + 3) = 9/12` = **0.75** — of the healthy patients, what fraction did we correctly clear?
+**False positive rate** `= FP/(FP + TN) = 3/12` = **0.25** = `1 − specificity`.
 
 **The tradeoff is structural, not incidental.** You can always get recall = 1.0 by predicting positive for everyone — you will miss nothing because you flag everything — at the cost of terrible precision. You can usually push precision very high by flagging only the single case you are most confident about, at the cost of terrible recall. **Any claim about a model's precision that does not state its recall is meaningless**, and vice versa.
 
@@ -183,13 +183,13 @@ F1 = 2TP / (2TP + FP + FN)
 which is often the easier form to compute, and which makes something visible: **TN does not appear anywhere.** F1 is completely blind to true negatives. That is exactly the property you want on imbalanced data, where the TN cell is enormous and swamps accuracy.
 
 **Worked example.**
-**Step 1: Via precision and recall.** `P = 0.6667`, `R = 0.75`. Product `= 0.6667 × 0.75 = 0.5000`. Sum `= 0.6667 + 0.75 = 1.4167`. So `F1 = 2 × 0.5000/1.4167 = 1.0000/1.4167 = **0.7059**`.
-**Step 2: Via the counts, as a check.** `2TP/(2TP + FP + FN) = 12/(12 + 3 + 2) = 12/17 = **0.7059**` ✓. Identical, and no division of decimals required.
+**Step 1: Via precision and recall.** `P = 0.6667`, `R = 0.75`. Product `= 0.6667 × 0.75 = 0.5000`. Sum `= 0.6667 + 0.75 = 1.4167`. So `F1 = 2 × 0.5000/1.4167 = 1.0000/1.4167` = **0.7059**.
+**Step 2: Via the counts, as a check.** `2TP/(2TP + FP + FN) = 12/(12 + 3 + 2) = 12/17` = **0.7059** ✓. Identical, and no division of decimals required.
 
 **Why harmonic and not arithmetic?** The harmonic mean punishes imbalance. Consider a model with `P = 1.00` and `R = 0.01` — it flags exactly one case, gets it right, and misses 99% of the positives. Useless.
 
-**Step 1: Arithmetic mean.** `(1.00 + 0.01)/2 = **0.505**` — a respectable-looking score for a useless model.
-**Step 2: Harmonic mean.** `2(1.00 × 0.01)/(1.00 + 0.01) = 0.02/1.01 = **0.0198**` — correctly damning.
+**Step 1: Arithmetic mean.** `(1.00 + 0.01)/2` = **0.505** — a respectable-looking score for a useless model.
+**Step 2: Harmonic mean.** `2(1.00 × 0.01)/(1.00 + 0.01) = 0.02/1.01` = **0.0198** — correctly damning.
 **Step 3: The general property.** The harmonic mean is always ≤ the arithmetic mean, with equality only when the two values are equal, and it is dominated by the *smaller* value. F1 is high only when **both** precision and recall are high, which is precisely the summary you want.
 
 **A caution about F1.** It weights precision and recall equally, which is a value judgment and usually the wrong one. If missing a cancer is 10× worse than a false alarm, use `F_β` with `β = 3` (`F_β = (1 + β²)PR/(β²P + R)`, where `β > 1` favors recall and `β < 1` favors precision), or better, compute the expected cost directly in whatever units the business actually cares about.
@@ -200,17 +200,17 @@ which is often the easier form to compute, and which makes something visible: **
 
 **Model A: predict "not fraud" for everything.**
 **Step 1: Fill in the matrix.** It never predicts positive, so `TP = 0` and `FP = 0`. All 10 frauds are missed: `FN = 10`. All 990 legitimate transactions are correctly passed: `TN = 990`.
-**Step 2: Accuracy.** `(0 + 990)/1000 = **0.990**` — 99%.
-**Step 3: Recall.** `0/(0 + 10) = **0.0**`. It catches nothing.
+**Step 2: Accuracy.** `(0 + 990)/1000` = **0.990** — 99%.
+**Step 3: Recall.** `0/(0 + 10)` = **0.0**. It catches nothing.
 **Step 4: Precision.** `0/(0 + 0)` is `0/0`, undefined; by convention libraries report 0 and emit a warning.
-**Step 5: F1.** `2(0)/(2(0) + 0 + 10) = 0/10 = **0.0**`.
+**Step 5: F1.** `2(0)/(2(0) + 0 + 10) = 0/10` = **0.0**.
 
 **Model B: a real classifier that flags 48 transactions, of which 8 are genuinely fraud.**
 **Step 1: Fill in the matrix.** `TP = 8`. It missed 2 of the 10 frauds, so `FN = 2`. It flagged `48 − 8 = 40` legitimate transactions, so `FP = 40`. The rest are correct passes: `TN = 990 − 40 = 950`. Check: `8 + 2 + 40 + 950 = 1000` ✓.
-**Step 2: Accuracy.** `(8 + 950)/1000 = 958/1000 = **0.958**` — **lower than Model A's 99%.**
-**Step 3: Precision.** `8/(8 + 40) = 8/48 = **0.1667**`. Five out of six alarms are false.
-**Step 4: Recall.** `8/(8 + 2) = 8/10 = **0.80**`. It catches 80% of the fraud.
-**Step 5: F1.** `2(8)/(2(8) + 40 + 2) = 16/58 = **0.2759**`.
+**Step 2: Accuracy.** `(8 + 950)/1000 = 958/1000` = **0.958** — **lower than Model A's 99%.**
+**Step 3: Precision.** `8/(8 + 40) = 8/48` = **0.1667**. Five out of six alarms are false.
+**Step 4: Recall.** `8/(8 + 2) = 8/10` = **0.80**. It catches 80% of the fraud.
+**Step 5: F1.** `2(8)/(2(8) + 40 + 2) = 16/58` = **0.2759**.
 
 **Step 6: The comparison.**
 
@@ -284,14 +284,14 @@ So `P = 4` actual positives and `N = 4` actual negatives.
 | F, FPR 0.50 → 0.75 | 0.25 | 0.75 | 0.1875 |
 | H, FPR 0.75 → 1.00 | 0.25 | 1.00 | 0.2500 |
 
-Total: `0.1250 + 0.1875 + 0.1875 + 0.2500 = **0.75**`.
+Total: `0.1250 + 0.1875 + 0.1875 + 0.2500` = **0.75**.
 
 **Step 12: Verify with the ranking interpretation.** AUC should equal the fraction of (positive, negative) pairs in which the positive scores higher. There are `4 × 4 = 16` such pairs.
 - `A (0.95)` beats C, E, F, H — all 4.
 - `B (0.80)` beats C (0.70), E, F, H — all 4.
 - `D (0.60)` beats E (0.50), F (0.40), H (0.10) — 3 — but loses to C (0.70).
 - `G (0.30)` beats only H (0.10) — 1.
-Total correctly ordered pairs: `4 + 4 + 3 + 1 = 12`. So `AUC = 12/16 = **0.75**` ✓ — exactly the trapezoid answer, confirming that AUC is a ranking statistic.
+Total correctly ordered pairs: `4 + 4 + 3 + 1 = 12`. So `AUC = 12/16` = **0.75** ✓ — exactly the trapezoid answer, confirming that AUC is a ranking statistic.
 
 **Reading the number.** 0.75 means: pick a random diseased patient and a random healthy one, and this model gives the diseased one a higher score 75% of the time. It is better than the 0.5 of random guessing and well short of perfect. Rough (very rough) field conventions: 0.5 useless, 0.7 modest, 0.8 good, 0.9+ excellent, and above 0.99 on a real problem, suspect leakage before celebrating.
 
@@ -332,15 +332,15 @@ MAE  = (1/n) Σ |eᵢ|               mean absolute error
 
 **Step 1: Errors.** `3 − 2 = 1`, `5 − 6 = −1`, `8 − 7 = 1`, `10 − 12 = −2`, `14 − 10 = 4`.
 
-**Step 2: MAE.** Absolute values `1, 1, 1, 2, 4` sum to `9`, so `MAE = 9/5 = **1.8**` ($18k).
+**Step 2: MAE.** Absolute values `1, 1, 1, 2, 4` sum to `9`, so `MAE = 9/5` = **1.8** ($18k).
 
-**Step 3: MSE.** Squares `1, 1, 1, 4, 16` sum to `23`, so `MSE = 23/5 = **4.6**` (in units of $10k *squared*, which is why nobody quotes it to a stakeholder).
+**Step 3: MSE.** Squares `1, 1, 1, 4, 16` sum to `23`, so `MSE = 23/5` = **4.6** (in units of $10k *squared*, which is why nobody quotes it to a stakeholder).
 
-**Step 4: RMSE.** `√4.6 ≈ **2.1448**` ($21.4k).
+**Step 4: RMSE.** `√4.6` ≈ **2.1448** ($21.4k).
 
 **Step 5: Note that RMSE > MAE.** `2.1448 > 1.8`. This is always true (with equality only when every error has the same magnitude), and the size of the gap measures how uneven your errors are. Here one house, H5, contributes `16` of the `23` total squared error — 70% of MSE comes from 20% of the data.
 
-**Step 6: Confirm the outlier effect by deleting H5.** The remaining four errors are `1, −1, 1, −2`. `MAE = (1+1+1+2)/4 = 5/4 = **1.25**`, a drop of 31%. `MSE = (1+1+1+4)/4 = 7/4 = **1.75**`, and `RMSE = √1.75 ≈ **1.3229**`, a drop of 38%. RMSE fell further, exactly as predicted: it was more invested in that single bad prediction.
+**Step 6: Confirm the outlier effect by deleting H5.** The remaining four errors are `1, −1, 1, −2`. `MAE = (1+1+1+2)/4 = 5/4` = **1.25**, a drop of 31%. `MSE = (1+1+1+4)/4 = 7/4` = **1.75**, and `RMSE = √1.75` ≈ **1.3229**, a drop of 38%. RMSE fell further, exactly as predicted: it was more invested in that single bad prediction.
 
 **Step 7: R², for context.** Squared-error metrics have no natural scale — is RMSE 2.14 good? The **coefficient of determination** answers by comparing against the best constant prediction. The mean of `y` is `(3+5+8+10+14)/5 = 40/5 = 8`. Deviations from it: `−5, −3, 0, 2, 6`; squares `25, 9, 0, 4, 36` summing to `SS_tot = 74`. Our model's squared errors sum to `SS_res = 23`. So
 
@@ -390,9 +390,9 @@ A single train/validation split has two problems on modest datasets. The score d
 
 **Step 2: Verify the bookkeeping.** Each row appears in the validation column exactly once (0 and 1 in round 1, 2 and 3 in round 2, and so on) and in the training column exactly `k − 1 = 4` times. No row is ever in both columns of the same round.
 
-**Step 3: Average the scores.** `(4.0 + 6.0 + 3.0 + 5.0 + 7.0)/5 = 25.0/5 = **5.0**`. That is the cross-validated MSE.
+**Step 3: Average the scores.** `(4.0 + 6.0 + 3.0 + 5.0 + 7.0)/5 = 25.0/5` = **5.0**. That is the cross-validated MSE.
 
-**Step 4: Compute the spread.** Deviations from 5.0: `−1, +1, −2, 0, +2`. Squares: `1, 1, 4, 0, 4`, summing to `10`. Population standard deviation `= √(10/5) = √2 ≈ **1.414**`; the sample version (dividing by `k − 1 = 4`) is `√2.5 ≈ **1.581**`, which is what `numpy.std(..., ddof=1)` reports.
+**Step 4: Compute the spread.** Deviations from 5.0: `−1, +1, −2, 0, +2`. Squares: `1, 1, 4, 0, 4`, summing to `10`. Population standard deviation `= √(10/5) = √2` ≈ **1.414**; the sample version (dividing by `k − 1 = 4`) is `√2.5` ≈ **1.581**, which is what `numpy.std(..., ddof=1)` reports.
 
 **Step 5: Read the result.** Report `MSE = 5.0 ± 1.4`. That spread is doing real work: if model X scores `5.0 ± 1.4` and model Y scores `4.6 ± 1.4`, the difference is well inside the noise and **you have not shown that Y is better.** Reporting a cross-validated mean without its standard deviation is how teams convince themselves of improvements that do not exist.
 
@@ -848,14 +848,14 @@ Three things to take from this. **The layouts differ:** scikit-learn's `confusio
 
    **Answer.**
    **Step 1: TP.** Flagged *and* genuinely spam: **TP = 45**.
-   **Step 2: FP.** Flagged but not spam: `60 − 45 = **FP = 15**`. These are legitimate emails sent to the spam folder.
-   **Step 3: FN.** Genuinely spam but not flagged: `50 − 45 = **FN = 5**`. Spam that reached the inbox.
-   **Step 4: TN.** Everything else: `200 − 45 − 15 − 5 = **TN = 135**`. Check against the rows: actual negatives are `200 − 50 = 150`, and `FP + TN = 15 + 135 = 150` ✓.
-   **Step 5: Accuracy.** `(TP + TN)/n = (45 + 135)/200 = 180/200 = **0.900**`.
-   **Step 6: Precision.** `TP/(TP + FP) = 45/60 = **0.750**`. One in four flagged emails is legitimate.
-   **Step 7: Recall.** `TP/(TP + FN) = 45/50 = **0.900**`. It catches 90% of the spam.
-   **Step 8: Specificity.** `TN/(TN + FP) = 135/150 = **0.900**`.
-   **Step 9: F1.** `2TP/(2TP + FP + FN) = 90/(90 + 15 + 5) = 90/110 = **0.818**`. Cross-check via the other formula: `2(0.75)(0.90)/(0.75 + 0.90) = 1.35/1.65 = 0.818` ✓.
+   **Step 2: FP.** Flagged but not spam: `60 − 45` = **FP = 15**. These are legitimate emails sent to the spam folder.
+   **Step 3: FN.** Genuinely spam but not flagged: `50 − 45` = **FN = 5**. Spam that reached the inbox.
+   **Step 4: TN.** Everything else: `200 − 45 − 15 − 5` = **TN = 135**. Check against the rows: actual negatives are `200 − 50 = 150`, and `FP + TN = 15 + 135 = 150` ✓.
+   **Step 5: Accuracy.** `(TP + TN)/n = (45 + 135)/200 = 180/200` = **0.900**.
+   **Step 6: Precision.** `TP/(TP + FP) = 45/60` = **0.750**. One in four flagged emails is legitimate.
+   **Step 7: Recall.** `TP/(TP + FN) = 45/50` = **0.900**. It catches 90% of the spam.
+   **Step 8: Specificity.** `TN/(TN + FP) = 135/150` = **0.900**.
+   **Step 9: F1.** `2TP/(2TP + FP + FN) = 90/(90 + 15 + 5) = 90/110` = **0.818**. Cross-check via the other formula: `2(0.75)(0.90)/(0.75 + 0.90) = 1.35/1.65 = 0.818` ✓.
    **Step 10: Is it well-tuned?** **No.** For spam filtering the costs are asymmetric in the *opposite* direction from this model's tuning: a spam email in the inbox costs a second of annoyance, while a legitimate email in the spam folder can cost a job offer or an invoice. This filter has recall 0.90 and precision 0.75, meaning it is aggressive — 15 legitimate emails were quarantined to catch 5 more spams. The right move is to **raise the threshold**, trading recall for precision, targeting precision above 0.99 even if recall drops to 0.70. Note this requires no retraining at all, only a different cutoff.
 
 2. **Compute precision, recall, and F1 from three given confusion matrices, and pick the best model for a stated purpose.** All three are evaluated on the same 1,000 patients, 50 of whom have the disease.
@@ -866,11 +866,11 @@ Three things to take from this. **The layouts differ:** scikit-learn's `confusio
 
    **Answer.**
    **Model X, Step 1:** Check the totals: `40 + 160 + 10 + 790 = 1000` ✓, actual positives `40 + 10 = 50` ✓.
-   **Step 2:** Accuracy `= (40 + 790)/1000 = **0.830**`. Precision `= 40/(40 + 160) = 40/200 = **0.200**`. Recall `= 40/50 = **0.800**`. F1 `= 2(40)/(80 + 160 + 10) = 80/250 = **0.320**`.
+   **Step 2:** Accuracy `= (40 + 790)/1000` = **0.830**. Precision `= 40/(40 + 160) = 40/200` = **0.200**. Recall `= 40/50` = **0.800**. F1 `= 2(40)/(80 + 160 + 10) = 80/250` = **0.320**.
    **Model Y, Step 3:** Totals `25 + 5 + 25 + 945 = 1000` ✓.
-   **Step 4:** Accuracy `= (25 + 945)/1000 = **0.970**`. Precision `= 25/30 = **0.833**`. Recall `= 25/50 = **0.500**`. F1 `= 50/(50 + 5 + 25) = 50/80 = **0.625**`.
+   **Step 4:** Accuracy `= (25 + 945)/1000` = **0.970**. Precision `= 25/30` = **0.833**. Recall `= 25/50` = **0.500**. F1 `= 50/(50 + 5 + 25) = 50/80` = **0.625**.
    **Model Z, Step 5:** Totals `35 + 35 + 15 + 915 = 1000` ✓.
-   **Step 6:** Accuracy `= (35 + 915)/1000 = **0.950**`. Precision `= 35/70 = **0.500**`. Recall `= 35/50 = **0.700**`. F1 `= 70/(70 + 35 + 15) = 70/120 = **0.583**`.
+   **Step 6:** Accuracy `= (35 + 915)/1000` = **0.950**. Precision `= 35/70` = **0.500**. Recall `= 35/50` = **0.700**. F1 `= 70/(70 + 35 + 15) = 70/120` = **0.583**.
    **Step 7: The table.**
 
    | | Accuracy | Precision | Recall | F1 |
@@ -889,10 +889,10 @@ Three things to take from this. **The layouts differ:** scikit-learn's `confusio
    **Step 1: Errors `e = y − ŷ`.** `10 − 12 = −2`, `20 − 18 = 2`, `30 − 33 = −3`, `40 − 37 = 3`, `50 − 70 = −20`.
    **Step 2: Absolute errors.** `2, 2, 3, 3, 20`, summing to `30`. **MAE = 30/5 = 6.0**.
    **Step 3: Squared errors.** `4, 4, 9, 9, 400`, summing to `426`. **MSE = 426/5 = 85.2**.
-   **Step 4: RMSE.** `√85.2 ≈ **9.2304**`.
-   **Step 5: R².** Mean of `y` is `(10+20+30+40+50)/5 = 150/5 = 30`. Deviations `−20, −10, 0, 10, 20`; squares `400, 100, 0, 100, 400` summing to `SS_tot = 1000`. `SS_res = 426`. So `R² = 1 − 426/1000 = **0.574**` — the model explains 57.4% of the variance, which is mediocre.
-   **Step 6: (b)** The fifth point contributes `400` of the `426` total squared error: `400/426 = **93.9%**`. One point out of five, 94% of MSE.
-   **Step 7: (c) Without it.** Absolute errors `2, 2, 3, 3` sum to `10`, so `MAE = 10/4 = **2.5**` (down from 6.0, a **58% drop**). Squared errors `4, 4, 9, 9` sum to `26`, so `MSE = 26/4 = 6.5` and `RMSE = √6.5 ≈ **2.5495**` (down from 9.2304, a **72% drop**).
+   **Step 4: RMSE.** `√85.2` ≈ **9.2304**.
+   **Step 5: R².** Mean of `y` is `(10+20+30+40+50)/5 = 150/5 = 30`. Deviations `−20, −10, 0, 10, 20`; squares `400, 100, 0, 100, 400` summing to `SS_tot = 1000`. `SS_res = 426`. So `R² = 1 − 426/1000` = **0.574** — the model explains 57.4% of the variance, which is mediocre.
+   **Step 6: (b)** The fifth point contributes `400` of the `426` total squared error: `400/426` = **93.9%**. One point out of five, 94% of MSE.
+   **Step 7: (c) Without it.** Absolute errors `2, 2, 3, 3` sum to `10`, so `MAE = 10/4` = **2.5** (down from 6.0, a **58% drop**). Squared errors `4, 4, 9, 9` sum to `26`, so `MSE = 26/4 = 6.5` and `RMSE = √6.5` ≈ **2.5495** (down from 9.2304, a **72% drop**).
    **Step 8: Why RMSE fell further.** Squaring amplifies the outlier before averaging: the error of 20 enters MAE as 20 but enters MSE as 400. So the outlier held a far larger share of RMSE than of MAE, and removing it released more. This is the defining behavioral difference between the two metrics, and it means a large RMSE/MAE ratio (here `9.23/6.0 = 1.54`) is itself a diagnostic that your errors are concentrated in a few bad predictions — worth investigating those rows directly.
    **Step 9: (d)** Quote **MAE = 6.0**, and say "the model is off by about 6 on a typical prediction." MAE is a genuine average error in the units of `y`, so the sentence is literally true. RMSE = 9.23 is *not* a typical error — no single prediction was off by 9.23 — it is a root-mean-square inflated by one bad case, and quoting it invites the stakeholder to form a wrong mental model. Report both, with the honest gloss: "typically off by 6, but with one prediction off by 20, which is what drives RMSE to 9.2." If the business genuinely cares more about avoiding catastrophic misses than about typical accuracy, then RMSE is the number to optimize — but say so explicitly.
 
@@ -901,10 +901,10 @@ Three things to take from this. **The layouts differ:** scikit-learn's `confusio
    **Answer.**
    **(a) Step 1: Single split.** Fits **1** model, trained on `0.8 × 500 = 400` examples, evaluated on 100.
    **Step 2: 5-fold CV.** Fits **5** models. Each fold has `500/5 = 100` examples, so each model trains on `500 − 100 = 400` examples and is evaluated on 100. **Identical training-set size, five times the compute, and every one of the 500 examples is used for evaluation exactly once** instead of only 100 of them. That last point is the whole benefit: the estimate averages over 5 held-out sets rather than depending on the luck of one.
-   **(b) Step 3: Mean.** `(0.82 + 0.79 + 0.88 + 0.81 + 0.85)/5 = 4.15/5 = **0.830**`.
+   **(b) Step 3: Mean.** `(0.82 + 0.79 + 0.88 + 0.81 + 0.85)/5 = 4.15/5` = **0.830**.
    **Step 4: Deviations.** `−0.01, −0.04, +0.05, −0.02, +0.02`. They sum to 0 ✓.
    **Step 5: Squares.** `0.0001, 0.0016, 0.0025, 0.0004, 0.0004`, summing to `0.0050`.
-   **Step 6: Sample standard deviation** (divide by `k − 1 = 4`): `√(0.0050/4) = √0.00125 ≈ **0.0354**`. (The population version divides by 5: `√0.001 ≈ 0.0316`.)
+   **Step 6: Sample standard deviation** (divide by `k − 1 = 4`): `√(0.0050/4) = √0.00125` ≈ **0.0354**. (The population version divides by 5: `√0.001 ≈ 0.0316`.)
    **Step 7: Report** `accuracy = 0.830 ± 0.035`. Never the mean alone — the spread is what makes the next question answerable.
    **(c) Step 8: No.** The difference is `0.86 − 0.83 = 0.03`, smaller than the ~0.035 standard deviation of either estimate. The fold-to-fold variation comfortably explains it. To claim a real difference you would need to compare the two models **on the same folds** and test the paired per-fold differences (a paired comparison removes the fold-difficulty variation and is far more sensitive), increase `k`, use repeated CV with several different shuffles, or simply collect more data. The failure mode this guards against is real and common: run enough model variants and one will win a noisy comparison by chance, which is the validation-set overfitting Chapter 2 warned about, now happening through CV.
    **(d) Step 9: The mistake is fitting the scaler on all 500 rows before cross-validating.** Each fold's validation rows contributed to the `μ` and `σ` used to transform them, so information flows from validation data into the transform — **leakage**. Every one of the 5 reported scores is optimistic, and the effect is worse for stronger preprocessing (target encoding, feature selection by correlation with `y`, PCA), where it can invent apparent skill from pure noise. Nothing downstream detects it; the numbers simply look good.

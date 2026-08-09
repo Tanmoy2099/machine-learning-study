@@ -102,6 +102,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Covariance** — the average product of two variables' deviations from their means, measuring whether they tend to move together. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
+**Cross-Entropy** — a loss function measuring the difference between two probability distributions, the true label distribution and the model's predicted distribution, `L = −Σ y_i log(ŷ_i)`; minimizing it is equivalent to maximizing the likelihood of the true labels under the model, and it is the standard loss for classification and for language-model pretraining alike. See [Loss Functions](04-neural-networks/04-loss-functions.md).
+
 **Cross-Fitting (Out-of-Fold Encoding)** — computing a statistic (most often a target encoding) for each row using only the *other* folds of the training data, never the row's own fold, so no row's encoded feature is derived from its own label. See [Data Pipelines and Feature Engineering](07-practical-ml-engineering/01-data-pipelines-and-feature-engineering.md).
 
 **Cross-Validation** — the procedure of splitting the data into *k* folds, training *k* fresh models each holding out a different fold, and averaging the *k* scores to get a less noisy performance estimate. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
@@ -153,6 +155,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Eigenvector** — a nonzero vector whose direction a matrix leaves unchanged, being only stretched or shrunk by the corresponding eigenvalue. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
 **Elbow Method** — a heuristic for choosing the number of clusters `k` in k-means: plot within-cluster sum of squares (WCSS) against `k` and pick the point where the drop-off sharply flattens. See [Clustering](03-classical-ml/08-clustering.md).
+
+**Embedding** — a dense, low-dimensional vector representation of a discrete object (a word, token, category, or item) learned so that objects with similar meaning or usage end up close together in the vector space; the modern replacement for one-hot encoding a high-cardinality category, and the mechanism by which raw token IDs enter every Transformer-based model. See [Tokenization](06-large-language-models/01-tokenization.md).
 
 **Empirical Risk Minimization** — the core substitution of supervised learning: because the true expected loss on unseen data cannot be computed, you instead minimize the average loss on the training data and hope the two track each other. See [What Is Machine Learning](02-ml-foundations/01-what-is-machine-learning.md).
 
@@ -266,7 +270,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Learning Curve** — a plot of training and validation error against the *number of training examples*, read to decide whether collecting more data would help. See [Bias, Variance, and Overfitting](02-ml-foundations/03-bias-variance-overfitting.md).
 
-**Learning Rate** — the positive scalar *α* in gradient descent that scales each step; too small converges impractically slowly and too large causes oscillation or divergence. See [Optimization Basics](01-math-foundations/04-optimization-basics.md).
+**Learning Rate** — the positive scalar *α* in gradient descent that scales each step; too small converges impractically slowly and too large causes oscillation or divergence. Also commonly written *η* (eta), especially in Part 4 and Part 8 chapters — both symbols denote the same quantity. See [Optimization Basics](01-math-foundations/04-optimization-basics.md).
 
 **Linkage** — the rule that turns a distance between individual points into a distance between whole clusters in agglomerative clustering — single (nearest pair), complete (farthest pair), average, or Ward (smallest increase in total WCSS) — and which one you choose largely determines the resulting dendrogram. See [Clustering](03-classical-ml/08-clustering.md).
 

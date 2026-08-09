@@ -908,10 +908,10 @@ The last block is the single most useful thing in this section to internalize: a
 
    **Answer.**
    **Step 1: Check the probabilities sum to 1.** `0.1 + 0.2 + 0.3 + 0.4 = 1.0` ✓.
-   **Step 2: Compute E[X].** `1(0.1) + 2(0.2) + 3(0.3) + 4(0.4) = 0.1 + 0.4 + 0.9 + 1.6 = **3.0**`.
-   **Step 3: Compute E[X²]** by squaring each value while keeping its probability: `1(0.1) + 4(0.2) + 9(0.3) + 16(0.4) = 0.1 + 0.8 + 2.7 + 6.4 = **10.0**`.
-   **Step 4: Apply the variance formula.** `Var(X) = E[X²] − (E[X])² = 10.0 − 9.0 = **1.0**`.
-   **Step 5: Standard deviation.** `sqrt(1.0) = **1.0**`.
+   **Step 2: Compute E[X].** `1(0.1) + 2(0.2) + 3(0.3) + 4(0.4) = 0.1 + 0.4 + 0.9 + 1.6` = **3.0**.
+   **Step 3: Compute E[X²]** by squaring each value while keeping its probability: `1(0.1) + 4(0.2) + 9(0.3) + 16(0.4) = 0.1 + 0.8 + 2.7 + 6.4` = **10.0**.
+   **Step 4: Apply the variance formula.** `Var(X) = E[X²] − (E[X])² = 10.0 − 9.0` = **1.0**.
+   **Step 5: Standard deviation.** `sqrt(1.0)` = **1.0**.
    **Step 6: Sanity check with the definition.** Squared deviations from 3: `(1−3)²=4`, `(2−3)²=1`, `(3−3)²=0`, `(4−3)²=1`. Weighted: `4(0.1) + 1(0.2) + 0(0.3) + 1(0.4) = 0.4 + 0.2 + 0 + 0.4 = 1.0` ✓. Both routes agree.
 
 2. **Bayes' theorem by hand.** A spam filter flags 95% of spam emails as spam (sensitivity 0.95) and wrongly flags 2% of legitimate emails as spam. Overall, 20% of incoming email is spam. An email arrives and is flagged as spam. (a) What is the probability it is actually spam? (b) Recompute for an inbox where only 1% of email is spam, and explain the difference.
@@ -921,24 +921,24 @@ The last block is the single most useful thing in this section to internalize: a
    **Step 2: Joint probability of spam AND flagged.** `0.95 × 0.20 = 0.19`.
    **Step 3: Joint probability of legit AND flagged.** `0.02 × 0.80 = 0.016`.
    **Step 4: Total probability of being flagged.** `0.19 + 0.016 = 0.206`.
-   **Step 5: Posterior.** `P(spam | flag) = 0.19 / 0.206 ≈ **0.9223**`, about 92%.
+   **Step 5: Posterior.** `P(spam | flag) = 0.19 / 0.206` ≈ **0.9223**, about 92%.
 
    **Answer, part (b).**
    **Step 1:** Now `P(spam) = 0.01` and `P(legit) = 0.99`.
    **Step 2:** `P(flag and spam) = 0.95 × 0.01 = 0.0095`.
    **Step 3:** `P(flag and legit) = 0.02 × 0.99 = 0.0198`.
    **Step 4:** `P(flag) = 0.0095 + 0.0198 = 0.0293`.
-   **Step 5:** `P(spam | flag) = 0.0095 / 0.0293 ≈ **0.3242**`, about 32%.
+   **Step 5:** `P(spam | flag) = 0.0095 / 0.0293` ≈ **0.3242**, about 32%.
    **Step 6: Explain.** The filter is unchanged — same sensitivity, same false-positive rate. What changed is the prior. When spam is rare, the enormous legitimate-email population generates more false alarms (0.0198) than the tiny spam population generates true alarms (0.0095), so most flagged emails are legitimate. A filter tuned on a spammy inbox will infuriate users on a clean one. This is the base-rate effect, and it is why a rare-event classifier needs a much lower false-positive rate than its accuracy figure suggests.
 
 3. **Sample versus population variance.** For the dataset `[10, 12, 14, 16, 18]`, compute the mean, the population variance, and the sample variance, showing the sum of squared deviations. Then explain in one or two sentences when each divisor is the right one.
 
    **Answer.**
-   **Step 1: Mean.** `(10 + 12 + 14 + 16 + 18)/5 = 70/5 = **14**`.
+   **Step 1: Mean.** `(10 + 12 + 14 + 16 + 18)/5 = 70/5` = **14**.
    **Step 2: Deviations.** `−4, −2, 0, 2, 4`. (They sum to 0 ✓.)
    **Step 3: Squared deviations.** `16, 4, 0, 4, 16`, summing to **40**.
-   **Step 4: Population variance.** `40/5 = **8**`, so `σ = sqrt(8) ≈ 2.828`.
-   **Step 5: Sample variance.** `40/4 = **10**`, so `s = sqrt(10) ≈ 3.162`.
+   **Step 4: Population variance.** `40/5` = **8**, so `σ = sqrt(8) ≈ 2.828`.
+   **Step 5: Sample variance.** `40/4` = **10**, so `s = sqrt(10) ≈ 3.162`.
    **Step 6: When to use which.** Divide by *n* only when these five numbers are the entire population you care about (e.g. the exact five servers in your cluster). Divide by `n − 1` when they are a sample drawn from a larger population you want to make claims about (e.g. five sampled requests out of millions) — the correction compensates for having estimated the mean from the same data, which otherwise makes the spread look artificially small.
 
 4. **Conceptual: correlation, causation, and confounders.** A team finds that users who open the mobile app more than 10 times per week are 4× more likely to renew their subscription (a strong positive correlation). They propose sending push notifications to drive app opens, expecting renewals to rise. Identify at least two ways this reasoning could fail, and name the one kind of evidence that would settle it.

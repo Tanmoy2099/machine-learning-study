@@ -50,7 +50,7 @@ w ← w + η (y − ŷ) x
 b ← b + η (y − ŷ)
 ```
 
-`η` (eta) is the **learning rate**, a small positive constant controlling step size (this chapter uses `η = 1` throughout, the traditional choice for the classic perceptron, which keeps the arithmetic in integers).
+`η` (eta) is the **learning rate**, a small positive constant controlling step size (this chapter uses `η = 1` throughout, the traditional choice for the classic perceptron, which keeps the arithmetic in integers). This is the same quantity other chapters call `α` — the book uses both symbols for learning rate interchangeably depending on the convention of the source material being followed.
 
 **Step 3: why this rule makes sense.** If the perceptron misses a positive example (`y=1, ŷ=0`), the rule adds `η·x` to `w`. This *increases* `w·x`, because `x·x = ||x||² ≥ 0` always, so the next time this exact `x` is seen, `z` is larger and closer to (or past) the threshold. If the perceptron false-fires on a negative example (`y=0, ŷ=1`), the rule subtracts `η·x` from `w`, decreasing `w·x` for next time. Correct predictions leave the weights untouched — the rule only spends effort on mistakes.
 

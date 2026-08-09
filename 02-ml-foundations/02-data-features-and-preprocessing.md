@@ -219,7 +219,7 @@ x' = (x − min) / (max − min)
 
 **Step 4: Note the redundancy.** Because the row sums are always 1, any one column is determined by the other two: `city_Chicago = 1 − city_Austin − city_Boston`. The three columns are linearly dependent, and if the model also has an intercept term, the design matrix is singular — the "dummy variable trap." For linear regression with an intercept you therefore **drop one column** (`drop_first=True`), leaving `C − 1` columns with the dropped category absorbed into the intercept as the reference level. For regularized models, trees, and neural networks, keeping all `C` is fine and usually preferred, since the redundancy is harmless and the encoding stays symmetric.
 
-**Step 5: Know the failure mode.** One-hot encoding a column with 50,000 distinct values (user IDs, product SKUs, ZIP codes) produces 50,000 mostly-zero columns. That is **high cardinality**, and the alternatives are target encoding (replace each category with the mean label for that category, computed on training folds only), hashing, grouping rare categories into an `"other"` bucket, or — the modern answer — a learned **embedding**, a dense low-dimensional vector per category trained along with the model. Embeddings are covered in Part 4, and they are the direct ancestor of the token embeddings in Part 6.
+**Step 5: Know the failure mode.** One-hot encoding a column with 50,000 distinct values (user IDs, product SKUs, ZIP codes) produces 50,000 mostly-zero columns. That is **high cardinality**, and the alternatives are target encoding (replace each category with the mean label for that category, computed on training folds only), hashing, grouping rare categories into an `"other"` bucket, or — the modern answer — a learned **embedding**, a dense low-dimensional vector per category trained along with the model. Embeddings are covered extensively in Part 6 (Large Language Models), and reappear in Part 8's treatment of recommendation systems.
 
 **Also decide now what happens to unseen categories.** If a `Denver` row appears at prediction time and your encoder only knows three cities, it must not crash and must not silently shift the columns. `handle_unknown="ignore"` (all-zero row) is the usual choice.
 
@@ -640,14 +640,14 @@ Two habits worth adopting from this code. First, **always use a `Pipeline`**: th
 1. **Standardize a column by hand.** Given `x = [10, 12, 14, 16, 18]`: (a) compute the mean; (b) compute the population standard deviation; (c) compute all five z-scores; (d) verify the z-scores have mean 0 and standard deviation 1; (e) a new sixth value of 30 arrives at prediction time — what is its z-score, and what would have been wrong with recomputing μ and σ to include it?
 
    **Answer.**
-   **Step 1: Mean.** `(10 + 12 + 14 + 16 + 18)/5 = 70/5 = **14**`.
+   **Step 1: Mean.** `(10 + 12 + 14 + 16 + 18)/5 = 70/5` = **14**.
    **Step 2: Deviations.** `−4, −2, 0, 2, 4`. They sum to 0 ✓.
    **Step 3: Squared deviations.** `16, 4, 0, 4, 16`, summing to `40`.
-   **Step 4: Variance and standard deviation.** `σ² = 40/5 = 8`, so `σ = √8 = 2√2 ≈ **2.8284**`.
-   **Step 5: z-scores.** Divide each deviation by 2.8284: `−4/2.8284 = **−1.4142**`, `−2/2.8284 = **−0.7071**`, `0/2.8284 = **0**`, `**0.7071**`, `**1.4142**`. (Exactly `−√2, −√2/2, 0, √2/2, √2`.)
-   **Step 6: Check the mean.** `(−1.4142 − 0.7071 + 0 + 0.7071 + 1.4142)/5 = 0/5 = **0**` ✓ — the symmetry makes them cancel in pairs.
-   **Step 7: Check the standard deviation.** Squares: `2, 0.5, 0, 0.5, 2`, summing to `5`. Variance `= 5/5 = 1`, so `σ = **1**` ✓.
-   **(e) Step 8:** Use the *frozen* training constants: `z = (30 − 14)/2.8284 = 16/2.8284 = **5.657**`. A z-score of 5.66 is a legitimate output — it correctly says "this value is wildly outside anything seen in training," which is useful information a downstream monitor should act on. Recomputing `μ` and `σ` to include it would (i) change the meaning of every previously produced z-score, so the model's learned weights would no longer correspond to the same feature; (ii) leak information from prediction-time data into the transform; and (iii) be impossible in production anyway, where predictions arrive one row at a time and there is no batch to compute statistics over.
+   **Step 4: Variance and standard deviation.** `σ² = 40/5 = 8`, so `σ = √8 = 2√2` ≈ **2.8284**.
+   **Step 5: z-scores.** Divide each deviation by 2.8284: `−4/2.8284` = **−1.4142**, `−2/2.8284` = **−0.7071**, `0/2.8284` = **0**, `0.7071`, `1.4142`. (Exactly `−√2, −√2/2, 0, √2/2, √2`.)
+   **Step 6: Check the mean.** `(−1.4142 − 0.7071 + 0 + 0.7071 + 1.4142)/5 = 0/5` = **0** ✓ — the symmetry makes them cancel in pairs.
+   **Step 7: Check the standard deviation.** Squares: `2, 0.5, 0, 0.5, 2`, summing to `5`. Variance `= 5/5 = 1`, so `σ` = **1** ✓.
+   **(e) Step 8:** Use the *frozen* training constants: `z = (30 − 14)/2.8284 = 16/2.8284` = **5.657**. A z-score of 5.66 is a legitimate output — it correctly says "this value is wildly outside anything seen in training," which is useful information a downstream monitor should act on. Recomputing `μ` and `σ` to include it would (i) change the meaning of every previously produced z-score, so the model's learned weights would no longer correspond to the same feature; (ii) leak information from prediction-time data into the transform; and (iii) be impossible in production anyway, where predictions arrive one row at a time and there is no batch to compute statistics over.
 
 2. **Encoding decisions.** For each feature, say whether it is numerical (continuous or discrete), nominal categorical, or ordinal categorical, and give the encoding you would use and why.
    (a) `t_shirt_size` ∈ {XS, S, M, L, XL}. (b) `country` (195 values). (c) `num_prior_purchases` (0-400). (d) `payment_method` ∈ {credit, debit, paypal, crypto}. (e) `star_rating` ∈ {1,2,3,4,5}. (f) `user_id` (2 million values). (g) `hour_of_day` ∈ {0,...,23}.
@@ -677,10 +677,10 @@ Two habits worth adopting from this code. First, **always use a `Pipeline`**: th
 
    **Answer.**
    **Step 1: Observed values.** `4, 8, 12, 16, 20` — `k = 5` observed, `n = 8` total, 3 missing.
-   **Step 2: (a) Mean.** `(4 + 8 + 12 + 16 + 20)/5 = 60/5 = **12**`.
+   **Step 2: (a) Mean.** `(4 + 8 + 12 + 16 + 20)/5 = 60/5` = **12**.
    **Step 3: (b) Median.** Sorted: `4, 8, 12, 16, 20`. Odd count, so the middle value: **12**. (Mean and median coincide here because the observed values are perfectly symmetric.)
-   **Step 4: (c) Variance before.** Deviations from 12: `−8, −4, 0, 4, 8`; squares `64, 16, 0, 16, 64` summing to `160`. `σ² = 160/5 = **32**`, `σ ≈ 5.657`.
-   **Step 5: Variance after.** The filled column is `[4, 8, 12, 12, 12, 12, 16, 20]`. Its mean is `(4+8+12+12+12+12+16+20)/8 = 96/8 = 12` — unchanged ✓. The three imputed values deviate by 0, so the sum of squared deviations is still `160`. `σ²_new = 160/8 = **20**`, `σ_new ≈ 4.472`.
+   **Step 4: (c) Variance before.** Deviations from 12: `−8, −4, 0, 4, 8`; squares `64, 16, 0, 16, 64` summing to `160`. `σ² = 160/5` = **32**, `σ ≈ 5.657`.
+   **Step 5: Variance after.** The filled column is `[4, 8, 12, 12, 12, 12, 16, 20]`. Its mean is `(4+8+12+12+12+12+16+20)/8 = 96/8 = 12` — unchanged ✓. The three imputed values deviate by 0, so the sum of squared deviations is still `160`. `σ²_new = 160/8` = **20**, `σ_new ≈ 4.472`.
    **Step 6: Confirm the formula.** `k/n = 5/8 = 0.625`, and `20/32 = 0.625` ✓. The variance lost 37.5% of its magnitude and the standard deviation shrank by `√0.625 ≈ 0.79`, about 21%. With 3 of 8 missing this is severe — a warning that heavy mean imputation makes a feature look artificially tight and can make a model overconfident about it.
    **Step 7: (d) Indicator column.** `[0, 0, 1, 0, 1, 1, 0, 0]` — 1 exactly where the original was `NaN`.
    **When it beats the values:** if the column is `income_reported` on a loan application, people who decline to state their income default at a systematically different rate than people who state it, regardless of what the imputed number is. The indicator captures a real behavioral signal; the imputed 12 captures nothing but the column average. Same story for a skipped medical test, an unanswered survey item, or a null timestamp meaning "never happened." The general principle: **missingness is data**, and if you impute without an indicator you delete it.

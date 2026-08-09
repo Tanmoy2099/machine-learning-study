@@ -580,16 +580,16 @@ The important thing to see is that `optimizer.step()` is exactly `w ← w − α
 
    **Answer.**
    **Step 1: Differentiate.** `L'(w) = 6w − 12` (power rule on `3w²` gives `6w`; on `−12w` gives `−12`; the constant 7 gives 0).
-   **Step 2: Starting loss.** `L(6) = 3(36) − 72 + 7 = 108 − 72 + 7 = **43**`.
-   **Iteration 1, Step 1:** Gradient: `L'(6) = 36 − 12 = **24**`.
-   **Iteration 1, Step 2:** Step: `0.05 × 24 = **1.2**`.
-   **Iteration 1, Step 3:** Update: `w₁ = 6 − 1.2 = **4.8**`.
-   **Iteration 1, Step 4:** New loss: `3(4.8²) − 12(4.8) + 7 = 3(23.04) − 57.6 + 7 = 69.12 − 57.6 + 7 = **18.52**`.
-   **Iteration 2, Step 1:** Gradient: `L'(4.8) = 28.8 − 12 = **16.8**`.
-   **Iteration 2, Step 2:** Step: `0.05 × 16.8 = **0.84**`.
-   **Iteration 2, Step 3:** Update: `w₂ = 4.8 − 0.84 = **3.96**`.
-   **Iteration 2, Step 4:** New loss: `3(15.6816) − 47.52 + 7 = 47.0448 − 47.52 + 7 = **6.5248**`.
-   **Step 5: Exact minimum.** Set `6w − 12 = 0`, so `w* = **2**`, and `L(2) = 12 − 24 + 7 = **−5**`.
+   **Step 2: Starting loss.** `L(6) = 3(36) − 72 + 7 = 108 − 72 + 7` = **43**.
+   **Iteration 1, Step 1:** Gradient: `L'(6) = 36 − 12` = **24**.
+   **Iteration 1, Step 2:** Step: `0.05 × 24` = **1.2**.
+   **Iteration 1, Step 3:** Update: `w₁ = 6 − 1.2` = **4.8**.
+   **Iteration 1, Step 4:** New loss: `3(4.8²) − 12(4.8) + 7 = 3(23.04) − 57.6 + 7 = 69.12 − 57.6 + 7` = **18.52**.
+   **Iteration 2, Step 1:** Gradient: `L'(4.8) = 28.8 − 12` = **16.8**.
+   **Iteration 2, Step 2:** Step: `0.05 × 16.8` = **0.84**.
+   **Iteration 2, Step 3:** Update: `w₂ = 4.8 − 0.84` = **3.96**.
+   **Iteration 2, Step 4:** New loss: `3(15.6816) − 47.52 + 7 = 47.0448 − 47.52 + 7` = **6.5248**.
+   **Step 5: Exact minimum.** Set `6w − 12 = 0`, so `w*` = **2**, and `L(2) = 12 − 24 + 7` = **−5**.
    **Step 6: Assessment.** In two iterations the loss fell from 43 to 6.52, and *w* moved from 6 to 3.96 — better than halfway to the target of 2 (distance went from 4 to 1.96). The contraction factor here is `1 − α(6) = 1 − 0.3 = 0.7` per step, and indeed `4 × 0.7 = 2.8` (giving `w₁ = 4.8`) and `2.8 × 0.7 = 1.96` (giving `w₂ = 3.96`) ✓.
 
 2. **Diagnosing a learning rate.** For the loss in Exercise 1, the per-step contraction factor is `1 − 6α`. (a) For which values of *α* does gradient descent converge? (b) What value converges fastest, and why? (c) Describe what you would see in the loss curve for `α = 1/3` and for `α = 0.4`.

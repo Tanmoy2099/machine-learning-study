@@ -184,7 +184,7 @@ A lookup reference for every named formula introduced in this book. Each entry g
 - **GRU Gates and Update** — `z_t, r_t = σ(...)`, `h̃_t = tanh(...)`, `h_t = (1−z_t)⊙h_{t-1} + z_t⊙h̃_t` — merges LSTM's gates into update/reset gates — [Recurrent Networks (RNN, LSTM, GRU)](../05-deep-learning-architectures/02-recurrent-networks.md#step-4-gru-briefly-compared)
 
 ### The Attention Mechanism
-- **Scaled Dot-Product Attention** — `Attention(Q,K,V) = softmax(QKᵀ/√d_k) V` — weighted blend of values based on query-key compatibility — [The Attention Mechanism](../05-deep-learning-architectures/03-attention-mechanism.md#step-2-query-key-value-derived)
+- **Scaled Dot-Product Attention** — `Attention(Q,K,V) = softmax(QKᵀ/√d_k) V` — weighted blend of values based on query-key compatibility — [The Attention Mechanism](../05-deep-learning-architectures/03-attention-mechanism.md#step-2-query-key-value--derived)
 - **Multi-Head Attention** — `MultiHead(Q,K,V) = Concat(head_1,...,head_h) W_O` — runs several attention computations in parallel and recombines them — [The Attention Mechanism](../05-deep-learning-architectures/03-attention-mechanism.md#step-4-multi-head-attention-explained-and-sketched-numerically)
 
 ### Transformers
@@ -199,8 +199,8 @@ A lookup reference for every named formula introduced in this book. Each entry g
 - **VAE KL-Divergence Loss** — `L_KL = −½Σ_j(1+log σ_j²−μ_j²−σ_j²)` — pulls the encoder's output distribution toward the standard normal prior — [Autoencoders](../05-deep-learning-architectures/05-autoencoders.md#step-3-variational-autoencoders-and-the-reparameterization-trick)
 
 ### Generative Models (GANs and Diffusion)
-- **GAN Minimax Objective** — `min_G max_D E_{x~p_data}[log D(x)] + E_{z~p_z}[log(1−D(G(z)))]` — the adversarial objective jointly optimized by generator and discriminator — [Generative Models (GANs and Diffusion)](../05-deep-learning-architectures/06-generative-models.md#step-2-gans-the-adversarial-game)
-- **Diffusion Forward Process (Closed-Form)** — `x_t = √(ᾱ_t)·x_0 + √(1−ᾱ_t)·ε̄` — direct single-step formula from x_0 to any x_t — [Generative Models (GANs and Diffusion)](../05-deep-learning-architectures/06-generative-models.md#step-4-diffusion-models-the-forward-noising-process)
+- **GAN Minimax Objective** — `min_G max_D E_{x~p_data}[log D(x)] + E_{z~p_z}[log(1−D(G(z)))]` — the adversarial objective jointly optimized by generator and discriminator — [Generative Models (GANs and Diffusion)](../05-deep-learning-architectures/06-generative-models.md#step-2-gans--the-adversarial-game)
+- **Diffusion Forward Process (Closed-Form)** — `x_t = √(ᾱ_t)·x_0 + √(1−ᾱ_t)·ε̄` — direct single-step formula from x_0 to any x_t — [Generative Models (GANs and Diffusion)](../05-deep-learning-architectures/06-generative-models.md#step-4-diffusion-models--the-forward-noising-process)
 
 ## Part 6: Large Language Models
 
@@ -208,8 +208,8 @@ A lookup reference for every named formula introduced in this book. Each entry g
 - **Byte-Pair Encoding Merge Rule** — greedily merge the most frequent adjacent symbol pair across the corpus — builds a subword vocabulary from characters upward — [Tokenization](../06-large-language-models/01-tokenization.md#step-1-byte-pair-encoding-derived)
 
 ### Pretraining Objectives
-- **Causal (Next-Token) LM Loss** — `L_t = −log P(x_t | x_{<t})`, `L = (1/T)Σ_t L_t` — cross-entropy predicting the next token from preceding context only — [Pretraining Objectives](../06-large-language-models/02-pretraining-objectives.md#step-1-causal-language-modeling-the-loss-derived)
-- **Masked Language Modeling Loss** — `L_i = −log P(x_i | context)`, averaged over masked positions — cross-entropy computed only where tokens were masked, using bidirectional context — [Pretraining Objectives](../06-large-language-models/02-pretraining-objectives.md#step-2-masked-language-modeling-derived-and-worked)
+- **Causal (Next-Token) LM Loss** — `L_t = −log P(x_t | x_{<t})`, `L = (1/T)Σ_t L_t` — cross-entropy predicting the next token from preceding context only — [Pretraining Objectives](../06-large-language-models/02-pretraining-objectives.md#step-1-causal-language-modeling--the-loss-derived)
+- **Masked Language Modeling Loss** — `L_i = −log P(x_i | context)`, averaged over masked positions — cross-entropy computed only where tokens were masked, using bidirectional context — [Pretraining Objectives](../06-large-language-models/02-pretraining-objectives.md#step-2-masked-language-modeling--derived-and-worked)
 
 ### GPT Architecture Deep Dive
 - **Causal Masking Rule** — `scores[i,j] = −∞ for j > i, before softmax` — forces position i to attend only to positions 1..i — [GPT Architecture Deep Dive](../06-large-language-models/03-gpt-architecture-deep-dive.md#step-2-causal-masking-derived-and-worked-by-hand)
@@ -226,7 +226,7 @@ A lookup reference for every named formula introduced in this book. Each entry g
 ### RLHF and Alignment
 - **Bradley-Terry Preference Model / Reward Loss** — `P(chosen≻rejected) = σ(r_θ(y_c)−r_θ(y_r))`, `L = −log σ(r_θ(y_c)−r_θ(y_r))` — trains the reward model to separate chosen from rejected responses — [RLHF and Alignment](../06-large-language-models/06-rlhf-and-alignment.md#step-2-the-reward-models-training-objective-derived)
 - **PPO Objective (Named Result, Explained Intuitively)** — KL-constrained policy update nudging toward higher reward — RL algorithm adapted to LM policy optimization in RLHF Stage 3 — [RLHF and Alignment](../06-large-language-models/06-rlhf-and-alignment.md#step-3-ppo-based-policy-optimization-explained-intuitively)
-- **DPO Loss (Summarized, Not Re-Derived)** — substitutes the implicit reward into the Bradley-Terry loss to train directly on preference triples — replaces the reward-model-plus-RL pipeline with a single supervised-style loss — [RLHF and Alignment](../06-large-language-models/06-rlhf-and-alignment.md#step-4-dpo-a-simpler-alternative)
+- **DPO Loss (Summarized, Not Re-Derived)** — substitutes the implicit reward into the Bradley-Terry loss to train directly on preference triples — replaces the reward-model-plus-RL pipeline with a single supervised-style loss — [RLHF and Alignment](../06-large-language-models/06-rlhf-and-alignment.md#step-4-dpo--a-simpler-alternative)
 
 ### Prompting and In-Context Learning
 - **Zero-Shot / Few-Shot Context** — `c_0 = instruction+query`, `c_k = (x_1,y_1),...,(x_k,y_k),x_query` — formalizes what's in the context before generation — [Prompting and In-Context Learning](../06-large-language-models/07-prompting-and-in-context-learning.md#step-1-zero-shot-vs-few-shot-formalized)

@@ -263,7 +263,7 @@ Fully filled matrix:
 
 ## Library Implementation
 
-A minimal PyTorch embedding-based matrix factorization model (the brief's stated alternative to `surprise`'s `SVD`, used here since it keeps the worked example self-contained), trained on the same toy ratings matrix and compared to the from-scratch prediction.
+A minimal PyTorch embedding-based matrix factorization model (a common alternative to `surprise`'s `SVD`, used here since it keeps the worked example self-contained), trained on the same toy ratings matrix and compared to the from-scratch prediction.
 
 ```python
 import torch

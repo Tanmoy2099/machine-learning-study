@@ -712,15 +712,15 @@ Do each on paper first, then check.
    **Step 3:** The numerator becomes `4x² + 8xh + 4h² − x − h − 4x² + x`. The `4x²` terms cancel and the `x` terms cancel, leaving `8xh + 4h² − h`.
    **Step 4:** Factor out *h*: `h(8x + 4h − 1)`. Cancel with the denominator: `8x + 4h − 1`.
    **Step 5:** Let `h → 0`: `f'(x) = 8x − 1`.
-   **Step 6:** At `x = 5`: `f'(5) = 40 − 1 = **39**`. (Cross-check with the power rule: `d/dx[4x²] = 8x` and `d/dx[−x] = −1` ✓.)
+   **Step 6:** At `x = 5`: `f'(5) = 40 − 1` = **39**. (Cross-check with the power rule: `d/dx[4x²] = 8x` and `d/dx[−x] = −1` ✓.)
 
 2. **Partial derivatives by hand.** For `f(x, y) = 3x²y³ − 4xy + 5y`, compute `∂f/∂x` and `∂f/∂y`, then evaluate the gradient at the point `(x, y) = (1, 2)`. Which variable is the function more sensitive to there?
 
    **Answer.**
    **Step 1: ∂f/∂x, treating y as a constant.** The term `3x²y³` is (constant `3y³`) times `x²`, giving `6xy³`. The term `−4xy` is (constant `−4y`) times `x`, giving `−4y`. The term `5y` has no *x*, giving `0`. So `∂f/∂x = 6xy³ − 4y`.
    **Step 2: ∂f/∂y, treating x as a constant.** The term `3x²y³` is (constant `3x²`) times `y³`, giving `9x²y²`. The term `−4xy` is (constant `−4x`) times `y`, giving `−4x`. The term `5y` gives `5`. So `∂f/∂y = 9x²y² − 4x + 5`.
-   **Step 3: Evaluate ∂f/∂x at (1, 2).** `6(1)(8) − 4(2) = 48 − 8 = **40**`.
-   **Step 4: Evaluate ∂f/∂y at (1, 2).** `9(1)(4) − 4(1) + 5 = 36 − 4 + 5 = **37**`.
+   **Step 3: Evaluate ∂f/∂x at (1, 2).** `6(1)(8) − 4(2) = 48 − 8` = **40**.
+   **Step 4: Evaluate ∂f/∂y at (1, 2).** `9(1)(4) − 4(1) + 5 = 36 − 4 + 5` = **37**.
    **Step 5:** So `∇f(1, 2) = [40, 37]`. The function is slightly *more* sensitive to *x* (rate 40) than to *y* (rate 37) at this point. Note that sensitivity is a property of the point, not the function overall — at a different point the ranking can flip.
 
 3. **Chain rule by hand.** Differentiate `f(x) = (2x³ − 5)⁴` and evaluate at `x = 2`. Then differentiate `g(x) = e^(3x² )` and evaluate at `x = 0`.
@@ -730,14 +730,14 @@ Do each on paper first, then check.
    **Step 2:** `df/du = 4u³`.
    **Step 3:** `du/dx = 6x²`.
    **Step 4:** Multiply and substitute back: `f'(x) = 4(2x³ − 5)³ · 6x² = 24x²(2x³ − 5)³`.
-   **Step 5:** At `x = 2`: the inner value is `2(8) − 5 = 11`, so `11³ = 1331`, and `24 · 4 = 96`. Then `f'(2) = 96 × 1331 = **127,776**`.
+   **Step 5:** At `x = 2`: the inner value is `2(8) − 5 = 11`, so `11³ = 1331`, and `24 · 4 = 96`. Then `f'(2) = 96 × 1331` = **127,776**.
 
    **Answer, part 2.**
    **Step 1:** Inner `u = 3x²`, outer `g = e^u`.
    **Step 2:** `dg/du = e^u` (the exponential is its own derivative).
    **Step 3:** `du/dx = 6x`.
    **Step 4:** `g'(x) = e^(3x²) · 6x = 6x·e^(3x²)`.
-   **Step 5:** At `x = 0`: `6(0)·e^0 = 0 × 1 = **0**`. That is correct and worth understanding: `e^(3x²)` is symmetric around `x = 0` and bottoms out there, so it is momentarily flat — a slope of exactly 0 at a minimum.
+   **Step 5:** At `x = 0`: `6(0)·e^0 = 0 × 1` = **0**. That is correct and worth understanding: `e^(3x²)` is symmetric around `x = 0` and bottoms out there, so it is momentarily flat — a slope of exactly 0 at a minimum.
 
 4. **Conceptual: why the gradient, not just any downhill direction?** A colleague proposes training a model by picking, at each step, whichever *single* parameter has the largest partial derivative and updating only that one. Explain, using the directional-derivative argument from this chapter, why moving along the full negative gradient reduces the loss faster. Use the point `(2, 3)` with `∇f = [14, 22]` as your concrete example.
 
@@ -794,9 +794,9 @@ Do each on paper first, then check.
 6. **Conceptual: the sigmoid and vanishing gradients.** Using `σ'(x) = σ(x)(1 − σ(x))`, compute the sigmoid's derivative at `x = 0`, `x = 4`, and `x = 8` (use `σ(4) ≈ 0.982` and `σ(8) ≈ 0.99966`). Then explain what happens to the product of ten such derivatives chained together at `x = 8`, and why that motivated replacing sigmoid with ReLU in deep networks.
 
    **Answer.**
-   **Step 1:** At `x = 0`: `σ = 0.5`, so `σ' = 0.5 × 0.5 = **0.25**` — the maximum possible value of the sigmoid's derivative.
-   **Step 2:** At `x = 4`: `σ' = 0.982 × 0.018 = **0.0177**`.
-   **Step 3:** At `x = 8`: `σ' = 0.99966 × 0.00034 ≈ **0.00034**`.
+   **Step 1:** At `x = 0`: `σ = 0.5`, so `σ' = 0.5 × 0.5` = **0.25** — the maximum possible value of the sigmoid's derivative.
+   **Step 2:** At `x = 4`: `σ' = 0.982 × 0.018` = **0.0177**.
+   **Step 3:** At `x = 8`: `σ' = 0.99966 × 0.00034` ≈ **0.00034**.
    **Step 4:** By the chain rule, a gradient passing back through ten stacked sigmoid layers gets multiplied by one such factor per layer. At `x = 8` that is `0.00034¹⁰ ≈ 2 × 10⁻³⁵` — numerically indistinguishable from zero in 32-bit floating point.
    **Step 5:** A gradient of zero means the parameter update is zero, so early layers stop learning entirely no matter how wrong they are. This is the **vanishing gradient problem**. ReLU (`max(0, x)`) has derivative exactly 1 whenever its input is positive, so chaining ten of them multiplies the gradient by `1¹⁰ = 1` — the signal passes through undiminished. That single derivative fact is the main reason deep networks switched to ReLU, and you will see it again in Part 4.
 

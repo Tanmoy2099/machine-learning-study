@@ -83,7 +83,7 @@ Both are detected the same practical way: compare a feature's (or the model's er
 
 **Online inference is required wherever a decision blocks a user-facing action** — fraud detection at checkout, ad auction bidding, content moderation on upload — and its latency budget (this chapter's `p99 < 100ms` example) is a standard interview and design-review artifact, directly informing model-size and hardware choices the way [Inference Optimization](../06-large-language-models/09-inference-optimization.md) discusses for LLMs specifically.
 
-**Drift monitoring is the production analogue of the train/validation/test discipline from Task 5** — just as a held-out test set exists to catch overfitting before it reaches a decision, drift monitoring exists to catch a live model quietly degrading after a decision (to ship it) has already been made; it is the single most common trigger for a scheduled retraining pipeline.
+**Drift monitoring is the production analogue of the train/validation/test discipline from [Data, Features, and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md)** — just as a held-out test set exists to catch overfitting before it reaches a decision, drift monitoring exists to catch a live model quietly degrading after a decision (to ship it) has already been made; it is the single most common trigger for a scheduled retraining pipeline.
 
 **Shadow deployments and canary releases are the standard risk-mitigation pattern anywhere a new model version could plausibly be worse than the one it replaces** — used identically whether the "model" is a classical `sklearn` pipeline, a deep ranking model, or a new LLM checkpoint, making this vocabulary a prerequisite for Part 8's ML-systems-design interviews.
 
