@@ -418,10 +418,10 @@ low-experience request:  200 {'promoted_probability': 0.1256, 'promoted_predicti
 
    ```
    order_value -> {'flagged': True, 'rules': ['mean-shift', 'KS'], 'mean_shift_in_train_sds': 1.4142, 'ks_statistic': 0.4}
-   session_length -> {'flagged': False, 'rules': [], 'mean_shift_in_train_sds': 0.0894, 'ks_statistic': 0.2}
+   session_length -> {'flagged': False, 'rules': [], 'mean_shift_in_train_sds': -0.1162, 'ks_statistic': 0.2}
    ```
 
-   **Result.** `order_value` is flagged by both rules, reproducing this chapter's worked drift example. `session_length` — constructed so `prod` is just a reordering of values very close to `train`'s own distribution — has a tiny mean shift (`0.0894` training-SDs) and a small KS statistic (`0.2`, below the `0.3` threshold), so it is correctly left unflagged: a drift-detection system that fires on every dataset regardless of actual change is as useless as one that never fires, and this pair of features is a minimal test that the implementation distinguishes the two cases.
+   **Result.** `order_value` is flagged by both rules, reproducing this chapter's worked drift example. `session_length` — constructed so `prod` is just a reordering of values very close to `train`'s own distribution — has a tiny mean shift (`-0.1162` training-SDs) and a small KS statistic (`0.2`, below the `0.3` threshold), so it is correctly left unflagged: a drift-detection system that fires on every dataset regardless of actual change is as useless as one that never fires, and this pair of features is a minimal test that the implementation distinguishes the two cases.
 
 ## Key Takeaways
 
