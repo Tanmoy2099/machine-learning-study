@@ -6,6 +6,8 @@ A self-contained, job-readiness-grade machine learning book — from math founda
 
 Start with [00 – How to Use This Book](00-how-to-use-this-book/01-how-to-use-this-book.md), then read parts in order — each part builds on the math and concepts from the ones before it.
 
+By the end of this book, you will be able to derive and implement classical ML and deep learning models both from scratch (NumPy) and with standard libraries (scikit-learn, PyTorch, Hugging Face), explain and fine-tune large language models (tokenization, pretraining, LoRA, RLHF, inference optimization), and hold your own in ML system design and ML coding interviews at a Meta-level engineering bar — the kind of end-to-end fluency, from a dot product to a production recommendation system, that job-readiness in applied ML actually requires.
+
 ## Table of Contents
 
 ### Part 0: Orientation

@@ -83,7 +83,7 @@ A linear model computes `w·x`, a straight (hyper)plane. It can never fit a curv
 
 **Step 4: Verify against `sklearn.preprocessing.PolynomialFeatures(degree=2)`,** which by construction enumerates exactly these five terms for two input features (see Library Implementation for the executed check) — it reproduces this table exactly.
 
-**The cost.** With `d` original features, a degree-2 expansion adds `d(d+1)/2` new columns (all pairwise products including squares); degree 3 grows cubically. With `d = 100` raw features, degree-2 expansion already produces roughly 5,000 columns, most of them uninformative and some of them collinear with each other — a direct route to overfitting unless paired with regularization (ridge/lasso, [Regularization](../03-classical-ml/02-regularization.md)) or feature selection. In practice, interaction terms are usually added selectively, for pairs of features a domain expert suspects interact, rather than exhaustively.
+**The cost.** With `d` original features, a degree-2 expansion adds `d(d+1)/2` new columns (all pairwise products including squares); degree 3 grows cubically. With `d = 100` raw features, degree-2 expansion already produces roughly 5,000 columns, most of them uninformative and some of them collinear with each other — a direct route to overfitting unless paired with regularization (ridge/lasso, [Regularization](../02-ml-foundations/03-bias-variance-overfitting.md#regularization)) or feature selection. In practice, interaction terms are usually added selectively, for pairs of features a domain expert suspects interact, rather than exhaustively.
 
 ### Target Encoding
 
