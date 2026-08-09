@@ -12,7 +12,7 @@ Within the ranking stage, there is a further choice: how does the loss function 
 
 **Step 1: Why two stages, not one.** Suppose a catalog has 100 million items and a request must be served in 100ms. A rich ranking model — one using dozens of features and possibly a neural cross-encoder between query and item — might take a millisecond per item to score. Scoring all 100 million items would take over a day; scoring even a modest 10,000-item shortlist per request at that same per-item cost is well within budget. The retrieval stage's entire job is producing that shortlist cheaply.
 
-**Step 2: How retrieval stays cheap.** Retrieval typically uses a much simpler scoring function — often just a dot product or cosine similarity between a query embedding and precomputed item embeddings ([Part 6](../06-large-language-models/01-tokenization-and-embeddings.md)) — combined with **approximate nearest neighbor (ANN) search** (covered conceptually below) so the shortlist can be found without comparing the query against every single item's embedding one at a time.
+**Step 2: How retrieval stays cheap.** Retrieval typically uses a much simpler scoring function — often just a dot product or cosine similarity between a query embedding and precomputed item embeddings ([Part 6](../06-large-language-models/01-tokenization.md)) — combined with **approximate nearest neighbor (ANN) search** (covered conceptually below) so the shortlist can be found without comparing the query against every single item's embedding one at a time.
 
 **Step 3: What ranking adds.** The ranking stage takes that shortlist and applies a model with access to much richer, more expensive-to-compute features — cross features between the query and each candidate, historical engagement statistics, freshness, personalization signals — precisely because it now only has to do this for thousands of items, not billions.
 
@@ -34,7 +34,7 @@ Within the ranking stage, there is a further choice: how does the loss function 
 P_ij = σ(s_i - s_j) = 1 / (1 + exp(-(s_i - s_j)))
 ```
 
-**Step 2: The loss.** This is exactly binary cross-entropy ([Part 2](../02-ml-foundations/03-loss-functions.md)) applied to the pair:
+**Step 2: The loss.** This is exactly binary cross-entropy ([Part 4](../04-neural-networks/04-loss-functions.md)) applied to the pair:
 
 ```
 L = -[P̄_ij · log(P_ij) + (1 - P̄_ij) · log(1 - P_ij)]
@@ -117,6 +117,20 @@ NDCG = DCG / IDCG = 6.1487 / 6.3235 ≈ 0.9724
 
 **Why this matters for the architecture.** ANN search is what makes embedding-based retrieval computationally viable at the scale retrieval-then-ranking is meant to operate at; without it, the retrieval stage itself would face the same brute-force cost problem the two-stage split was designed to solve.
 
+### Worked System Design: A Search Ranking System for an E-Commerce Product Catalog
+
+Applying [Chapter 1](01-ml-system-design-fundamentals.md)'s five-step template to the prompt **"design a search ranking system for an e-commerce product search box."**
+
+**Step 1: Clarify requirements.** Surface: a user types a free-text query (e.g., "wireless earbuds") into the site's search box and expects a ranked list of matching products, not a recommendation feed — the query itself, not just user history, is the dominant relevance signal here, unlike [Chapter 2](02-recommendation-systems.md)'s homepage carousel. Business goal: search conversion rate (a click that leads to a purchase), not raw click-through, for the same reason [Chapter 2](02-recommendation-systems.md) rejected pure click optimization — a query for "wireless earbuds" that surfaces a cheap phone case at the top because it is a popular click-bait item helps no one. Constraints: the catalog has tens of millions of products, results must render in well under a second, and queries follow a long tail — a large fraction of distinct queries are rare or never seen before, so the system cannot rely purely on memorized query-product click history.
+
+**Step 2: Data and features.** Labels/signals: purchases following a query (strong positive, graded higher than a click), add-to-cart, clicks, and impressions with no click (a graded relevance scale, exactly the `[3, 2, 3, 0, 1]`-style labels this chapter's NDCG derivation assumes). Features: text-match signals between the query and product title/description (from [Part 6](../06-large-language-models/01-tokenization.md)'s tokenization and embedding machinery — a lexical match score and a semantic embedding similarity are both useful and often disagree usefully), product-level signals (historical sales rank, rating, price relative to the query's typical price band), and query-level signals (historical click-through rate for this query, query category classification). The same training/serving-skew risk [Chapter 4](04-feature-stores-and-data-at-scale.md) flags for any feature computed both offline and online applies directly to a feature like "product's click-through rate for this query," which must be computed identically in training and at request time.
+
+**Step 3: Model choice.** The retrieval-then-ranking architecture derived above applies directly: a cheap **retrieval** stage narrows tens of millions of products down to a shortlist using a combination of an inverted-index lexical match (classic keyword search) and an embedding-based ANN lookup (to catch semantically related products the lexical match misses, e.g. "earbuds" matching a listing titled "in-ear headphones"), and a **ranking** stage scores that shortlist with a model taking richer, per-candidate features. Given the graded relevance labels from Step 2 and the abundant query-product interaction volume at this scale, a **pairwise** learning-to-rank model (this chapter's `xgboost` `rank:pairwise` Library Implementation is a direct fit) is the natural production choice — the same pointwise/pairwise/listwise tradeoff named earlier in this chapter, resolved here the same way as the chapter's own stated default: pairwise as the common production middle ground.
+
+**Step 4: Evaluation metrics.** Offline: **NDCG** on held-out query result lists is the primary metric, since it directly rewards correct *ordering* of graded relevance labels rather than just retrieving the right set of products anywhere in the list. Concretely, for a held-out query with returned relevance labels `[2, 3, 0, 1, 2]` (a customer clicked-and-bought the item at position 2, but the ranker placed a similarly relevant item first): `DCG = 5.0972`, `IDCG = 5.6925` (the ideal order `[3, 2, 2, 1, 0]`), giving `NDCG = DCG / IDCG ≈ 0.8954` — a decent but clearly improvable ranking, since the top-relevance item is one position away from where it should be. Online: an A/B test on the actual business metric from Step 1 (search conversion rate), plus a secondary check for **zero-result-rate** (queries returning nothing), since an offline NDCG computed only over queries that *did* return results cannot see a ranking model that has quietly started returning empty result sets for a growing share of long-tail queries.
+
+**Step 5: Serving and monitoring.** Product and query embeddings for the ANN retrieval stage are precomputed and refreshed on a batch cadence ([Chapter 4](04-feature-stores-and-data-at-scale.md)), the same pattern [Chapter 2](02-recommendation-systems.md)'s candidate-generation stage uses; the ranking stage runs at request time only on the retrieval shortlist, keeping a full catalog scan off the critical path — concretely, scoring all 50 million products at this chapter's assumed 1ms-per-item cross-encoder cost would take about 13.9 hours, while scoring a 500-item shortlist at the same per-item cost takes 500ms, which is the entire reason the two-stage split exists. Monitor for **query drift** (new, previously-unseen query patterns, e.g. a sudden trending product category) degrading retrieval recall, and for ranking regressions on the long tail specifically, which an aggregate NDCG averaged mostly over popular, well-served queries can hide.
+
 ## Where This Is Used in Machine Learning
 
 **Retrieval-then-ranking is the standard architecture behind web search, social media feeds, ad serving, and recommendation systems** ([Chapter 2](02-recommendation-systems.md)'s two-stage e-commerce design is the same pattern under a different name); nearly every industrial system operating over a large catalog under a tight latency budget uses this split.
@@ -125,7 +139,7 @@ NDCG = DCG / IDCG = 6.1487 / 6.3235 ≈ 0.9724
 
 **NDCG is the default offline metric for evaluating any ranked list**, used far beyond search — feed ranking, recommendation, ad ranking — anywhere graded (not just binary) relevance labels exist and the position of a good result matters, not just its presence somewhere in the list.
 
-**ANN search underlies every large-scale embedding retrieval system**, including the semantic search and retrieval-augmented generation (RAG) systems built on top of the text embeddings from [Part 6](../06-large-language-models/01-tokenization-and-embeddings.md), and the candidate-generation stage of the recommendation systems in [Chapter 2](02-recommendation-systems.md).
+**ANN search underlies every large-scale embedding retrieval system**, including the semantic search and retrieval-augmented generation (RAG) systems built on top of the text embeddings from [Part 6](../06-large-language-models/01-tokenization.md), and the candidate-generation stage of the recommendation systems in [Chapter 2](02-recommendation-systems.md).
 
 ## Diagrams
 
@@ -378,6 +392,7 @@ After just 20 boosting rounds on this tiny 5-document, single-query toy dataset,
 - **NDCG = DCG / IDCG** normalizes a ranking's position-discounted gain against the best achievable gain for the same relevance labels, making it comparable across queries with different numbers of relevant results; worked example gave `DCG=6.1487`, `IDCG=6.3235`, `NDCG=0.9724`.
 - **Approximate nearest neighbor (ANN) search** (graph-based methods like HNSW, quantization methods like product quantization, or LSH) makes embedding-based retrieval computationally viable at billion-item scale by trading a small amount of exactness for a large speedup.
 - `xgboost`'s `rank:pairwise` objective, verified on a tiny toy dataset, learned a scoring function that reproduced the ideal relevance order exactly (`NDCG=1.0`) after only 20 boosting rounds, and `set_group` is the mechanism that keeps pairwise comparisons confined within a single query.
+- The **e-commerce product search** system worked through [Chapter 1](01-ml-system-design-fundamentals.md)'s five-step template used this chapter's retrieval-then-ranking architecture and a pairwise learning-to-rank model, evaluated primarily by NDCG (`≈0.8954` on the worked held-out example).
 
 ## Further Reading
 
@@ -387,3 +402,4 @@ After just 20 boosting rounds on this tiny 5-document, single-query toy dataset,
 - **Malkov and Yashunin, "Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs" (2016)** — the HNSW paper underlying much of today's production ANN search infrastructure.
 - **The `xgboost` documentation on learning-to-rank (`rank:pairwise`, `rank:ndcg`)** — documents the exact objective and grouping mechanism used in this chapter's Library Implementation.
 - **[Chapter 2: Recommendation Systems](02-recommendation-systems.md)** — the candidate-generation-then-ranking pipeline that is the same architectural pattern as this chapter's retrieval-then-ranking.
+- **[Chapter 1: ML System Design Fundamentals](01-ml-system-design-fundamentals.md)** — the five-step template applied to the e-commerce product search example in this chapter.
