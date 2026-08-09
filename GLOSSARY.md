@@ -24,6 +24,10 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Autoencoder** — a network trained to reconstruct its own input after passing it through a narrow bottleneck layer, forcing it to learn a compact latent code that captures the data's essential structure; a nonlinear generalization of PCA. See [Autoencoders](05-deep-learning-architectures/05-autoencoders.md).
 
+**All-Reduce** — a collective communication operation in which every worker in a distributed training job contributes a value (typically a gradient) and every worker receives the aggregated (usually averaged) result, with no central coordinator required; the mechanism `DistributedDataParallel` uses to synchronize gradients across data-parallel workers. See [Distributed and Large-Scale Training](08-ml-interviews-and-systems/05-distributed-and-large-scale-training.md).
+
+**Approximate Nearest Neighbor (ANN) Search** — a family of algorithms that find items whose embeddings are *close enough* to a query embedding without exhaustively comparing against every item in the catalog, trading a small, tunable amount of retrieval accuracy for retrieval speed at a scale where an exact search would be too slow; the standard way large-scale retrieval stages narrow billions of candidates down to a shortlist. See [Ranking and Search Systems](08-ml-interviews-and-systems/03-ranking-and-search-systems.md).
+
 ## B
 
 **Backpropagation** — the algorithm that computes the exact gradient of the loss with respect to every weight in a network via one forward pass and one backward pass, by applying the chain rule systematically from the output layer back to the input, reusing intermediate results. See [Backpropagation](04-neural-networks/02-backpropagation.md).
@@ -102,6 +106,12 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Cross-Validation** — the procedure of splitting the data into *k* folds, training *k* fresh models each holding out a different fold, and averaging the *k* scores to get a less noisy performance estimate. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
+**Cold-Start Problem** — the difficulty a recommendation or personalization system faces when it has little or no interaction history for a new user, a new item, or an entirely new product, since collaborative-filtering-style methods have no signal to work from; common mitigations include content-based filtering (using item/user attributes instead of interaction history), popularity-based defaults, and asking new users to state preferences explicitly. See [Recommendation Systems](08-ml-interviews-and-systems/02-recommendation-systems.md).
+
+**Collaborative Filtering** — a recommendation approach that predicts a user's preference for an item using only the interaction patterns of many users and items (e.g., "users similar to you also liked this"), with no need for content/attribute features on either side; user-based collaborative filtering compares users by their rating vectors' cosine similarity, while matrix factorization learns compact latent-factor representations for the same purpose. See [Recommendation Systems](08-ml-interviews-and-systems/02-recommendation-systems.md).
+
+**Content Moderation** — the task of detecting and acting on user-generated content that violates a platform's policies (e.g., spam, harassment, graphic violence), typically framed as an imbalanced binary or multi-label classification problem with an explicit, asymmetric precision/recall tradeoff between wrongly removing legitimate content and letting harmful content through. See [Applied ML Case Studies](08-ml-interviews-and-systems/07-applied-ml-case-studies.md).
+
 ## D
 
 **DPO (Direct Preference Optimization)** — an alternative to full RLHF that fine-tunes a model directly on preference pairs using a closed-form loss derived from the same Bradley-Terry preference model as a reward model, skipping the separate reward-model-training and reinforcement-learning stages entirely. See [RLHF and Alignment](06-large-language-models/06-rlhf-and-alignment.md).
@@ -131,6 +141,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Dot Product** — the operation `u · v = Σ u_i v_i` that collapses two equal-length vectors into a single number representing a weighted total; geometrically it equals `||u|| ||v|| cos θ` and so measures similarity. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
 **Dropout** — a regularization technique that randomly zeroes each neuron's output with probability `p` on every training forward pass, rescaling survivors by `1/(1−p)` so the expected signal stays constant; dropout is simply turned off at evaluation time. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
+
+**Data Parallelism** — a distributed-training strategy that replicates the entire model on every worker (GPU), splits the training data into disjoint shards, and has each worker compute a gradient on its own shard before averaging (all-reducing) the gradients across workers; because the full-batch gradient is exactly the mean of equal-sized shards' gradients, this recovers the identical full-batch gradient rather than approximating it. See [Distributed and Large-Scale Training](08-ml-interviews-and-systems/05-distributed-and-large-scale-training.md).
 
 ## E
 
@@ -168,6 +180,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Full Fine-Tuning** — updating every weight of a pretrained model via gradient descent on a task-specific dataset; it can reach the highest achievable quality for a given dataset but costs as much memory and compute as pretraining a model of that size. See [Fine-Tuning and PEFT](06-large-language-models/05-fine-tuning-and-peft.md).
 
+**Feature Store** — a system that computes, stores, and serves feature values for both offline model training and online (real-time) inference from a shared definition, so a feature is guaranteed to be computed the same way in both places; the standard fix for training/serving skew, typically split into an offline store (batch-computed, used for training) and an online store (low-latency, used for serving). See [Feature Stores and Data at Scale](08-ml-interviews-and-systems/04-feature-stores-and-data-at-scale.md).
+
 ## G
 
 **GAN (Generative Adversarial Network)** — a generative model consisting of a generator and a discriminator trained simultaneously in opposition, the generator trying to fool the discriminator and the discriminator trying to catch it, with `min_G max_D E[log D(x)] + E[log(1-D(G(z)))]` as the classic objective. See [Generative Models](05-deep-learning-architectures/06-generative-models.md).
@@ -191,6 +205,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Grid Search** — a hyperparameter search strategy that evaluates every combination in a fixed, explicit grid of values per hyperparameter; exhaustive but its resolution is fixed in advance, so it can never test a value between two grid points. See [Experiment Tracking and Debugging](07-practical-ml-engineering/02-experiment-tracking-and-debugging.md).
 
 **GRU (Gated Recurrent Unit)** — a simplified alternative to the LSTM that merges the cell and hidden states into one vector and uses only two gates (update and reset) instead of three, with roughly 25% fewer parameters and comparable performance on many tasks. See [Recurrent Networks](05-deep-learning-architectures/02-recurrent-networks.md).
+
+**Gradient Accumulation** — summing gradients over several mini-batches (by calling `backward()` repeatedly without resetting `.grad`, then stepping the optimizer once) to simulate a larger effective batch size than fits in memory at once; the intentional, controlled version of the mechanism that silently breaks training when `optimizer.zero_grad()` is forgotten. See [ML Coding Interview Patterns](08-ml-interviews-and-systems/06-ml-coding-interview-patterns.md).
 
 ## H
 
@@ -262,6 +278,10 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **LSTM (Long Short-Term Memory)** — a recurrent cell that adds a separately-maintained cell state updated mostly additively, controlled by forget, input, and output gates (sigmoid vectors deciding what to discard, write, and expose), giving gradients a much shorter path than a vanilla RNN's repeated tanh chain. See [Recurrent Networks](05-deep-learning-architectures/02-recurrent-networks.md).
 
+**Listwise Loss** — a learning-to-rank loss that considers an entire ranked list of candidates at once and optimizes a list-level ordering metric directly, in contrast to a pointwise loss (independent per-item regression/classification) or a pairwise loss (comparing one pair of items at a time). See [Ranking and Search Systems](08-ml-interviews-and-systems/03-ranking-and-search-systems.md).
+
+**Loss Scaling** — multiplying the loss by a large constant before backpropagation in mixed-precision training, which scales every computed gradient up by the same constant (via the chain rule) so that small gradient values do not underflow to zero in FP16, then dividing by the same constant before the optimizer step so the final update is unchanged. See [Distributed and Large-Scale Training](08-ml-interviews-and-systems/05-distributed-and-large-scale-training.md).
+
 ## M
 
 **Masked Language Modeling** — the self-supervised pretraining objective (used by BERT-style encoders) of hiding a subset of input tokens and training the model to predict them from the surrounding (both-directions) context, giving the model a bidirectional rather than left-to-right view of text. See [Pretraining Objectives](06-large-language-models/02-pretraining-objectives.md).
@@ -294,6 +314,12 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Multi-Head Attention** — running several independent scaled dot-product attention computations in parallel, each on its own lower-dimensional slice of the query/key/value space, then concatenating their outputs, so different heads can specialize in different kinds of relationships. See [The Attention Mechanism](05-deep-learning-architectures/03-attention-mechanism.md).
 
+**Matrix Factorization** — a recommendation technique that represents each user and each item as a compact `k`-dimensional latent vector and predicts a rating as their dot product, learned by gradient descent to minimize squared error between predicted and observed ratings; more memory-efficient at scale than a full user-user similarity matrix. See [Recommendation Systems](08-ml-interviews-and-systems/02-recommendation-systems.md).
+
+**Mixed-Precision Training** — training with the bulk of the forward and backward pass (especially matrix multiplications) computed in 16-bit floating point (FP16/BF16) instead of 32-bit (FP32), halving memory for those tensors and running faster on GPU tensor cores, while keeping a master weight copy in FP32 and using loss scaling to avoid FP16's narrower dynamic range causing small gradients to underflow to zero. See [Distributed and Large-Scale Training](08-ml-interviews-and-systems/05-distributed-and-large-scale-training.md).
+
+**Model Parallelism** — a distributed-training strategy that splits individual layers (most often a large matrix multiplication's weight matrix) across multiple devices, so the model's memory footprint per device shrinks; requires a communication step between devices on every forward and backward pass, which is why it is typically used only within a single, high-bandwidth-connected machine rather than across machines. See [Distributed and Large-Scale Training](08-ml-interviews-and-systems/05-distributed-and-large-scale-training.md).
+
 ## N
 
 **Naive Bayes** — a probabilistic classifier that applies Bayes' theorem while "naively" assuming every feature is conditionally independent given the class, which lets it estimate a joint distribution from per-feature statistics alone and remains effective even when the independence assumption is violated. See [Naive Bayes](03-classical-ml/07-naive-bayes.md).
@@ -303,6 +329,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Non-Convex Function** — a function with multiple valleys, saddle points, and plateaus, so that gradient descent may settle in a local rather than global minimum depending on where it starts. See [Optimization Basics](01-math-foundations/04-optimization-basics.md).
 
 **Norm (L1/L2)** — a measure of a vector's size: the L2 (Euclidean) norm is straight-line length `sqrt(Σ v_i²)` and the L1 (Manhattan) norm is `Σ |v_i|`; they later become L2 and L1 regularization. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
+
+**NDCG (Normalized Discounted Cumulative Gain)** — the standard metric for judging a ranked list against graded relevance labels, computed as `DCG / IDCG` where `DCG = Σ relᵢ / log₂(i+1)` discounts a relevant item's contribution by how late it appears in the ranking, and `IDCG` is the DCG of the ideal (sorted-by-relevance) ordering, so `NDCG = 1.0` exactly when the produced ranking is already ideal. See [Ranking and Search Systems](08-ml-interviews-and-systems/03-ranking-and-search-systems.md).
 
 ## O
 
@@ -339,6 +367,14 @@ _This glossary is populated incrementally as each part of the book is written._
 **Pretraining** — training a model on a large, unlabeled corpus with a self-supervised objective (causal or masked language modeling) that requires no human-annotated labels, producing general-purpose representations later adapted via fine-tuning or prompting. See [Pretraining Objectives](06-large-language-models/02-pretraining-objectives.md).
 
 **Probability Distribution** — the complete specification of how probability is spread across a random variable's possible values, given by a probability mass function for discrete variables and a probability density function for continuous ones. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
+
+**Pairwise Loss** — a learning-to-rank loss that compares two candidate items at a time and penalizes the model for scoring the less-relevant one higher, typically via a logistic (RankNet-style) function of the score difference between the pair; the gradient direction always pushes the more-relevant item's score up and the less-relevant item's down, with magnitude scaled by how wrong the current ordering is. See [Ranking and Search Systems](08-ml-interviews-and-systems/03-ranking-and-search-systems.md).
+
+**Pipeline Parallelism** — a distributed-training strategy that splits a model depth-wise into sequential stages placed on different devices, then streams micro-batches through the stages like an assembly line so multiple devices stay busy concurrently; incurs a "bubble" of idle time at the start and end of each batch that shrinks as a fraction of total time with more micro-batches. See [Distributed and Large-Scale Training](08-ml-interviews-and-systems/05-distributed-and-large-scale-training.md).
+
+**Point-in-Time Correctness** — the property that a training example's feature values reflect only information that was actually available at the example's label timestamp, not values computed later; joining "current" feature values onto historical labels violates this and leaks future information into training, producing offline metrics that will not hold up in production. See [Feature Stores and Data at Scale](08-ml-interviews-and-systems/04-feature-stores-and-data-at-scale.md).
+
+**Pointwise Loss** — a learning-to-rank loss that treats ranking as independent per-item regression or classification (predict this item's relevance score in isolation), ignoring how it compares to any other candidate in the same list; simpler than pairwise or listwise losses but does not directly optimize for correct relative ordering. See [Ranking and Search Systems](08-ml-interviews-and-systems/03-ranking-and-search-systems.md).
 
 ## Q
 
@@ -383,6 +419,10 @@ _This glossary is populated incrementally as each part of the book is written._
 **ROUGE** — a recall-oriented n-gram overlap metric between a candidate and a reference text, normalizing overlap by the reference's n-gram count (rather than the candidate's, as BLEU does); the standard automatic metric for summarization. See [Evaluating LLMs](06-large-language-models/08-evaluating-llms.md).
 
 **ROC Curve** — the plot of true positive rate against false positive rate across every possible classification threshold; it is invariant to class balance and its area is the AUC. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
+
+**Ranking** — the stage of a search, feed, or recommendation system that orders a shortlist of candidates by predicted relevance, typically trained with a pointwise, pairwise, or listwise loss and evaluated with a position-aware metric like NDCG; usually the second stage of a retrieval-then-ranking pipeline, applied only to the much smaller candidate set retrieval already narrowed down. See [Ranking and Search Systems](08-ml-interviews-and-systems/03-ranking-and-search-systems.md).
+
+**Retrieval** — the first stage of a large-scale search, feed, or recommendation pipeline, which cheaply narrows an enormous catalog (millions to billions of items) down to a manageable shortlist (hundreds to thousands) using a simple scoring function (often an embedding dot product) combined with approximate nearest neighbor search, so the more expensive ranking stage only has to run on a small candidate set. See [Ranking and Search Systems](08-ml-interviews-and-systems/03-ranking-and-search-systems.md).
 
 ## S
 
@@ -433,6 +473,10 @@ _This glossary is populated incrementally as each part of the book is written._
 **Transformer** — the architecture built around multi-head self-attention, stacking it with a feedforward network inside residual connections and layer normalization, plus positional encoding to restore order information; it parallelizes across the sequence dimension in ways recurrent networks cannot. See [Transformers](05-deep-learning-architectures/04-transformers.md).
 
 **Transpose** — the operation `A^T` that flips a matrix across its diagonal, turning rows into columns and an *m*×*n* matrix into an *n*×*m* one. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
+
+**Training/Serving Skew** — a bug in which a feature is computed differently in the offline training pipeline than in the online serving path (a different time window, timezone, or code path), so the model sees a subtly different distribution of that feature at inference time than it was trained on, silently degrading production performance without any obvious crash; the primary motivation for feature stores. See [Feature Stores and Data at Scale](08-ml-interviews-and-systems/04-feature-stores-and-data-at-scale.md).
+
+**Trie (Prefix Tree)** — a tree data structure in which each path from the root spells out a prefix, letting all strings sharing a prefix be found in time proportional to the prefix's length rather than the number of stored strings; the classical retrieval structure behind search-autocomplete systems. See [Applied ML Case Studies](08-ml-interviews-and-systems/07-applied-ml-case-studies.md).
 
 ## U
 
