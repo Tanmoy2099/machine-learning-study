@@ -12,6 +12,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Adam** — an optimizer that combines momentum's running mean of gradients with RMSProp's running mean of squared gradients, bias-corrects both, and updates `w ← w − α·m̂/(√v̂ + ε)`; the default first-choice optimizer for most neural networks. See [Optimizers](04-neural-networks/05-optimizers.md).
 
+**Adapters** — a parameter-efficient fine-tuning method that inserts small trainable bottleneck layers between a pretrained model's existing (frozen) layers, updating only the adapters' parameters during fine-tuning. See [Fine-Tuning and PEFT](06-large-language-models/05-fine-tuning-and-peft.md).
+
 **Adjusted Rand Index (ARI)** — a metric comparing two clusterings (typically a predicted one against known ground-truth labels) that corrects the raw agreement rate for the agreement expected by chance; 1.0 is a perfect match and 0.0 is chance-level agreement. See [Clustering](03-classical-ml/08-clustering.md).
 
 **Agglomerative Clustering** — a hierarchical clustering method that starts with every point as its own cluster and repeatedly merges the closest pair, producing a dendrogram of nested groupings. See [Clustering](03-classical-ml/08-clustering.md).
@@ -38,23 +40,41 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Binomial Distribution** — the distribution of the number of successes in *n* independent Bernoulli trials, each with success probability *p*. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
+**Batching** — serving multiple independent inference requests together in a single forward pass so their matrix multiplications share fixed per-operation overhead, sharply increasing throughput at the cost of making every request in the batch wait for the whole batch to finish. See [Inference Optimization](06-large-language-models/09-inference-optimization.md).
+
+**BLEU** — a precision-oriented n-gram overlap metric between a candidate and one or more reference texts, combining modified n-gram precisions (typically up to 4-grams) via their geometric mean and multiplying by a brevity penalty that punishes candidates shorter than the reference; the standard machine-translation metric. See [Evaluating LLMs](06-large-language-models/08-evaluating-llms.md).
+
 **Boosting** — an ensemble technique that trains weak models sequentially, each one focused on correcting the mistakes of its predecessors, and sums them into a strong model; it attacks bias rather than variance. See [Ensemble Methods](03-classical-ml/05-ensemble-methods.md).
 
 **Border Point** — in DBSCAN, a point that is within distance `ε` of a core point but does not itself have enough neighbors to be a core point. See [Clustering](03-classical-ml/08-clustering.md).
 
 **Bottleneck (Latent Space)** — the narrow layer at the center of an autoencoder, of dimension smaller than the input, through which data must pass before reconstruction; the resulting compressed representation is the latent code, and the space of all possible codes is the latent space. See [Autoencoders](05-deep-learning-architectures/05-autoencoders.md).
 
+**BPE (Byte-Pair Encoding)** — a subword tokenization algorithm that starts from individual characters and iteratively merges the most frequent adjacent pair of symbols, recording merges in order, until a target vocabulary size is reached; the dominant way modern LLM tokenizers are trained. See [Tokenization](06-large-language-models/01-tokenization.md).
+
+**Bradley-Terry Model** — a probabilistic model of pairwise comparisons in which the probability that item A is preferred over item B is a logistic function of the difference between their underlying scores; the statistical basis for reward-model training in RLHF. See [RLHF and Alignment](06-large-language-models/06-rlhf-and-alignment.md).
+
 ## C
+
+**Causal Language Modeling** — the self-supervised pretraining objective of predicting the next token given only the tokens before it, trained with cross-entropy loss against the true next token at every position; the objective behind GPT-style decoder-only models. See [Pretraining Objectives](06-large-language-models/02-pretraining-objectives.md).
+
+**Causal Masking** — the technique of zeroing out (setting to `-∞` before softmax) every attention score from a query position to any key position that comes after it, so a decoder-only model's prediction at position `i` can never see positions `> i`; what makes autoregressive generation well-defined. See [GPT Architecture Deep Dive](06-large-language-models/03-gpt-architecture-deep-dive.md).
 
 **Centroid** — the mean position of all points assigned to a cluster; k-means alternates between assigning points to their nearest centroid and recomputing centroids from the new assignments. See [Clustering](03-classical-ml/08-clustering.md).
 
 **Chain Rule** — the differentiation rule `dy/dx = (dy/du)(du/dx)` for a composed function, stating that rates of change multiply along a chain; it is the basis of backpropagation. See [Calculus](01-math-foundations/02-calculus.md) and [Backpropagation](04-neural-networks/02-backpropagation.md).
 
+**Chain-of-Thought Prompting** — prompting a model to produce intermediate reasoning steps before its final answer, so the final answer is conditioned on that intermediate computation already sitting in context rather than requiring a correct multi-step answer in a single next-token guess. See [Prompting and In-Context Learning](06-large-language-models/07-prompting-and-in-context-learning.md).
+
 **Classification** — the supervised learning task in which the label is one of a finite set of categories, so the model predicts *which one* rather than *how much*. See [What Is Machine Learning](02-ml-foundations/01-what-is-machine-learning.md).
 
 **Clustering** — the unsupervised task of grouping unlabeled examples so that members of a group resemble one another more than they resemble members of other groups. See [What Is Machine Learning](02-ml-foundations/01-what-is-machine-learning.md).
 
+**Compute-Optimal** — the model-size/dataset-size combination that minimizes a language model's loss for a fixed training compute budget, as predicted by a scaling law; training a model much larger than compute-optimal on too little data wastes compute relative to training a smaller model longer. See [Scaling Laws](06-large-language-models/04-scaling-laws.md).
+
 **Computational Graph** — a representation of a sequence of operations as nodes and edges, where each node's inputs are the outputs of earlier nodes; backpropagation traverses this graph backward, applying the chain rule at each node. See [Backpropagation](04-neural-networks/02-backpropagation.md).
+
+**Context Window** — the maximum number of tokens a model can attend over at once (as input plus generated output); it bounds how many few-shot examples, retrieved documents, or how much conversation history can be included in a single prompt. See [Prompting and In-Context Learning](06-large-language-models/07-prompting-and-in-context-learning.md).
 
 **Conditional Probability** — `P(A|B) = P(A and B)/P(B)`, the probability of *A* given that *B* is known to have happened. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
@@ -73,6 +93,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Cross-Validation** — the procedure of splitting the data into *k* folds, training *k* fresh models each holding out a different fold, and averaging the *k* scores to get a less noisy performance estimate. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 ## D
+
+**DPO (Direct Preference Optimization)** — an alternative to full RLHF that fine-tunes a model directly on preference pairs using a closed-form loss derived from the same Bradley-Terry preference model as a reward model, skipping the separate reward-model-training and reinforcement-learning stages entirely. See [RLHF and Alignment](06-large-language-models/06-rlhf-and-alignment.md).
 
 **Data Leakage** — the presence in training of information that will not be available at prediction time, such as scaling before splitting or randomly splitting time-ordered rows; it produces offline scores that collapse in production. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
 
@@ -116,6 +138,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Expectation** — the long-run average value of a random variable, `E[X] = Σ x·P(X = x)` for a discrete variable. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
+**Emergent Abilities** — capabilities of a language model (such as reliably benefiting from chain-of-thought prompting) that appear only once model scale crosses some threshold, rather than improving smoothly and predictably with scale the way loss does. See [Prompting and In-Context Learning](06-large-language-models/07-prompting-and-in-context-learning.md).
+
 **Exploding Gradient** — the growth of gradients toward very large values as they are multiplied backward through many layers each with a per-layer factor greater than 1, causing unstable or divergent training; the mirror-image failure of the vanishing gradient. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
 
 ## F
@@ -124,6 +148,10 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Feature** — one input column of a dataset, that is, one measured property of an example; also called an attribute, a predictor, or an independent variable. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
 
+**Few-Shot Prompting** — providing a handful of worked input/output examples in a prompt before the actual query, so the model's next-token predictions are conditioned on having just seen the desired pattern repeated, without any change to its weights. See [Prompting and In-Context Learning](06-large-language-models/07-prompting-and-in-context-learning.md).
+
+**Full Fine-Tuning** — updating every weight of a pretrained model via gradient descent on a task-specific dataset; it can reach the highest achievable quality for a given dataset but costs as much memory and compute as pretraining a model of that size. See [Fine-Tuning and PEFT](06-large-language-models/05-fine-tuning-and-peft.md).
+
 ## G
 
 **GAN (Generative Adversarial Network)** — a generative model consisting of a generator and a discriminator trained simultaneously in opposition, the generator trying to fool the discriminator and the discriminator trying to catch it, with `min_G max_D E[log D(x)] + E[log(1-D(G(z)))]` as the classic objective. See [Generative Models](05-deep-learning-architectures/06-generative-models.md).
@@ -131,6 +159,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Gaussian Distribution** — the bell-shaped continuous distribution determined entirely by its mean *μ* and standard deviation *σ*, also called the normal distribution. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
 **Generator** — in a GAN, the network that maps random noise to a fake data point, trained only via how well it fools the discriminator. See [Generative Models](05-deep-learning-architectures/06-generative-models.md).
+
+**GPT (Decoder-Only Transformer)** — a Transformer variant that keeps only the decoder stack (self-attention plus a feedforward network per block, with causal masking) and removes the encoder and cross-attention entirely, trained with the causal language modeling objective; the architecture behind the GPT model family. See [GPT Architecture Deep Dive](06-large-language-models/03-gpt-architecture-deep-dive.md).
 
 **Gini Impurity** — an alternative to entropy for measuring how mixed a node's class labels are, `Gini = 1 − Σ pᵢ²`, cheaper to compute (no logarithm) and used as the default splitting criterion in many decision tree implementations. See [Decision Trees](03-classical-ml/04-decision-trees.md).
 
@@ -146,6 +176,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 ## H
 
+**HumanEval** — a benchmark of 164 hand-written Python programming problems, each with hidden unit tests, scoring a model's generated code by executing it (`pass@k`); measures code-generation correctness directly rather than via text overlap. See [Evaluating LLMs](06-large-language-models/08-evaluating-llms.md).
+
 **Hinge Loss** — the loss `max(0, 1 − y·f(x))` used by soft-margin SVMs; it is exactly zero once a point is correctly classified with margin at least 1, which is what makes only a handful of support vectors matter. See [Support Vector Machines](03-classical-ml/06-support-vector-machines.md).
 
 **Hypothesis Space** — the family of candidate functions a learning algorithm is allowed to search over; choosing it is what "choosing a model type" means. See [What Is Machine Learning](02-ml-foundations/01-what-is-machine-learning.md).
@@ -155,6 +187,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Identity Matrix** — the square matrix with 1s on its main diagonal and 0s elsewhere, which leaves any matrix unchanged when multiplied by it. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
 **Imputation** — filling in missing values with a substitute such as the column mean, median, or mode; mean imputation preserves the mean but shrinks the variance by the factor `k/n`. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
+
+**In-Context Learning** — a pretrained language model's ability to perform a new task purely by conditioning on prompt text (instructions and/or examples), with no gradient update to any weight; the pretrained weights themselves are unchanged, only the context fed into the same fixed model changes. See [Prompting and In-Context Learning](06-large-language-models/07-prompting-and-in-context-learning.md).
 
 **Independence** — the property that two events carry no information about each other, equivalent to `P(A and B) = P(A)·P(B)`. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
@@ -174,6 +208,8 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Kernel Trick** — the technique of computing the effect of mapping data into a much higher-dimensional feature space, via a kernel function that returns the dot product in that space directly, without ever constructing the mapping explicitly; it lets SVMs fit nonlinear boundaries at linear-model cost. See [Support Vector Machines](03-classical-ml/06-support-vector-machines.md).
 
+**KV Cache** — a store of the Key and Value projections computed for every token already generated, reused at each new generation step instead of being recomputed, since a token's key/value never changes once computed; reduces the total key/value computation of generating `T` tokens from `O(T²)` to `O(T)`. See [Inference Optimization](06-large-language-models/09-inference-optimization.md).
+
 **KNN (K-Nearest Neighbors)** — a lazy learner that makes no training pass at all, instead storing the training data and, at prediction time, finding the `k` closest stored points to a query and voting (classification) or averaging (regression) their labels. See [K-Nearest Neighbors](03-classical-ml/03-k-nearest-neighbors.md).
 
 ## L
@@ -185,6 +221,10 @@ _This glossary is populated incrementally as each part of the book is written._
 **Layer Normalization** — normalizing each token's (or example's) own vector to mean 0 and variance 1 across its features, then applying a learned scale and shift; unlike batch normalization it normalizes across features rather than across a batch, which is what makes it well suited to transformers. See [Transformers](05-deep-learning-architectures/04-transformers.md).
 
 **Leaky ReLU** — the activation `LeakyReLU(z) = z` for `z > 0` and `αz` otherwise, with a small constant `α` (commonly `0.01`), fixing plain ReLU's zero gradient for negative inputs by giving it a small nonzero slope instead. See [Activation Functions](04-neural-networks/03-activation-functions.md).
+
+**LLM-as-Judge** — using a separate (often more capable) language model to score or compare open-ended outputs in place of a fixed automatic metric or human annotator; flexible enough to judge qualities like helpfulness, but inherits the judge model's own biases and costs real inference compute per evaluation. See [Evaluating LLMs](06-large-language-models/08-evaluating-llms.md).
+
+**LoRA (Low-Rank Adaptation)** — a parameter-efficient fine-tuning method that freezes a pretrained weight matrix and learns a low-rank update `BA` (two small matrices) added to it, training far fewer parameters than full fine-tuning while approximating the same effect. See [Fine-Tuning and PEFT](06-large-language-models/05-fine-tuning-and-peft.md).
 
 **Learning Curve** — a plot of training and validation error against the *number of training examples*, read to decide whether collecting more data would help. See [Bias, Variance, and Overfitting](02-ml-foundations/03-bias-variance-overfitting.md).
 
@@ -201,6 +241,10 @@ _This glossary is populated incrementally as each part of the book is written._
 **LSTM (Long Short-Term Memory)** — a recurrent cell that adds a separately-maintained cell state updated mostly additively, controlled by forget, input, and output gates (sigmoid vectors deciding what to discard, write, and expose), giving gradients a much shorter path than a vanilla RNN's repeated tanh chain. See [Recurrent Networks](05-deep-learning-architectures/02-recurrent-networks.md).
 
 ## M
+
+**Masked Language Modeling** — the self-supervised pretraining objective (used by BERT-style encoders) of hiding a subset of input tokens and training the model to predict them from the surrounding (both-directions) context, giving the model a bidirectional rather than left-to-right view of text. See [Pretraining Objectives](06-large-language-models/02-pretraining-objectives.md).
+
+**MMLU (Massive Multitask Language Understanding)** — a benchmark of thousands of multiple-choice questions across 57 academic and professional subjects, scored by accuracy; measures broad factual and reasoning knowledge recognition rather than free-form generation ability. See [Evaluating LLMs](06-large-language-models/08-evaluating-llms.md).
 
 **MAE** — mean absolute error, `(1/n) Σ |yᵢ − ŷᵢ|`; it is in the same units as `y`, treats every error proportionally, and is robust to outliers. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
@@ -246,19 +290,31 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Partial Derivative** — the derivative `∂f/∂x` of a multi-input function with respect to one variable while all others are held fixed. See [Calculus](01-math-foundations/02-calculus.md).
 
+**PEFT (Parameter-Efficient Fine-Tuning)** — any fine-tuning approach that freezes the pretrained weights and trains only a small number of new or added parameters (e.g., LoRA, adapters, prefix tuning), reaching much of full fine-tuning's benefit at a fraction of the memory and compute cost. See [Fine-Tuning and PEFT](06-large-language-models/05-fine-tuning-and-peft.md).
+
 **PCA (Principal Component Analysis)** — a linear dimensionality-reduction technique that rotates the data onto a new orthogonal set of axes, ordered by how much variance they capture, so that keeping only the first few retains most of the information while discarding the rest. See [Dimensionality Reduction](03-classical-ml/09-dimensionality-reduction.md).
 
 **Perceptron** — a simplified model of a neuron that computes a weighted sum of its inputs and fires (outputs 1) if the sum clears a threshold, else stays silent (outputs 0); Rosenblatt's 1958 learning algorithm updates its weights from misclassified examples but can only separate linearly separable data. See [The Perceptron and the Multilayer Perceptron](04-neural-networks/01-perceptron-and-mlp.md).
+
+**Perplexity** — `exp` of a language model's average cross-entropy loss on a sequence, interpretable as the "effective number of equally likely next-token choices" the model faced on average; the standard metric for comparing base language models on held-out text. See [Evaluating LLMs](06-large-language-models/08-evaluating-llms.md).
 
 **Pooling** — a fixed (unlearned) downsampling operation, most commonly max or average, that shrinks a feature map's spatial size over small windows while keeping its most important information and adding mild translation invariance. See [Convolutional Networks](05-deep-learning-architectures/01-convolutional-networks.md).
 
 **Positional Encoding** — a fixed vector added to each token's embedding, computed from sine and cosine waves at different frequencies of the token's position, that injects order information into an otherwise permutation-equivariant attention operation. See [Transformers](05-deep-learning-architectures/04-transformers.md).
 
+**PPO (Proximal Policy Optimization)** — the reinforcement learning algorithm classically used in RLHF's final stage to update a language model's policy toward higher-reward outputs while constraining how far it moves from the reference policy in a single update, keeping training stable. See [RLHF and Alignment](06-large-language-models/06-rlhf-and-alignment.md).
+
 **Precision** — `TP/(TP + FP)`, the fraction of the examples a model flagged as positive that really were positive; it divides by the *column* of the confusion matrix, which the model controls. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
+
+**Prefix Tuning** — a parameter-efficient fine-tuning method that prepends a sequence of trainable "virtual token" vectors to a frozen pretrained model's input (or to each layer's keys/values), learning only those prepended vectors instead of any of the model's original weights. See [Fine-Tuning and PEFT](06-large-language-models/05-fine-tuning-and-peft.md).
+
+**Pretraining** — training a model on a large, unlabeled corpus with a self-supervised objective (causal or masked language modeling) that requires no human-annotated labels, producing general-purpose representations later adapted via fine-tuning or prompting. See [Pretraining Objectives](06-large-language-models/02-pretraining-objectives.md).
 
 **Probability Distribution** — the complete specification of how probability is spread across a random variable's possible values, given by a probability mass function for discrete variables and a probability density function for continuous ones. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
 ## Q
+
+**Quantization** — reducing the numeric precision used to store a model's weights (e.g., FP32 to INT8), representing each weight as an integer plus a shared scale factor, cutting memory by the byte-width ratio at the cost of small, bounded reconstruction error. See [Inference Optimization](06-large-language-models/09-inference-optimization.md).
 
 **Query/Key/Value** — the three learned roles attention assigns to each sequence element: a query (what information is needed), a key (what a candidate offers for matching), and a value (what a candidate actually contributes once selected); attention compares a query against every key to weight a combination of values. See [The Attention Mechanism](05-deep-learning-architectures/03-attention-mechanism.md).
 
@@ -278,6 +334,10 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Reinforcement Learning** — learning without a fixed dataset, where an agent takes actions in an environment that returns rewards, and must find a policy maximizing total reward. See [What Is Machine Learning](02-ml-foundations/01-what-is-machine-learning.md).
 
+**Reward Model** — a model trained on human (or AI) preference judgments between pairs of candidate responses, via a pairwise preference (Bradley-Terry-style) loss, to output a scalar score predicting how much a human would prefer a given response; the second stage of the RLHF pipeline. See [RLHF and Alignment](06-large-language-models/06-rlhf-and-alignment.md).
+
+**RLHF (Reinforcement Learning from Human Feedback)** — a three-stage alignment pipeline — supervised fine-tuning, reward model training, then reinforcement-learning policy optimization against the reward model — used to make a pretrained language model more helpful and harmless than raw next-token prediction alone produces. See [RLHF and Alignment](06-large-language-models/06-rlhf-and-alignment.md).
+
 **ReLU (Rectified Linear Unit)** — the activation `ReLU(z) = max(0, z)`, with derivative exactly `1` for positive inputs and `0` for negative ones; its non-shrinking derivative largely sidesteps the vanishing gradient problem, making it the default activation for modern deep networks. See [Activation Functions](04-neural-networks/03-activation-functions.md).
 
 **Reparameterization Trick** — rewriting a VAE's random sampling step `z ~ N(μ, σ²)` as `z = μ + σ ⊙ ε` with `ε ~ N(0, I)` drawn independently of the network's parameters, isolating all randomness in `ε` so gradients can backpropagate through `μ` and `σ` via ordinary arithmetic. See [Autoencoders](05-deep-learning-architectures/05-autoencoders.md).
@@ -290,9 +350,13 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **RNN (Recurrent Neural Network)** — a network that processes a sequence one element at a time, maintaining a hidden state that summarizes everything relevant seen so far and reusing the same weights at every time step; trained via backpropagation through time, and prone to vanishing gradients over long sequences. See [Recurrent Networks](05-deep-learning-architectures/02-recurrent-networks.md).
 
+**ROUGE** — a recall-oriented n-gram overlap metric between a candidate and a reference text, normalizing overlap by the reference's n-gram count (rather than the candidate's, as BLEU does); the standard automatic metric for summarization. See [Evaluating LLMs](06-large-language-models/08-evaluating-llms.md).
+
 **ROC Curve** — the plot of true positive rate against false positive rate across every possible classification threshold; it is invariant to class balance and its area is the AUC. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 ## S
+
+**Scaling Law** — the empirical, power-law relationship between a language model's loss and its parameter count, dataset size, and training compute, used to predict how much loss will improve from a given increase in scale and to choose a compute-optimal model size for a fixed training budget. See [Scaling Laws](06-large-language-models/04-scaling-laws.md).
 
 **Saddle Point** — a flat point that is a minimum along some directions and a maximum along others; the gradient is zero there, but unlike a local minimum it can be escaped. See [Optimization Basics](01-math-foundations/04-optimization-basics.md).
 
@@ -305,6 +369,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Silhouette Score** — a cluster-quality measure for each point, `s = (b − a)/max(a, b)`, where `a` is mean distance to its own cluster and `b` is mean distance to the nearest other cluster; averaged over all points, it helps choose the number of clusters `k` without knowing the true labels. See [Clustering](03-classical-ml/08-clustering.md).
 
 **Softmax** — the generalization of sigmoid to `K` classes, `softmax(z)_k = e^{z_k} / Σⱼ e^{z_j}`, which turns a vector of raw scores (logits) into a probability distribution over classes. See [Logistic Regression](03-classical-ml/02-logistic-regression.md).
+
+**Special Tokens (BOS/EOS/PAD/UNK)** — reserved token IDs with fixed structural roles rather than ones learned from corpus frequency: `BOS`/`EOS` mark the start/end of a sequence (teaching a causal model when to stop generating), `PAD` fills sequences out to a common batch length, and `UNK` is a fallback for symbols the vocabulary cannot represent. See [Tokenization](06-large-language-models/01-tokenization.md).
 
 **Specificity** — `TN/(TN + FP)`, the fraction of the genuinely negative examples correctly cleared; `1 − specificity` is the false positive rate that forms the x-axis of the ROC curve. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
@@ -325,6 +391,8 @@ _This glossary is populated incrementally as each part of the book is written._
 **Tanh** — the activation `tanh(z) = (e^z − e^{-z})/(e^z + e^{-z})`, a rescaling of sigmoid to the range `(−1, 1)` with derivative `1 − tanh²(z)`. See [Activation Functions](04-neural-networks/03-activation-functions.md).
 
 **Tensor** — an array of numbers with any number of indices, generalizing scalars (0), vectors (1), and matrices (2) to higher dimensions such as batches of images. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
+
+**Tokenization** — the process of converting raw text into a sequence of integer token IDs (and back), the mandatory first step of every text-based model; modern LLMs use subword tokenization (typically BPE), which balances vocabulary size against sequence length. See [Tokenization](06-large-language-models/01-tokenization.md).
 
 **Train/Validation/Test Split** — partitioning the data before any other step into a set used to fit parameters, a set used many times to choose models and hyperparameters, and a set touched exactly once to report an honest final number. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
 
@@ -358,4 +426,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 ## X
 ## Y
+
 ## Z
+
+**Zero-Shot Prompting** — asking a model to perform a task directly from a natural-language instruction alone, with no worked examples in the prompt, relying entirely on what the model absorbed about the task during pretraining. See [Prompting and In-Context Learning](06-large-language-models/07-prompting-and-in-context-learning.md).
