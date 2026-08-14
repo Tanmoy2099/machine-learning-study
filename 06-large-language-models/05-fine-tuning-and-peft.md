@@ -10,28 +10,28 @@ A pretrained LLM, as the previous two chapters described it, has learned general
 
 ### Step 1: Full Fine-Tuning's Memory Cost, Worked Numerically
 
-**Step 1a — what full fine-tuning has to store.** Training with the Adam optimizer (used throughout this book's deep learning chapters) requires, for **every** trainable parameter: the parameter itself (weights), its gradient (computed each backward pass), and two running-average optimizer states (`m`, the first moment, and `v`, the second moment) that Adam maintains per parameter. In 32-bit floating point (4 bytes per number), that is `4` separate `4`-byte quantities per parameter: `1` weight + `1` gradient + `2` optimizer states = `4 × 4 = 16` bytes per parameter, before counting activation memory (which scales with batch size and sequence length, not just parameter count, and is not the focus here).
+**Step 1a — what full fine-tuning has to store.** Training with the Adam optimizer (used throughout this book's deep learning chapters) requires, for **every** trainable parameter: the parameter itself (weights), its gradient (computed each backward pass), and two running-average optimizer states (`m`, the first moment, and `v`, the second moment) that Adam maintains per parameter. In 32-bit floating point (4 bytes per number), that is `4` separate `4`-byte quantities per parameter: `1` weight + `1` gradient + `2` optimizer states = $4 \times  4 = 16$ bytes per parameter, before counting activation memory (which scales with batch size and sequence length, not just parameter count, and is not the focus here).
 
-**Step 1b — worked example.** For a `N = 1.5×10^9` (1.5B)-parameter model:
+**Step 1b — worked example.** For a $\mathbf{N} = 1.5\times 10^9$ (1.5B)-parameter model:
 
-- Weights: `1.5×10^9 × 4 bytes = 6×10^9 bytes = 6.0 GB`.
+- Weights: $1.5\times 10^9 \times  4 bytes = 6\times 10^9 bytes = 6.0 GB$.
 - Gradients: same size as weights, `6.0 GB`.
-- Adam optimizer states (`m` and `v`, each the size of the weights): `2 × 6.0 GB = 12.0 GB`.
-- **Total: `6.0 + 6.0 + 12.0 = 24.0 GB`**, before any activation memory — already more than a common 24GB consumer GPU can hold once activations are added, for a model that is small by modern standards (GPT-2 XL is 1.5B; contemporary frontier models are 100-1000× larger).
+- Adam optimizer states (`m` and `v`, each the size of the weights): $2 \times  6.0 GB = 12.0 GB$.
+- **Total: $6.0 + 6.0 + 12.0 = 24.0 GB$**, before any activation memory — already more than a common 24GB consumer GPU can hold once activations are added, for a model that is small by modern standards (GPT-2 XL is 1.5B; contemporary frontier models are 100-1000× larger).
 
 **Step 1c — the PEFT alternative, previewed.** If only `k` new parameters are trained instead of all `N`, the same `16` bytes/parameter applies only to those `k` parameters — the original `N` weights are stored once (no gradient, no optimizer state needed for frozen weights, since they never update) in whatever precision they were loaded at. When `k << N`, this collapses the trainable-parameter memory cost from being proportional to the whole model down to being proportional to a tiny injected addition. LoRA is the mechanism that makes `k` small while keeping fine-tuning quality close to full fine-tuning's.
 
 ### Step 2: LoRA, Derived Step by Step
 
-**Step 2a — the hypothesis behind LoRA.** Fine-tuning updates a pretrained weight matrix `W ∈ R^{d_out × d_in}` to `W + ΔW`. Hu et al. (2021) hypothesized — and verified empirically — that the update `ΔW` needed for a downstream task has a low **intrinsic rank**: even though `ΔW` is technically a full `d_out × d_in` matrix, most of the useful information in it can be captured by a much lower-rank approximation. This is the same idea as low-rank matrix approximation used elsewhere in ML (e.g., truncated SVD for dimensionality reduction) applied specifically to a fine-tuning weight update.
+**Step 2a — the hypothesis behind LoRA.** Fine-tuning updates a pretrained weight matrix $\mathbf{W} ∈ \mathbf{R}^{d_{out} \times  d_{in}}$ to $\mathbf{W} + ΔW$. Hu et al. (2021) hypothesized — and verified empirically — that the update `ΔW` needed for a downstream task has a low **intrinsic rank**: even though `ΔW` is technically a full $d_{out} \times  d_{in}$ matrix, most of the useful information in it can be captured by a much lower-rank approximation. This is the same idea as low-rank matrix approximation used elsewhere in ML (e.g., truncated SVD for dimensionality reduction) applied specifically to a fine-tuning weight update.
 
-**Step 2b — the low-rank factorization.** Instead of learning `ΔW` directly (a `d_out × d_in`-parameter object), LoRA factors it as the product of two much smaller matrices:
+**Step 2b — the low-rank factorization.** Instead of learning `ΔW` directly (a $d_{out} \times  d_{in}$-parameter object), LoRA factors it as the product of two much smaller matrices:
 
 ```
 ΔW = B @ A,   where B ∈ R^{d_out × r},  A ∈ R^{r × d_in},  r << min(d_in, d_out)
 ```
 
-`r` (the **rank**) is a small hyperparameter, typically `4`-`64`. `A` is initialized to small random values and `B` is initialized to all zeros, so that at the very start of fine-tuning `ΔW = B@A = 0` exactly — the adapted model behaves identically to the frozen pretrained model before any training happens, guaranteeing training starts from the known-good pretrained behavior rather than a random perturbation of it.
+`r` (the **rank**) is a small hyperparameter, typically `4`-`64`. `A` is initialized to small random values and `B` is initialized to all zeros, so that at the very start of fine-tuning $ΔW = \mathbf{B}@\mathbf{A} = 0$ exactly — the adapted model behaves identically to the frozen pretrained model before any training happens, guaranteeing training starts from the known-good pretrained behavior rather than a random perturbation of it.
 
 **Step 2c — the forward pass with LoRA.** The modified linear layer's forward pass becomes:
 
@@ -41,15 +41,15 @@ h = x @ W^T + (alpha/r) * (x @ A^T @ B^T)
 
 where `W` is **frozen** (no gradient computed, no optimizer state stored for it) and only `A` and `B` are trainable. `alpha` is a scaling hyperparameter (often set equal to `r`, giving a scaling factor of `1`) that controls how strongly the low-rank update contributes relative to the frozen path; it plays a role analogous to a learning-rate multiplier specifically for the adapter path.
 
-**Step 2d — parameter count, worked numerically.** Take a weight matrix matching GPT-2-small's attention projections, `d_in = d_out = 768` (the `d_model` from the GPT architecture chapter), with LoRA rank `r = 8`.
+**Step 2d — parameter count, worked numerically.** Take a weight matrix matching GPT-2-small's attention projections, `d_in = d_out = 768` (the $d_{\text{model}}$ from the GPT architecture chapter), with LoRA rank `r = 8`.
 
 Full update `ΔW` would need: `d_out × d_in = 768 × 768 = 589,824` parameters.
 
-LoRA's `A` needs: `r × d_in = 8 × 768 = 6,144` parameters. LoRA's `B` needs: `d_out × r = 768 × 8 = 6,144` parameters.
+LoRA's `A` needs: `r × d_in = 8 × 768 = 6,144` parameters. LoRA's `B` needs: $d_{out} \times  r = 768 \times  8 = 6,144$ parameters.
 
-**Step 1:** total LoRA parameters `= 6,144 + 6,144 = 12,288`.
-**Step 2:** reduction factor `= 589,824 / 12,288 = 48.0` — LoRA trains **48× fewer** parameters than a full update to this one matrix would require, while `B@A` still has the same `768×768` *shape* once multiplied out (it is low-rank, not low-dimensional — it still updates every entry of the original matrix, just through a rank-`8` bottleneck).
-**Step 3:** as a percentage, `12,288 / 589,824 ≈ 2.08%` of the full update's parameter count.
+**Step 1:** total LoRA parameters $= 6,144 + 6,144 = 12,288$.
+**Step 2:** reduction factor $= 589,824 / 12,288 = 48.0$ — LoRA trains **48× fewer** parameters than a full update to this one matrix would require, while `B@A` still has the same $768\times 768$ *shape* once multiplied out (it is low-rank, not low-dimensional — it still updates every entry of the original matrix, just through a rank-`8` bottleneck).
+**Step 3:** as a percentage, $12,288 / 589,824 \approx  2.08%$ of the full update's parameter count.
 
 This 48× reduction applies per adapted matrix; applying LoRA to only the attention projections (not the feedforward layers) of a full multi-layer model compounds the savings further, which is exactly what the Library Implementation section below measures on an actual (tiny) pretrained model.
 
@@ -165,7 +165,7 @@ Step 2d check: full update params = 589,824, LoRA params = 12,288, reduction = 4
 
 ## Library Implementation
 
-Hugging Face's `peft` library applies LoRA (and other PEFT methods) to an existing pretrained model in a few lines, injecting `A`/`B` matrices into the specified target modules and freezing everything else automatically. This is run below on `sshleifer/tiny-gpt2` (a real, tiny GPT-2-architecture checkpoint), targeting its fused query/key/value projection (`c_attn`) — the module GPT-2 uses in place of separate `W_Q, W_K, W_V` matrices.
+Hugging Face's `peft` library applies LoRA (and other PEFT methods) to an existing pretrained model in a few lines, injecting `A`/`B` matrices into the specified target modules and freezing everything else automatically. This is run below on $sshleifer/tiny-gpt2$ (a real, tiny GPT-2-architecture checkpoint), targeting its fused query/key/value projection ($c_{attn}$) — the module GPT-2 uses in place of separate $W_Q, W_K, W_V$ matrices.
 
 ```python
 from transformers import GPT2LMHeadModel
@@ -211,11 +211,11 @@ trainable: 128  total: 102842  pct: 0.1245%
 hand-check: per-layer LoRA params = 64, x 2 layers = 128
 ```
 
-The library's reported `128` trainable parameters matches the hand-computed formula (`r×in_features + out_features×r`, summed across layers) exactly, confirming the from-scratch understanding of LoRA's parameter count against the actual library implementation — even on a real (if tiny) pretrained GPT-2 checkpoint rather than a hypothetical layer.
+The library's reported `128` trainable parameters matches the hand-computed formula ($r\times in_{features} + out_{features}\times r$, summed across layers) exactly, confirming the from-scratch understanding of LoRA's parameter count against the actual library implementation — even on a real (if tiny) pretrained GPT-2 checkpoint rather than a hypothetical layer.
 
 ### Other PEFT Methods, Briefly
 
-- **Adapters** (Houlsby et al., 2019) insert small bottleneck feedforward blocks (down-project, nonlinearity, up-project) *between* existing Transformer sub-layers, rather than reparameterizing an existing weight matrix's update. They add a small amount of inference latency (an extra forward pass through the adapter block) that LoRA avoids, since LoRA's `B@A` can be mathematically merged into `W` after training (`W' = W + (alpha/r)B@A`), leaving zero extra inference cost.
+- **Adapters** (Houlsby et al., 2019) insert small bottleneck feedforward blocks (down-project, nonlinearity, up-project) *between* existing Transformer sub-layers, rather than reparameterizing an existing weight matrix's update. They add a small amount of inference latency (an extra forward pass through the adapter block) that LoRA avoids, since LoRA's `B@A` can be mathematically merged into `W` after training ($\mathbf{W}' = \mathbf{W} + (alpha/r)\mathbf{B}@\mathbf{A}$), leaving zero extra inference cost.
 - **Prefix tuning** (Li and Liang, 2021) prepends a small number of trainable "virtual token" vectors to the keys and values at every attention layer, steering the model's behavior without touching any weight matrix at all. It trains even fewer parameters than LoRA in many configurations, but can be harder to optimize and typically uses some of the model's effective context length.
 - All three (LoRA, adapters, prefix tuning) share PEFT's core idea — freeze the pretrained weights, train a small number of new parameters — differing only in *where* the new parameters are injected and how they interact with the frozen computation.
 
@@ -225,16 +225,16 @@ As summarized in the third diagram above: reach for **prompting** first (cheapes
 
 ## Exercises
 
-1. **Full fine-tuning memory, hand-computed.** Using Step 1a's `16` bytes/parameter (FP32 weights + gradients + 2 Adam states), compute the total memory (excluding activations) required to fully fine-tune a `N = 350×10^6` (350M)-parameter model.
-   **Answer:** `350×10^6 × 16 bytes = 5.6×10^9 bytes = 5.6 GB`. Broken down: weights `1.4 GB`, gradients `1.4 GB`, Adam states `2.8 GB`, total `5.6 GB`.
+1. **Full fine-tuning memory, hand-computed.** Using Step 1a's `16` bytes/parameter (FP32 weights + gradients + 2 Adam states), compute the total memory (excluding activations) required to fully fine-tune a $\mathbf{N} = 350\times 10^6$ (350M)-parameter model.
+   **Answer:** $350\times 10^6 \times  16 bytes = 5.6\times 10^9 bytes = 5.6 GB$. Broken down: weights `1.4 GB`, gradients `1.4 GB`, Adam states `2.8 GB`, total `5.6 GB`.
 
 2. **LoRA parameter count, hand-computed.** For a weight matrix with `d_in = 1024, d_out = 4096` (a feedforward up-projection, a common LoRA target) and rank `r = 16`, compute the number of LoRA parameters and the reduction factor versus a full update.
-   **Answer:** Full update: `d_in × d_out = 1024 × 4096 = 4,194,304`. LoRA: `A` has `r × d_in = 16 × 1024 = 16,384`; `B` has `d_out × r = 4096 × 16 = 65,536`. Total LoRA params `= 16,384 + 65,536 = 81,920`. Reduction factor `= 4,194,304 / 81,920 = 51.2×`.
+   **Answer:** Full update: `d_in × d_out = 1024 × 4096 = 4,194,304`. LoRA: `A` has `r × d_in = 16 × 1024 = 16,384`; `B` has $d_{out} \times  r = 4096 \times  16 = 65,536$. Total LoRA params $= 16,384 + 65,536 = 81,920$. Reduction factor $= 4,194,304 / 81,920 = 51.2\times $.
 
 3. **Why zero-initialize B?** Step 2b initializes `B` to all zeros and `A` to small random values (not the reverse). Explain what would go wrong if both `A` and `B` were randomly initialized instead.
-   **Answer:** If both `A` and `B` were random, `ΔW = B@A` would be a random nonzero matrix at the very start of training, so the "adapted" model would immediately diverge from the pretrained model's behavior before any training signal had been seen — effectively injecting random noise into a model that started out well-calibrated. Zero-initializing `B` (while `A` stays random) guarantees `B@A = 0` regardless of what `A` contains, so training starts exactly at the frozen pretrained model's behavior and the loss can only improve on top of a known-good starting point, exactly as verified in the From-Scratch Implementation's `output before any training equals base-only output: True` check.
+   **Answer:** If both `A` and `B` were random, $ΔW = \mathbf{B}@\mathbf{A}$ would be a random nonzero matrix at the very start of training, so the "adapted" model would immediately diverge from the pretrained model's behavior before any training signal had been seen — effectively injecting random noise into a model that started out well-calibrated. Zero-initializing `B` (while `A` stays random) guarantees $\mathbf{B}@\mathbf{A} = 0$ regardless of what `A` contains, so training starts exactly at the frozen pretrained model's behavior and the loss can only improve on top of a known-good starting point, exactly as verified in the From-Scratch Implementation's $output before any training equals base-only output: True$ check.
 
-4. **Coding exercise.** Extend this chapter's `LoRALinear` class with a `merge()` method that computes `W_merged = W + (alpha/r) * B @ A` and returns a plain (non-LoRA) linear layer using `W_merged`, then verify that its output on the same input `x` matches `LoRALinear.forward(x)` after training has changed `A` and `B` away from their initial values.
+4. **Coding exercise.** Extend this chapter's `LoRALinear` class with a `merge()` method that computes $W_{merged} = \mathbf{W} + (alpha/r) * \mathbf{B} @ \mathbf{A}$ and returns a plain (non-LoRA) linear layer using $W_{merged}$, then verify that its output on the same input `x` matches `LoRALinear.forward(x)` after training has changed `A` and `B` away from their initial values.
    **Answer:**
    ```python
    def merge(self):
@@ -243,12 +243,12 @@ As summarized in the third diagram above: reach for **prompting** first (cheapes
        merged_layer.weight = torch.nn.Parameter(W_merged)
        return merged_layer
    ```
-   After 5 SGD steps (`lr=0.1`) pushing `layer(x)` toward a target of `[1,1,1,1]`, `A` and `B` move away from their initial values, and `layer(x)` becomes `tensor([[-0.0095, 0.0095, 0.0109, 0.0165]])`. Calling `layer.merge()` and evaluating `merged_layer(x)` gives `tensor([[-0.0095, 0.0095, 0.0109, 0.0165]])` — identical (`torch.allclose` returns `True`) — because `x @ W_merged^T = x @ W^T + (alpha/r) x @ (B@A)^T = x @ W^T + (alpha/r)(x@A^T)@B^T`, which is algebraically the same expression `LoRALinear.forward` computes. Merging is exact, not an approximation, which is exactly why LoRA adds zero inference-time cost once merged.
+   After 5 SGD steps (`lr=0.1`) pushing `layer(x)` toward a target of `[1,1,1,1]`, `A` and `B` move away from their initial values, and `layer(x)` becomes $tensor([[-0.0095, 0.0095, 0.0109, 0.0165]])$. Calling `layer.merge()` and evaluating $merged_{layer}(\mathbf{x})$ gives $tensor([[-0.0095, 0.0095, 0.0109, 0.0165]])$ — identical (`torch.allclose` returns `True`) — because $\mathbf{x} @ W_{merged}^\mathbf{T} = \mathbf{x} @ \mathbf{W}^\mathbf{T} + (alpha/r) \mathbf{x} @ (\mathbf{B}@\mathbf{A})^\mathbf{T} = \mathbf{x} @ \mathbf{W}^\mathbf{T} + (alpha/r)(\mathbf{x}@\mathbf{A}^\mathbf{T})@\mathbf{B}^\mathbf{T}$, which is algebraically the same expression `LoRALinear.forward` computes. Merging is exact, not an approximation, which is exactly why LoRA adds zero inference-time cost once merged.
 
 ## Key Takeaways
 
 - **Full fine-tuning** updates every weight and requires storing a gradient plus two Adam optimizer states per parameter (`16` bytes/parameter in FP32) — `24 GB` for a 1.5B-parameter model, before activations, which is why it becomes impractical at scale.
-- **LoRA** freezes the pretrained weight `W` and learns a low-rank update `ΔW = B@A` (`B` zero-initialized so training starts at the frozen model's exact behavior), reducing trainable parameters by the ratio `(d_in × d_out) / (r × (d_in + d_out))` — a **48× reduction** was verified for a `768×768` matrix at rank `8` (and a `51.2×` reduction for a `1024×4096` matrix at rank `16`, Exercise 2).
+- **LoRA** freezes the pretrained weight `W` and learns a low-rank update $ΔW = \mathbf{B}@\mathbf{A}$ (`B` zero-initialized so training starts at the frozen model's exact behavior), reducing trainable parameters by the ratio `(d_in × d_out) / (r × (d_in + d_out))` — a **48× reduction** was verified for a $768\times 768$ matrix at rank `8` (and a $51.2\times $ reduction for a $1024\times 4096$ matrix at rank `16`, Exercise 2).
 - The `peft` library's reported trainable-parameter count on a real (tiny) pretrained GPT-2 checkpoint matched the from-scratch hand-computed formula exactly, confirming the derivation against a working implementation.
 - **Adapters** add small feedforward blocks between sub-layers (some inference-time cost); **prefix tuning** prepends trainable virtual tokens to attention keys/values (no weight-matrix changes at all); LoRA's `B@A` can be merged into `W` after training for zero added inference latency, which neither alternative achieves as directly.
 - Choose **prompting** when the task fits in context and needs no permanent weight change (cheapest, most flexible), **LoRA/PEFT** when behavior must be baked in under compute/memory constraints or many cheap task variants are needed, and **full fine-tuning** only when maximum quality on a large, high-value dataset justifies the substantially higher cost.

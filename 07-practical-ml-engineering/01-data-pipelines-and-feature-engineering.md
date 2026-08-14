@@ -18,7 +18,7 @@ This chapter also goes past Part 2's basic feature set — one-hot, impute, scal
 
 ### The Working Dataset
 
-The same eight employees as the preprocessing chapter, so numbers already computed there (`experience` has `μ=5, σ=2`; `salary` has `μ=60, σ=10`) can be reused directly.
+The same eight employees as the preprocessing chapter, so numbers already computed there ($experience$ has $\mu =5, \sigma =2$; `salary` has $\mu =60, \sigma =10$) can be reused directly.
 
 | id | experience (yrs) | salary (\$k) | bonus (\$k) | city | promoted |
 |----|-----------------|-------------|------------|---------|----------|
@@ -37,7 +37,7 @@ For a temporal split later in this section, rows 1-6 (ids 1-6) are treated as th
 
 **Binning** replaces a continuous number with the discrete bucket it falls into. It throws away exact magnitude in exchange for two things a raw number cannot give a linear model on its own: **immunity to outliers** (a bucket boundary does not care whether the largest value in a bucket is 45 or 4,500) and the ability to express a **non-monotonic relationship** — a linear model can only ever say "more experience is better" or "more experience is worse," never "experience helps up to a point and then plateaus," unless the feature is first cut into buckets that each get their own independent weight.
 
-**Worked example: binning `experience` into three buckets.**
+**Worked example: binning $experience$ into three buckets.**
 
 **Step 1: Choose bucket boundaries.** Use cut points `4.5` and `6.5` (placed between the observed integer years so that no training value sits exactly on a boundary), giving three buckets: `[0, 4.5)` = `junior`, `[4.5, 6.5)` = `mid`, `[6.5, ∞)` = `senior`. Boundaries should come from domain knowledge or from the training data's quantiles — never from a rule that looks at the test set.
 
@@ -52,26 +52,26 @@ For a temporal split later in this section, rows 1-6 (ids 1-6) are treated as th
 | 5 | mid |
 | 5 | mid |
 
-**Step 3: One-hot encode the bucket labels** exactly as any nominal category from the previous chapter: `junior → [1,0,0]`, `mid → [0,1,0]`, `senior → [0,0,1]`.
+**Step 3: One-hot encode the bucket labels** exactly as any nominal category from the previous chapter: $junior \rightarrow  [1,0,0]$, $mid \rightarrow  [0,1,0]$, $senior \rightarrow  [0,0,1]$.
 
 **Step 4: Apply the same boundaries — learned from training data — to the test rows.** Test experience values are 7 and 9, both `> 6`, so both land in `senior`. This is the same fit/transform discipline as scaling: the cut points `4` and `6` are parameters learned from the training set, frozen, and reapplied.
 
-**What is lost and gained.** Two employees with 4 years and one with 4.9 years are now indistinguishable from the model's point of view inside `junior`/`mid` — that is the cost. The gain is that a decision boundary at exactly "5 years" no longer has to be expressed as a single global linear slope; each bucket gets an independent weight, so the model can learn that `mid` is *much* better than `junior` while `senior` is only slightly better than `mid`, a pattern a single linear coefficient on raw `experience` cannot represent.
+**What is lost and gained.** Two employees with 4 years and one with 4.9 years are now indistinguishable from the model's point of view inside `junior`/`mid` — that is the cost. The gain is that a decision boundary at exactly "5 years" no longer has to be expressed as a single global linear slope; each bucket gets an independent weight, so the model can learn that `mid` is *much* better than `junior` while `senior` is only slightly better than `mid`, a pattern a single linear coefficient on raw $experience$ cannot represent.
 
 ### Polynomial and Interaction Features
 
-A linear model computes `w·x`, a straight (hyper)plane. It can never fit a curve or model one feature's effect changing depending on another's value — unless the missing curvature and cross-effects are engineered into the input as new columns before the model ever sees the data. This is exactly the point at which linear regression became **polynomial regression** in [Linear Regression](../03-classical-ml/01-linear-regression.md): the model stays linear in its *parameters*, but the *inputs* now include powers and products of the original features.
+A linear model computes $\mathbf{w}\cdot \mathbf{x}$, a straight (hyper)plane. It can never fit a curve or model one feature's effect changing depending on another's value — unless the missing curvature and cross-effects are engineered into the input as new columns before the model ever sees the data. This is exactly the point at which linear regression became **polynomial regression** in [Linear Regression](../03-classical-ml/01-linear-regression.md): the model stays linear in its *parameters*, but the *inputs* now include powers and products of the original features.
 
 **Two kinds of new column:**
 
 - A **polynomial term** raises one feature to a power: `x²`, `x³`, ....
-- An **interaction term** multiplies two different features together: `x₁·x₂`. It lets the model express "the effect of `x₁` depends on the value of `x₂`" — something no sum of individual linear terms can do, because `w₁x₁ + w₂x₂` treats the two features' contributions as strictly additive and independent of each other.
+- An **interaction term** multiplies two different features together: $x₁\cdot x₂$. It lets the model express "the effect of `x₁` depends on the value of `x₂`" — something no sum of individual linear terms can do, because $w₁x₁ + w₂x₂$ treats the two features' contributions as strictly additive and independent of each other.
 
-**Worked example.** Take two toy features `x₁ = [1, 2, 3]`, `x₂ = [2, 1, 4]` (small enough to check every entry by hand).
+**Worked example.** Take two toy features $x₁ = [1, 2, 3]$, $x₂ = [2, 1, 4]$ (small enough to check every entry by hand).
 
-**Step 1: Square each feature.** `x₁² = [1, 4, 9]`, `x₂² = [4, 1, 16]`.
+**Step 1: Square each feature.** $x₁² = [1, 4, 9]$, $x₂² = [4, 1, 16]$.
 
-**Step 2: Compute the interaction term.** `x₁·x₂ = [1·2, 2·1, 3·4] = [2, 2, 12]`.
+**Step 2: Compute the interaction term.** $x₁\cdot x₂ = [1\cdot 2, 2\cdot 1, 3\cdot 4] = [2, 2, 12]$.
 
 **Step 3: Assemble the degree-2 polynomial feature matrix.** For each row, the expanded feature vector is `[x₁, x₂, x₁², x₁x₂, x₂²]`:
 
@@ -81,15 +81,15 @@ A linear model computes `w·x`, a straight (hyper)plane. It can never fit a curv
 | 2 | 2 | 1 | 4 | 2 | 1 |
 | 3 | 3 | 4 | 9 | 12 | 16 |
 
-**Step 4: Verify against `sklearn.preprocessing.PolynomialFeatures(degree=2)`,** which by construction enumerates exactly these five terms for two input features (see Library Implementation for the executed check) — it reproduces this table exactly.
+**Step 4: Verify against $sklearn.preprocessing.PolynomialFeatures(degree=2)$,** which by construction enumerates exactly these five terms for two input features (see Library Implementation for the executed check) — it reproduces this table exactly.
 
-**The cost.** With `d` original features, a degree-2 expansion adds `d(d+1)/2` new columns (all pairwise products including squares); degree 3 grows cubically. With `d = 100` raw features, degree-2 expansion already produces roughly 5,000 columns, most of them uninformative and some of them collinear with each other — a direct route to overfitting unless paired with regularization (ridge/lasso, [Regularization](../02-ml-foundations/03-bias-variance-overfitting.md#regularization)) or feature selection. In practice, interaction terms are usually added selectively, for pairs of features a domain expert suspects interact, rather than exhaustively.
+**The cost.** With `d` original features, a degree-2 expansion adds $d(d+1)/2$ new columns (all pairwise products including squares); degree 3 grows cubically. With `d = 100` raw features, degree-2 expansion already produces roughly 5,000 columns, most of them uninformative and some of them collinear with each other — a direct route to overfitting unless paired with regularization (ridge/lasso, [Regularization](../02-ml-foundations/03-bias-variance-overfitting.md#regularization)) or feature selection. In practice, interaction terms are usually added selectively, for pairs of features a domain expert suspects interact, rather than exhaustively.
 
 ### Target Encoding
 
 One-hot encoding a nominal category is safe but expensive when the category has many values ([Data, Features, and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md) already flagged 50,000-value user IDs as unworkable). **Target encoding** replaces each category with a single number: the average label value for that category, computed from the training data.
 
-**Step 1: Definition.** For a categorical column with categories `c₁, ..., c_K` and a binary (or numeric) label `y`, target encoding maps category `c_k` to `mean(y | category = c_k)`, computed over training rows only.
+**Step 1: Definition.** For a categorical column with categories $c₁, ..., c_K$ and a binary (or numeric) label `y`, target encoding maps category $c_k$ to $mean(\mathbf{y} | category = c_k)$, computed over training rows only.
 
 **Worked example, plain (unsmoothed) target encoding.** Using the six training rows (ids 1-6):
 
@@ -99,9 +99,9 @@ One-hot encoding a nominal category is safe but expensive when the category has 
 | Boston  | 2, 5    | 0, 1    | 1/2 = 0.5 |
 | Chicago | 4       | 0       | 0/1 = 0.0 |
 
-**Step 1: Compute the training-set global mean for reference.** `(0+0+1+0+1+1)/6 = 3/6 = 0.5`.
+**Step 1: Compute the training-set global mean for reference.** $(0+0+1+0+1+1)/6 = 3/6 = 0.5$.
 
-**Step 2: Verify Austin's mean by hand.** Rows 1, 3, 6 have `promoted = 0, 1, 1`. Sum `= 2`, count `= 3`, mean `= 2/3 ≈ 0.6667`. ✓ matches the table.
+**Step 2: Verify Austin's mean by hand.** Rows 1, 3, 6 have $promoted = 0, 1, 1$. Sum $= 2$, count $= 3$, mean $= 2/3 \approx  0.6667$. ✓ matches the table.
 
 **Step 3: Apply the frozen training means to the test rows.** Test row 7 is Chicago, test row 8 is Boston. Encoded values: row 7 → `0.0`, row 8 → `0.5`.
 
@@ -115,13 +115,13 @@ One-hot encoding a nominal category is safe but expensive when the category has 
 encoded(c) = (n_c · mean(y | c) + m · global_mean) / (n_c + m)
 ```
 
-where `n_c` is the number of training rows in category `c`, and `m` is a smoothing strength (a hyperparameter — larger `m` pulls harder toward the global mean).
+where $n_c$ is the number of training rows in category `c`, and `m` is a smoothing strength (a hyperparameter — larger `m` pulls harder toward the global mean).
 
-**Step 2: Apply it with `m = 2`.** Global mean `= 0.5` (Step 1 above). For each city, `n_c` and the raw mean are already known from the table.
+**Step 2: Apply it with `m = 2`.** Global mean $= 0.5$ (Step 1 above). For each city, $n_c$ and the raw mean are already known from the table.
 
-- Austin: `n_c = 3`, mean `= 2/3`. `(3 · 2/3 + 2 · 0.5) / (3 + 2) = (2 + 1)/5 = 3/5 = 0.6`.
-- Boston: `n_c = 2`, mean `= 0.5`. `(2 · 0.5 + 2 · 0.5)/(2+2) = (1+1)/4 = 0.5`.
-- Chicago: `n_c = 1`, mean `= 0`. `(1 · 0 + 2 · 0.5)/(1+2) = (0+1)/3 = 1/3 ≈ 0.3333`.
+- Austin: $n_c = 3$, mean $= 2/3$. $(3 \cdot  2/3 + 2 \cdot  0.5) / (3 + 2) = (2 + 1)/5 = 3/5 = 0.6$.
+- Boston: $n_c = 2$, mean $= 0.5$. $(2 \cdot  0.5 + 2 \cdot  0.5)/(2+2) = (1+1)/4 = 0.5$.
+- Chicago: $n_c = 1$, mean $= 0$. $(1 \cdot  0 + 2 \cdot  0.5)/(1+2) = (0+1)/3 = 1/3 \approx  0.3333$.
 
 **Step 3: Read the result.** Boston, which has decent support, is unchanged at `0.5`. Chicago, which has only one observation, is pulled from the noisy `0.0` up to `0.3333` — most of the way toward the global mean of `0.5`, reflecting that one data point should not be trusted much. This is exactly what `sklearn.preprocessing.TargetEncoder` with `smooth=2.0` computes (verified in Library Implementation, where it returns `[0.6, 0.5, 0.3333]` for Austin, Boston, Chicago).
 
@@ -140,9 +140,9 @@ X_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=0.25)
 model.fit(X_train, y_train)
 ```
 
-**Step 1: What `fit_transform` computes here.** Called on the full `experience` column of all 8 rows, `[2,4,4,4,5,5,7,9]`, it learns `μ = 5, σ = 2` (computed in the preprocessing chapter) — statistics that mix in the two rows that will become the test set.
+**Step 1: What $fit_{transform}$ computes here.** Called on the full $experience$ column of all 8 rows, `[2,4,4,4,5,5,7,9]`, it learns $\mu  = 5, \sigma  = 2$ (computed in the preprocessing chapter) — statistics that mix in the two rows that will become the test set.
 
-**Step 2: What the correct pipeline computes instead.** Split first, using only training rows (ids 1-6, `[2,4,4,4,5,5]`) to fit: `μ = (2+4+4+4+5+5)/6 = 24/6 = 4`, and variance `= ((2−4)²+(4−4)²·3+(5−4)²·2)/6 = (4+0+0+0+1+1)/6 = 6/6 = 1`, so `σ = 1`.
+**Step 2: What the correct pipeline computes instead.** Split first, using only training rows (ids 1-6, `[2,4,4,4,5,5]`) to fit: $\mu  = (2+4+4+4+5+5)/6 = 24/6 = 4$, and variance $= ((2-4)²+(4-4)²\cdot 3+(5-4)²\cdot 2)/6 = (4+0+0+0+1+1)/6 = 6/6 = 1$, so $\sigma  = 1$.
 
 **Step 3: Compare the resulting z-scores for the same two test rows** (experience `7` and `9`, ids 7 and 8):
 
@@ -151,9 +151,9 @@ model.fit(X_train, y_train)
 | leaky (fit on all 8) | 5 | 2 | (7−5)/2 = **1.0** | (9−5)/2 = **2.0** |
 | correct (fit on train 1-6) | 4 | 1 | (7−4)/1 = **3.0** | (9−4)/1 = **5.0** |
 
-**Step 4: Read what the leak did.** The leaky version has quietly folded the two test values into the mean and spread it uses to describe "normal," which compresses how extreme those same two test points look (`z=1,2` vs. the correct `z=3,5`) — the model implicitly gets a preview of where the test distribution sits relative to training, information it would never have in production, where a single incoming row has no future test set to be secretly averaged with. The effect on `experience` here is a difference of degree; for a fitted quantity that is far more sensitive to a handful of extra values — a min-max scaler's range, or a target encoder's category mean on a rare category — the identical mistake can flip a decision boundary or wildly over- or under-state a category's effect.
+**Step 4: Read what the leak did.** The leaky version has quietly folded the two test values into the mean and spread it uses to describe "normal," which compresses how extreme those same two test points look ($\mathbf{z}=1,2$ vs. the correct $\mathbf{z}=3,5$) — the model implicitly gets a preview of where the test distribution sits relative to training, information it would never have in production, where a single incoming row has no future test set to be secretly averaged with. The effect on $experience$ here is a difference of degree; for a fitted quantity that is far more sensitive to a handful of extra values — a min-max scaler's range, or a target encoder's category mean on a rare category — the identical mistake can flip a decision boundary or wildly over- or under-state a category's effect.
 
-**Step 5: The fix, as a rule.** Every fitted quantity — mean, standard deviation, min, max, imputation value, category list, target-encoding mean, PCA components (Part 3), vocabulary (Part 6) — must be learned from `X_train` alone, after splitting, then applied unchanged to validation, test, and every future production row. `Pipeline` (Library Implementation) exists to make this the default rather than a rule to remember.
+**Step 5: The fix, as a rule.** Every fitted quantity — mean, standard deviation, min, max, imputation value, category list, target-encoding mean, PCA components (Part 3), vocabulary (Part 6) — must be learned from $X_{train}$ alone, after splitting, then applied unchanged to validation, test, and every future production row. `Pipeline` (Library Implementation) exists to make this the default rather than a rule to remember.
 
 ### Batch vs. Streaming Feature Pipelines
 
@@ -478,7 +478,7 @@ test_p:
  [5.         2.18282063 0.5       ]]
 ```
 
-`PolynomialFeatures` reproduces the hand-worked degree-2 table exactly. `TargetEncoder.encodings_` reproduces the hand-computed smoothed means `[0.6, 0.5, 0.3333]`. The training-set transform is *not* a uniform lookup of those numbers (row 1, an Austin row, gets `0.7778`, not `encodings_[Austin]=0.6`) — that gap is cross-fitting in action: with `cv=KFold(n_splits=2, shuffle=False)`, rows 0-2 are encoded using only rows 3-5's statistics and vice versa, so no row is ever encoded using a mean computed from its own label. (Working it by hand: rows 3-5 are Chicago/y=0, Boston/y=1, Austin/y=1, with fold mean `2/3`; Austin's smoothed encoding from that fold alone is `(1·1 + 2·(2/3))/(1+2) = 0.7778`, exactly the value rows 0 and 2 — both Austin — receive.) `KBinsDiscretizer`'s *automatic* equal-width edges `[2, 3, 4, 5]` are a genuinely different discretization from the hand-chosen domain boundaries `[0, 4.5, 6.5, 100]` used earlier: splitting the training range `[2, 5]` into three equal-width bins puts the single value `2` alone in the first bin and every other training value (`4,4,4,5,5`) together in the last bin, leaving the middle bin empty for this particular data — a reminder that an automatic strategy (uniform, quantile, or k-means binning) encodes a different assumption than a boundary chosen from domain knowledge, and the two will generally disagree. The unseen test values `7, 9` fall past the last edge and are clipped into the final bin, same as the from-scratch `np.clip` behavior. The final `ColumnTransformer`'s scaled `experience` column reproduces the by-hand `μ=4, σ=1` leakage-fix numbers from The Math (`z(7)=3.0, z(9)=5.0`) exactly; the `salary` column uses `μ=56, σ≈8.246` computed the same way from the six training rows, and the `city` column reproduces the smoothed target encodings.
+`PolynomialFeatures` reproduces the hand-worked degree-2 table exactly. $TargetEncoder.encodings_$ reproduces the hand-computed smoothed means `[0.6, 0.5, 0.3333]`. The training-set transform is *not* a uniform lookup of those numbers (row 1, an Austin row, gets `0.7778`, not $encodings_[Austin]=0.6$) — that gap is cross-fitting in action: with $cv=KFold(n_{splits}=2, shuffle=False)$, rows 0-2 are encoded using only rows 3-5's statistics and vice versa, so no row is ever encoded using a mean computed from its own label. (Working it by hand: rows 3-5 are Chicago/y=0, Boston/y=1, Austin/y=1, with fold mean `2/3`; Austin's smoothed encoding from that fold alone is $(1\cdot 1 + 2\cdot (2/3))/(1+2) = 0.7778$, exactly the value rows 0 and 2 — both Austin — receive.) `KBinsDiscretizer`'s *automatic* equal-width edges `[2, 3, 4, 5]` are a genuinely different discretization from the hand-chosen domain boundaries `[0, 4.5, 6.5, 100]` used earlier: splitting the training range `[2, 5]` into three equal-width bins puts the single value `2` alone in the first bin and every other training value (`4,4,4,5,5`) together in the last bin, leaving the middle bin empty for this particular data — a reminder that an automatic strategy (uniform, quantile, or k-means binning) encodes a different assumption than a boundary chosen from domain knowledge, and the two will generally disagree. The unseen test values `7, 9` fall past the last edge and are clipped into the final bin, same as the from-scratch `np.clip` behavior. The final `ColumnTransformer`'s scaled $experience$ column reproduces the by-hand $\mu =4, \sigma =1$ leakage-fix numbers from The Math ($\mathbf{z}(7)=3.0, \mathbf{z}(9)=5.0$) exactly; the `salary` column uses $\mu =56, \sigma \approx 8.246$ computed the same way from the six training rows, and the `city` column reproduces the smoothed target encodings.
 
 ## Exercises
 
@@ -493,7 +493,7 @@ test_p:
 
    What is wrong, and rewrite it correctly.
 
-   **Answer.** Two independent leaks. First, `groupby(...).transform("mean")` computes each city's average `converted` rate over the *entire* dataframe, before the split — the classic "fit before split" bug from The Math, now applied to target encoding instead of scaling, and worse here because target encoding's leak is a direct function of the label itself (`converted`), not just a distributional statistic. Second, even if the split happened first, computing `city_encoded` from the training set's own `converted` column and using it to predict that same `converted` column lets each row see a summary of its own label; without out-of-fold computation, a category encoded from only a few rows can precisely reveal or nearly reveal its own label, which the model will exploit and which will not generalize. **Fix:**
+   **Answer.** Two independent leaks. First, `groupby(...).transform("mean")` computes each city's average `converted` rate over the *entire* dataframe, before the split — the classic "fit before split" bug from The Math, now applied to target encoding instead of scaling, and worse here because target encoding's leak is a direct function of the label itself (`converted`), not just a distributional statistic. Second, even if the split happened first, computing $city_{encoded}$ from the training set's own `converted` column and using it to predict that same `converted` column lets each row see a summary of its own label; without out-of-fold computation, a category encoded from only a few rows can precisely reveal or nearly reveal its own label, which the model will exploit and which will not generalize. **Fix:**
    ```python
    X_train, X_test, y_train, y_test = train_test_split(
        df[["age", "city"]], df["converted"], test_size=0.2)
@@ -501,25 +501,25 @@ test_p:
    X_train_enc = encoder.transform(X_train[["city"]])   # cross-fitted internally
    X_test_enc = encoder.transform(X_test[["city"]])     # frozen encodings_, no test labels used
    ```
-   Split first; fit the encoder on training rows and training labels only; use cross-fitting (`cv=5`) so no training row's encoded value depends on its own label; apply the frozen `encodings_` to the test rows without ever touching `y_test`.
+   Split first; fit the encoder on training rows and training labels only; use cross-fitting (`cv=5`) so no training row's encoded value depends on its own label; apply the frozen $encodings_$ to the test rows without ever touching $y_{test}$.
 
-2. **Binning by hand.** Given `values = [12, 15, 19, 22, 28, 33, 41, 47]` and boundaries `[10, 20, 30, 50]` with labels `["low", "mid", "high"]`: (a) assign each value to a bucket; (b) one-hot encode the buckets; (c) a new value of `55` arrives at prediction time — what happens, and what would `KBinsDiscretizer`-style behavior do about it versus a naive bucket lookup that only knows three labels?
+2. **Binning by hand.** Given $values = [12, 15, 19, 22, 28, 33, 41, 47]$ and boundaries `[10, 20, 30, 50]` with labels `["low", "mid", "high"]`: (a) assign each value to a bucket; (b) one-hot encode the buckets; (c) a new value of `55` arrives at prediction time — what happens, and what would `KBinsDiscretizer`-style behavior do about it versus a naive bucket lookup that only knows three labels?
 
    **Answer.**
-   **(a)** `12,15,19 → low` (in `[10,20)`); `22,28 → mid` (in `[20,30)`); `33,41,47 → high` (in `[30,50)`).
-   **(b)** `low=[1,0,0]`, `mid=[0,1,0]`, `high=[0,0,1]`, applied row by row: `[1,0,0],[1,0,0],[1,0,0],[0,1,0],[0,1,0],[0,0,1],[0,0,1],[0,0,1]`.
+   **(a)** $12,15,19 \rightarrow  low$ (in `[10,20)`); $22,28 \rightarrow  mid$ (in `[20,30)`); $33,41,47 \rightarrow  high$ (in `[30,50)`).
+   **(b)** $low=[1,0,0]$, $mid=[0,1,0]$, $high=[0,0,1]$, applied row by row: `[1,0,0],[1,0,0],[1,0,0],[0,1,0],[0,1,0],[0,0,1],[0,0,1],[0,0,1]`.
    **(c)** `55` is above the last boundary (`50`), so it belongs to no defined bucket. A naive lookup that assumes exactly one of the three known labels must apply will either crash or silently mis-bucket it as `high`, understating how extreme it is. The robust choice (what `sklearn`'s discretizer does, and what the from-scratch `np.clip` line in this chapter's code does deliberately) is to clip it into the last bucket while treating that as a known limitation — or, better, to choose boundaries with an explicit open-ended top bucket (`[10, 20, 30, ∞)`) so no future value can fall outside the defined range at all.
 
 3. **Smoothing arithmetic.** A category has 4 training rows with label values `[1, 1, 0, 1]`, and the global training mean (over all categories) is `0.4`. Compute the target-encoded value for this category with smoothing strengths `m = 0`, `m = 4`, and `m = 20`, and explain the trend.
 
    **Answer.**
-   **Step 1: Category mean.** `(1+1+0+1)/4 = 3/4 = 0.75`. `n_c = 4`.
-   **Step 2: `m=0`.** `(4·0.75 + 0·0.4)/(4+0) = 3/4 = 0.75` — identical to the raw mean; no smoothing is the `m=0` special case.
-   **Step 3: `m=4`.** `(4·0.75 + 4·0.4)/(4+4) = (3+1.6)/8 = 4.6/8 = 0.575` — pulled halfway toward the global mean, since `m` equals `n_c` exactly.
-   **Step 4: `m=20`.** `(4·0.75 + 20·0.4)/(4+20) = (3+8)/24 = 11/24 ≈ 0.4583` — pulled close to the global mean `0.4`, because `m` now dominates `n_c`.
-   **Trend.** As `m` grows relative to `n_c`, the encoded value moves monotonically from the raw (possibly noisy) category mean toward the trustworthy global mean; `m` functions as "how many global-mean-worth pseudo-observations to add," so a category needs roughly `m` real observations before its own data outweighs the prior.
+   **Step 1: Category mean.** $(1+1+0+1)/4 = 3/4 = 0.75$. $n_c = 4$.
+   **Step 2: `m=0`.** $(4\cdot 0.75 + 0\cdot 0.4)/(4+0) = 3/4 = 0.75$ — identical to the raw mean; no smoothing is the `m=0` special case.
+   **Step 3: `m=4`.** $(4\cdot 0.75 + 4\cdot 0.4)/(4+4) = (3+1.6)/8 = 4.6/8 = 0.575$ — pulled halfway toward the global mean, since `m` equals $n_c$ exactly.
+   **Step 4: `m=20`.** $(4\cdot 0.75 + 20\cdot 0.4)/(4+20) = (3+8)/24 = 11/24 \approx  0.4583$ — pulled close to the global mean `0.4`, because `m` now dominates $n_c$.
+   **Trend.** As `m` grows relative to $n_c$, the encoded value moves monotonically from the raw (possibly noisy) category mean toward the trustworthy global mean; `m` functions as "how many global-mean-worth pseudo-observations to add," so a category needs roughly `m` real observations before its own data outweighs the prior.
 
-4. **Interaction terms by hand.** Given `x₁ = [0, 1, 2, 3]` and `x₂ = [3, 2, 1, 0]`: (a) compute `x₁²`, `x₂²`, and `x₁·x₂` for every row; (b) is there a row where the interaction term is more informative than either squared term alone — explain what "more informative" would mean here; (c) name one real feature pair (outside this toy example) where you would expect the interaction term, not just the two features individually, to matter for a label.
+4. **Interaction terms by hand.** Given $x₁ = [0, 1, 2, 3]$ and $x₂ = [3, 2, 1, 0]$: (a) compute `x₁²`, `x₂²`, and $x₁\cdot x₂$ for every row; (b) is there a row where the interaction term is more informative than either squared term alone — explain what "more informative" would mean here; (c) name one real feature pair (outside this toy example) where you would expect the interaction term, not just the two features individually, to matter for a label.
 
    **Answer.**
    **(a)**
@@ -532,9 +532,9 @@ test_p:
    | 4 | 3 | 0 | 9 | 0 | 0 |
 
    **(b)** Rows 2 and 3 both have interaction term `2`, despite having different `x₁²`/`x₂²` values (`1,4` vs. `4,1`) — the interaction term is symmetric in a way the squared terms are not, so it captures "both features are simultaneously moderate" as the same signal regardless of which one is larger. If the true label depends on the *product* of two effects (e.g., it is high exactly when both `x₁` and `x₂` are non-zero, and zero whenever either is zero — true at rows 1 and 4 here, where the product is 0), only the interaction term encodes that; no linear combination of `x₁²` and `x₂²` alone can reproduce "zero whenever either input is zero" while being positive at rows 2 and 3.
-   **(c)** `price` and `advertising_spend` for predicting `sales`: high spend probably only converts to sales when price is also competitive, and a high price with zero advertising sells nothing regardless of price — the effect of each depends on the other, which is exactly what an interaction term `price · advertising_spend` is built to capture and what two separate linear terms cannot.
+   **(c)** `price` and $advertising_{spend}$ for predicting `sales`: high spend probably only converts to sales when price is also competitive, and a high price with zero advertising sells nothing regardless of price — the effect of each depends on the other, which is exactly what an interaction term $price \cdot  advertising_{spend}$ is built to capture and what two separate linear terms cannot.
 
-5. **Coding exercise.** Using this chapter's `fit_target_encoder`/`apply_target_encoder` functions (or your own reimplementation), write a function `leaky_vs_safe_target_encoding(categories, y, test_categories)` that computes and prints two versions of target encoding for the test categories: (i) a "leaky" version that fits on `categories + test_categories` combined with `y` padded by the *global training mean* for the unknown test labels (simulating a common real mistake: including future rows in a groupby before their true labels are known, or accidentally including validation rows in a training-time aggregate), and (ii) the correct version that fits only on `categories` and `y`. Run it on `categories = ["A","A","B","B","B"]`, `y = [1,0,1,1,0]`, `test_categories = ["A","B"]`, and explain the printed difference.
+5. **Coding exercise.** Using this chapter's $fit_{target}_encoder$/$apply_{target}_encoder$ functions (or your own reimplementation), write a function $leaky_{vs}_safe_{target}_encoding(categories, \mathbf{y}, test_{categories})$ that computes and prints two versions of target encoding for the test categories: (i) a "leaky" version that fits on $categories + test_{categories}$ combined with `y` padded by the *global training mean* for the unknown test labels (simulating a common real mistake: including future rows in a groupby before their true labels are known, or accidentally including validation rows in a training-time aggregate), and (ii) the correct version that fits only on `categories` and `y`. Run it on $categories = ["\mathbf{A}","\mathbf{A}","\mathbf{B}","\mathbf{B}","\mathbf{B}"]$, $\mathbf{y} = [1,0,1,1,0]$, $test_{categories} = ["\mathbf{A}","\mathbf{B}"]$, and explain the printed difference.
 
    **Answer.**
 
@@ -588,14 +588,14 @@ test_p:
    safe  test encoding: [0.5        0.66666667]
    ```
 
-   **Explanation.** `y.mean() = 0.6` over the five real training rows. For category `A`, the safe table uses only the two real training rows (`y=1,0`), giving mean `0.5`. The leaky table adds one extra pseudo-row for the test-set `A` with a padded value of `0.6` (the global training mean), so `A`'s encoded mean becomes `(1+0+0.6)/3 = 0.5333`, measurably different from the safe `0.5` even though no real label was disclosed — merely *counting* a future row in the aggregate shifted the number. The same happens to `B`: three real rows (`y=1,1,0`, mean `0.6667`) plus one padded test row (`0.6`) gives `(1+1+0+0.6)/4 = 0.65`, versus the safe `0.6667`. The general lesson: *any* aggregate — a groupby mean, a count, a max — computed over a table that mixes rows destined for different splits is leaking, whether or not the mixed-in rows carry real or padded labels; even a "neutral" padding value moves the statistic and changes what the model sees at training time.
+   **Explanation.** $\mathbf{y}.mean() = 0.6$ over the five real training rows. For category `A`, the safe table uses only the two real training rows ($\mathbf{y}=1,0$), giving mean `0.5`. The leaky table adds one extra pseudo-row for the test-set `A` with a padded value of `0.6` (the global training mean), so `A`'s encoded mean becomes $(1+0+0.6)/3 = 0.5333$, measurably different from the safe `0.5` even though no real label was disclosed — merely *counting* a future row in the aggregate shifted the number. The same happens to `B`: three real rows ($\mathbf{y}=1,1,0$, mean `0.6667`) plus one padded test row (`0.6`) gives $(1+1+0+0.6)/4 = 0.65$, versus the safe `0.6667`. The general lesson: *any* aggregate — a groupby mean, a count, a max — computed over a table that mixes rows destined for different splits is leaking, whether or not the mixed-in rows carry real or padded labels; even a "neutral" padding value moves the statistic and changes what the model sees at training time.
 
 ## Key Takeaways
 
 - Production feature pipelines must produce identical values whether run in training or in serving; **training/serving skew** — subtly different code computing the "same" feature in each place — is a silent accuracy bug, which is why fitted transformers are saved and reused rather than reimplemented.
 - **Binning** trades exact magnitude for outlier immunity and the ability to express non-monotonic effects, by giving each bucket its own independent weight; bucket boundaries must be learned from training data and frozen.
-- **Polynomial and interaction features** let a linear model express curvature (`x²`) and combined effects (`x₁·x₂`) that a sum of independent linear terms cannot; degree-2 expansion adds `d(d+1)/2` columns and needs regularization to avoid overfitting.
-- **Target encoding** replaces a category with `mean(y | category)` computed on training data; it is powerful for high-cardinality categoricals but leaks label information by construction, especially for rare categories. **Smoothing** (`(n_c·mean_c + m·global_mean)/(n_c+m)`) and **cross-fitting/out-of-fold encoding** are the two standard fixes, worked numerically above: smoothing pulled Chicago's raw `0.0` to `0.3333` toward the global mean of `0.5` at `m=2`.
+- **Polynomial and interaction features** let a linear model express curvature (`x²`) and combined effects ($x₁\cdot x₂$) that a sum of independent linear terms cannot; degree-2 expansion adds $d(d+1)/2$ columns and needs regularization to avoid overfitting.
+- **Target encoding** replaces a category with `mean(y | category)` computed on training data; it is powerful for high-cardinality categoricals but leaks label information by construction, especially for rare categories. **Smoothing** ($(n_c\cdot mean_c + m\cdot global_{mean})/(n_c+m)$) and **cross-fitting/out-of-fold encoding** are the two standard fixes, worked numerically above: smoothing pulled Chicago's raw `0.0` to `0.3333` toward the global mean of `0.5` at `m=2`.
 - **The general leakage pattern:** any statistic — a mean, a min/max, a category table, a target encoding — that is fit using rows or labels outside the current training set leaks information from the future or from the label into the features. The fix is always the same: split first, fit on train only, apply frozen numbers everywhere else.
 - **Batch pipelines** recompute features periodically over history and suit slow-moving signals; **streaming pipelines** update continuously from an event stream and suit fast-decaying signals (fraud velocity, session activity). Most production systems combine both, joined at serving time — the job of a feature store.
 - An unexpectedly excellent offline metric, or a feature that seems implausibly predictive, is the standard early symptom of a leak, not evidence of a good pipeline.

@@ -29,7 +29,7 @@ Adam m, v:   100,000,000 × 4 bytes × 2 = 0.8 GB
 static total:                       1.6 GB
 ```
 
-**Step 2: Add activation memory.** Activations (the intermediate outputs of every layer, kept around for the backward pass) scale with batch size and network width/depth, not just parameter count. For a hypothetical 24-layer network with hidden width 1024 and batch size 32, a simple per-layer estimate is `batch_size × hidden_width` activation values stored per layer:
+**Step 2: Add activation memory.** Activations (the intermediate outputs of every layer, kept around for the backward pass) scale with batch size and network width/depth, not just parameter count. For a hypothetical 24-layer network with hidden width 1024 and batch size 32, a simple per-layer estimate is $batch_{size} \times  hidden_{width}$ activation values stored per layer:
 
 ```
 activations per layer: 32 × 1024 = 32,768 elements
@@ -37,21 +37,21 @@ across 24 layers:       32,768 × 24 = 786,432 elements
 in FP32 bytes:          786,432 × 4 = 3,145,728 bytes ≈ 0.0031 GB
 ```
 
-**Step 3: Total and read the result.** `1.6 GB + 0.0031 GB ≈ 1.60 GB` for this specific toy shape — for this particular width/depth/batch combination, the static optimizer state dominates and activation memory is nearly negligible; but activation memory scales with batch size and sequence length (for a transformer, quadratically with sequence length inside attention), so a larger batch or longer context can flip that balance and make activations the dominant term instead. Either way, the qualitative conclusion holds: **optimizer state alone is 4× the raw parameter memory**, which is why the widely quoted rule of thumb "a model needs roughly 4× its parameter count in bytes just to train, before activations" undersells Adam-style optimizers specifically — 16 bytes/parameter (4 bytes params + 4 gradients + 8 Adam state) is the more precise version. Scale this same arithmetic to a billion-parameter model and the static memory alone is 16 GB — already at or past the limit of a single consumer GPU, before a single activation or a batch of data is loaded. This is the concrete, numeric version of "single-GPU training stops scaling."
+**Step 3: Total and read the result.** $1.6 GB + 0.0031 GB \approx  1.60 GB$ for this specific toy shape — for this particular width/depth/batch combination, the static optimizer state dominates and activation memory is nearly negligible; but activation memory scales with batch size and sequence length (for a transformer, quadratically with sequence length inside attention), so a larger batch or longer context can flip that balance and make activations the dominant term instead. Either way, the qualitative conclusion holds: **optimizer state alone is 4× the raw parameter memory**, which is why the widely quoted rule of thumb "a model needs roughly 4× its parameter count in bytes just to train, before activations" undersells Adam-style optimizers specifically — 16 bytes/parameter (4 bytes params + 4 gradients + 8 Adam state) is the more precise version. Scale this same arithmetic to a billion-parameter model and the static memory alone is 16 GB — already at or past the limit of a single consumer GPU, before a single activation or a batch of data is loaded. This is the concrete, numeric version of "single-GPU training stops scaling."
 
 ### Data Parallelism: Gradient Averaging Across Workers
 
 **Step 1: The idea.** Every worker (GPU) holds an identical, synchronized copy of the full model. The training data is split into disjoint shards, one per worker. Each worker computes a forward and backward pass on its own shard, producing its own local gradient. Because the loss is a mean over examples, the gradient of the full-batch loss is exactly the mean of the per-shard gradients — so workers exchange only their gradients (not their data or their full local loss), average them, and every worker applies the identical averaged gradient to its identical model copy, keeping all copies in sync.
 
-**Step 2: Why simple averaging is exact, not an approximation.** For a loss `L(θ) = (1/N) Σᵢ ℓ(θ, xᵢ)` over N examples split evenly across K workers (each with N/K examples), the full gradient is:
+**Step 2: Why simple averaging is exact, not an approximation.** For a loss $\mathbf{L}(\theta ) = (1/\mathbf{N}) \sum ᵢ ℓ(\theta , xᵢ)$ over N examples split evenly across K workers (each with N/K examples), the full gradient is:
 
 ```
 ∇L(θ) = (1/N) Σᵢ ∇ℓ(θ, xᵢ) = (1/K) Σₖ [ (1/(N/K)) Σ_{i in shard k} ∇ℓ(θ, xᵢ) ] = (1/K) Σₖ ∇L_k(θ)
 ```
 
-which is exactly the mean of the K workers' local-shard gradients `∇L_k(θ)` (each itself a mean over that shard) — data parallelism recovers the identical full-batch gradient when shards are equal size, not an approximation to it. This is the mathematical justification for why the technique is correct, not just convenient.
+which is exactly the mean of the K workers' local-shard gradients $\nabla L_k(\theta )$ (each itself a mean over that shard) — data parallelism recovers the identical full-batch gradient when shards are equal size, not an approximation to it. This is the mathematical justification for why the technique is correct, not just convenient.
 
-**Step 3: Worked numeric example — 4 workers on a toy linear regression.** Fit `y = w·x + b` on 16 points generated from `y = 3x + 2 + noise`, split evenly into 4 shards of 4 points each, starting from `w = 0.5, b = 0.0`. Each worker computes `grad_w = 2·mean(error·x)`, `grad_b = 2·mean(error)` on its own shard only:
+**Step 3: Worked numeric example — 4 workers on a toy linear regression.** Fit $\mathbf{y} = \mathbf{w}\cdot \mathbf{x} + b$ on 16 points generated from $\mathbf{y} = 3x + 2 + noise$, split evenly into 4 shards of 4 points each, starting from $\mathbf{w} = 0.5, b = 0.0$. Each worker computes $grad_w = 2\cdot mean(error\cdot \mathbf{x})$, $grad_b = 2\cdot mean(error)$ on its own shard only:
 
 ```
 worker 0: grad_w=-0.006783  grad_b=-0.134596
@@ -67,9 +67,9 @@ averaged grad_w: -1.871184     full-batch grad_w: -1.871184
 averaged grad_b: -4.066492     full-batch grad_b: -4.066492
 ```
 
-The two match to the precision shown (the tiny residual difference is only floating-point rounding, on the order of `1e-15`), which is the numeric confirmation of Step 2's algebra: **4 workers computing gradients on 4 disjoint shards and averaging them is mathematically identical to one worker computing the gradient on all 16 points at once** — the entire payoff of data parallelism is that this identical result is obtained roughly 4× faster in wall-clock time, since the 4 forward/backward passes happen concurrently rather than sequentially.
+The two match to the precision shown (the tiny residual difference is only floating-point rounding, on the order of $1e-15$), which is the numeric confirmation of Step 2's algebra: **4 workers computing gradients on 4 disjoint shards and averaging them is mathematically identical to one worker computing the gradient on all 16 points at once** — the entire payoff of data parallelism is that this identical result is obtained roughly 4× faster in wall-clock time, since the 4 forward/backward passes happen concurrently rather than sequentially.
 
-**Step 5: Apply the averaged gradient.** With learning rate `η = 0.1`: `w ← 0.5 − 0.1×(−1.871184) = 0.687118`, `b ← 0.0 − 0.1×(−4.066492) = 0.406649` — every worker applies this exact update to its own copy, so all four copies remain bit-for-bit identical going into the next step. In a real system (PyTorch's `DistributedDataParallel`), this averaging happens via an efficient collective communication operation called **all-reduce**, which every worker calls simultaneously; no central "parameter server" is required for pure data parallelism, though larger deployments sometimes still use one for other reasons (fault tolerance, heterogeneous hardware).
+**Step 5: Apply the averaged gradient.** With learning rate $\eta  = 0.1$: $\mathbf{w} ← 0.5 - 0.1\times (-1.871184) = 0.687118$, $b ← 0.0 - 0.1\times (-4.066492) = 0.406649$ — every worker applies this exact update to its own copy, so all four copies remain bit-for-bit identical going into the next step. In a real system (PyTorch's `DistributedDataParallel`), this averaging happens via an efficient collective communication operation called **all-reduce**, which every worker calls simultaneously; no central "parameter server" is required for pure data parallelism, though larger deployments sometimes still use one for other reasons (fault tolerance, heterogeneous hardware).
 
 ### Model Parallelism and Pipeline Parallelism, as a Contrast
 
@@ -231,7 +231,7 @@ full-batch grad_b: -4.066492494294823
 updated w: 0.6871184472476557 updated b: 0.40664924942948233
 ```
 
-The averaged and full-batch gradients agree to 12+ significant figures (the residual difference is floating-point rounding noise, not a modeling approximation) — the printed evidence for Step 2's algebra above. Note also how differently sized the four workers' individual gradients are (`grad_w` ranges from `-0.0068` to `-6.54`, more than 900× apart) purely because each shard happens to contain different points along the noisy line; a single worker training on only its own shard forever, without ever averaging with the others, would converge toward a systematically different — and wrong — solution, which is precisely why the synchronization step is not optional.
+The averaged and full-batch gradients agree to 12+ significant figures (the residual difference is floating-point rounding noise, not a modeling approximation) — the printed evidence for Step 2's algebra above. Note also how differently sized the four workers' individual gradients are ($grad_w$ ranges from $-0.0068$ to $-6.54$, more than 900× apart) purely because each shard happens to contain different points along the noisy line; a single worker training on only its own shard forever, without ever averaging with the others, would converge toward a systematically different — and wrong — solution, which is precisely why the synchronization step is not optional.
 
 ## Library Implementation
 
@@ -302,9 +302,9 @@ The two library tools map directly onto the chapter's two worked examples: `DDP`
 
 ## Exercises
 
-1. **Hand-compute an averaged gradient.** Four workers in a data-parallel setup report gradients for a single scalar weight: `grad_w = [2.0, 4.0, 1.0, 5.0]`. If the current weight is `w = 1.0` and the learning rate is `η = 0.05`, what is the updated weight after one synchronized data-parallel step?
+1. **Hand-compute an averaged gradient.** Four workers in a data-parallel setup report gradients for a single scalar weight: $grad_w = [2.0, 4.0, 1.0, 5.0]$. If the current weight is `w = 1.0` and the learning rate is $\eta  = 0.05$, what is the updated weight after one synchronized data-parallel step?
 
-   **Answer.** Average the four gradients: `(2.0 + 4.0 + 1.0 + 5.0) / 4 = 12.0 / 4 = 3.0`. Apply the update: `w ← 1.0 − 0.05 × 3.0 = 1.0 − 0.15 = 0.85`. (Verified: `.venv-check/bin/python3` gives `avg grad_w: 3.0`, `new_w: 0.85`.)
+   **Answer.** Average the four gradients: $(2.0 + 4.0 + 1.0 + 5.0) / 4 = 12.0 / 4 = 3.0$. Apply the update: $\mathbf{w} ← 1.0 - 0.05 \times  3.0 = 1.0 - 0.15 = 0.85$. (Verified: $.venv-check/bin/python3$ gives $avg grad_w: 3.0$, $new_w: 0.85$.)
 
 2. **Data vs. model parallelism, conceptually.** A team has a model with 500 million parameters (comfortably fits on one GPU with room to spare) but a dataset of 2 billion training examples that would take 3 months to sweep once on a single GPU. Which parallelism strategy is the right first choice, and why would reaching for model or pipeline parallelism instead be a mismatched answer here?
 
@@ -360,7 +360,7 @@ The two library tools map directly onto the chapter's two worked examples: `DDP`
 - **Data parallelism** replicates the full model on every worker, splits the data, and averages per-worker gradients — this averaging is mathematically *exact*, equal to the full-batch gradient when shards are equal size, verified numerically in this chapter.
 - Adam-style optimizers require **16 bytes per parameter** (4 for the parameter, 4 for the gradient, 8 for the two moment estimates) before any activation memory is counted — for a 100M-parameter model this is 1.6 GB of static memory alone.
 - **Model (tensor) parallelism** splits individual layers across devices and needs communication on every forward/backward pass (best within one high-bandwidth machine); **pipeline parallelism** splits the model into sequential stages and streams micro-batches through them like an assembly line, trading a startup/shutdown "bubble" for keeping every device busy.
-- **Mixed-precision training** halves the memory of FP16-stored tensors exactly (verified: `4.194304 MB → 2.097152 MB`, a `2.0×` ratio) and speeds up matrix multiplication on modern hardware, at the cost of reduced numeric range that requires **loss scaling** to avoid silently losing small gradients to underflow.
+- **Mixed-precision training** halves the memory of FP16-stored tensors exactly (verified: $4.194304 MB \rightarrow  2.097152 MB$, a $2.0\times $ ratio) and speeds up matrix multiplication on modern hardware, at the cost of reduced numeric range that requires **loss scaling** to avoid silently losing small gradients to underflow.
 - In practice, large model training combines all three parallelism strategies at once — pipeline across groups of machines, tensor within a machine, data across replicated groups — plus mixed precision layered on top of all of them.
 
 ## Further Reading

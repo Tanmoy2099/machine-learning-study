@@ -16,9 +16,9 @@ The assumption is wrong. The classifier works anyway, and understanding *why* is
 
 ### Bayes' Theorem, Applied to Classification
 
-The starting point is the identity from [Probability and Statistics](../01-math-foundations/03-probability-and-statistics.md), rewritten with a class label `c` and a feature vector `x = (x₁, ..., x_d)`.
+The starting point is the identity from [Probability and Statistics](../01-math-foundations/03-probability-and-statistics.md), rewritten with a class label `c` and a feature vector $\mathbf{x} = (x₁, ..., x_d)$.
 
-**Step 1: start from the definition of conditional probability.** `P(c | x) = P(c, x) / P(x)` and `P(x | c) = P(c, x) / P(c)`. Both express the same joint probability `P(c, x)`, so setting them equal gives `P(c | x) P(x) = P(x | c) P(c)`.
+**Step 1: start from the definition of conditional probability.** $\mathbf{P}(c | \mathbf{x}) = \mathbf{P}(c, \mathbf{x}) / \mathbf{P}(\mathbf{x})$ and $\mathbf{P}(\mathbf{x} | c) = \mathbf{P}(c, \mathbf{x}) / \mathbf{P}(c)$. Both express the same joint probability `P(c, x)`, so setting them equal gives $\mathbf{P}(c | \mathbf{x}) \mathbf{P}(\mathbf{x}) = \mathbf{P}(\mathbf{x} | c) \mathbf{P}(c)$.
 
 **Step 2: divide through by `P(x)`.** This is **Bayes' theorem**:
 
@@ -51,13 +51,13 @@ P(c | x) = P(x | c) P(c) / Σ_{c'} P(x | c') P(c')
 
 Compute one unnormalized score per class, then divide by their sum. That single division is the entire difference between a decision and a probability.
 
-**Step 6: pick a class.** The **maximum a posteriori (MAP)** rule is `ĉ = argmax_c P(x | c) P(c)`. If you drop the prior too, you get **maximum likelihood**, which is the right thing only when the classes are equally common.
+**Step 6: pick a class.** The **maximum a posteriori (MAP)** rule is $ĉ = argmax_c \mathbf{P}(\mathbf{x} | c) \mathbf{P}(c)$. If you drop the prior too, you get **maximum likelihood**, which is the right thing only when the classes are equally common.
 
 ### The "Naive" Conditional Independence Assumption
 
-Step 4 left us needing `P(x | c) = P(x₁, x₂, ..., x_d | c)` — a joint distribution over all `d` features.
+Step 4 left us needing $\mathbf{P}(\mathbf{x} | c) = \mathbf{P}(x₁, x₂, ..., x_d | c)$ — a joint distribution over all `d` features.
 
-**Step 1: see the size of the problem.** With `d` binary features there are `2^d − 1` free parameters per class. At `d = 20` that is about a million numbers to estimate per class; at `d = 20,000` (a modest vocabulary) it is hopeless. You would need more training examples than there are atoms in the observable universe to estimate them.
+**Step 1: see the size of the problem.** With `d` binary features there are $2^d - 1$ free parameters per class. At `d = 20` that is about a million numbers to estimate per class; at $d = 20,000$ (a modest vocabulary) it is hopeless. You would need more training examples than there are atoms in the observable universe to estimate them.
 
 **Step 2: apply the chain rule exactly.** No approximation yet:
 
@@ -77,7 +77,7 @@ P(x_j | x₁, ..., x_{j−1}, c) = P(x_j | c)
 P(x | c) = Π_{j=1}^{d} P(x_j | c)
 ```
 
-**Step 5: count the parameters now.** One distribution per (feature, class) pair. With `d` binary features and `k` classes that is `d·k` numbers instead of `k(2^d − 1)` — at `d = 20,000` and `k = 2` it is 40,000 numbers, each estimable from a single pass of counting. This is the whole trade.
+**Step 5: count the parameters now.** One distribution per (feature, class) pair. With `d` binary features and `k` classes that is $d\cdot k$ numbers instead of $k(2^d - 1)$ — at $d = 20,000$ and `k = 2` it is 40,000 numbers, each estimable from a single pass of counting. This is the whole trade.
 
 **Step 6: assemble the classifier.**
 
@@ -99,7 +99,7 @@ log P(c=1 | x) / P(c=0 | x) = log P(c=1)/P(c=0) + Σ_j log P(x_j | c=1)/P(x_j | 
 
 The decision is just the *sign* of this sum. If a piece of evidence is accidentally counted three times because three correlated features carry it, the sum is inflated by a factor of roughly three — but a positive number tripled is still positive. **The magnitude is wrong; the sign usually is not.** Zhang's 2004 paper "The Optimality of Naive Bayes" makes this precise: dependencies that are distributed evenly across classes cancel in the ratio.
 
-**Reason 2: the estimates are low-variance.** Each `P(x_j | c)` is a one-dimensional count-based estimate with all `n_c` examples of the class behind it. A model that estimated the full joint would have vastly lower bias and catastrophically higher variance ([Bias, Variance and Overfitting](../02-ml-foundations/03-bias-variance-overfitting.md)). Naive Bayes sits at an extreme of that trade-off, which is exactly where you want to be when `d ≫ n`.
+**Reason 2: the estimates are low-variance.** Each $\mathbf{P}(x_j | c)$ is a one-dimensional count-based estimate with all $n_c$ examples of the class behind it. A model that estimated the full joint would have vastly lower bias and catastrophically higher variance ([Bias, Variance and Overfitting](../02-ml-foundations/03-bias-variance-overfitting.md)). Naive Bayes sits at an extreme of that trade-off, which is exactly where you want to be when `d ≫ n`.
 
 **Reason 3: with many weak features, the aggregate signal survives the noise.** Text is the ideal case — hundreds of individually feeble word-level cues, no one of them decisive, all pointing roughly the same way.
 
@@ -109,7 +109,7 @@ The decision is just the *sign* of this sum. If a piece of evidence is accidenta
 
 The **multinomial** variant models a document as a bag of word draws from a class-specific die with `V` faces, one per vocabulary word.
 
-**Step 1: define the parameters.** For each class `c` and word `w`, `θ_{c,w} = P(w | c)`, with `Σ_w θ_{c,w} = 1`.
+**Step 1: define the parameters.** For each class `c` and word `w`, $\theta _{c,\mathbf{w}} = \mathbf{P}(\mathbf{w} | c)$, with $\sum _w \theta _{c,\mathbf{w}} = 1$.
 
 **Step 2: write the document likelihood.** A document `d` with count `count(w, d)` of each word has
 
@@ -119,13 +119,13 @@ P(d | c) ∝ Π_w θ_{c,w}^{count(w, d)}
 
 (The multinomial coefficient that would make this an exact probability does not depend on `c`, so it drops out of the argmax. scikit-learn omits it too.)
 
-**Step 3: estimate `θ` by counting.** The maximum-likelihood estimate is the obvious one — the fraction of class-`c` tokens that are word `w`:
+**Step 3: estimate $\theta $ by counting.** The maximum-likelihood estimate is the obvious one — the fraction of class-`c` tokens that are word `w`:
 
 ```
 θ_{c,w} = count(w, c) / N_c        where N_c = Σ_w count(w, c)
 ```
 
-**Step 4: estimate the prior by counting documents.** `P(c) = n_c / n`.
+**Step 4: estimate the prior by counting documents.** $\mathbf{P}(c) = n_c / n$.
 
 ### The Fully Worked Example
 
@@ -146,10 +146,10 @@ Eight training emails, labelled spam or ham. This corpus is used for every calcu
 
 **Step 2: compute the priors.** Three of the eight documents are spam:
 
-- `P(spam) = 3/8 = 0.375`
-- `P(ham) = 5/8 = 0.625`
+- $\mathbf{P}(spam) = 3/8 = 0.375$
+- $\mathbf{P}(ham) = 5/8 = 0.625$
 
-**Step 3: count tokens per class.** Spam documents 1–3 contain `3 + 3 + 3 = 9` tokens, so **`N_spam = 9`**. Ham documents 4–8 contain `2 + 3 + 3 + 3 + 2 = 13` tokens, so **`N_ham = 13`**.
+**Step 3: count tokens per class.** Spam documents 1–3 contain $3 + 3 + 3 = 9$ tokens, so **$N_{spam} = 9$**. Ham documents 4–8 contain $2 + 3 + 3 + 3 + 2 = 13$ tokens, so **$N_{ham} = 13$**.
 
 | word | count in spam | count in ham |
 |---|---|---|
@@ -166,10 +166,10 @@ Eight training emails, labelled spam or ham. This corpus is used for every calcu
 
 **Step 4: classify the document `win money` — first without smoothing, to see the disaster.** The unsmoothed estimates are `P(win | ham) = 0/13 = 0`, so:
 
-- spam: `0.375 × (3/9) × (2/9) = 0.375 × 0.333333 × 0.222222 = 0.027778`
-- ham: `0.625 × (0/13) × (1/13) = 0.625 × 0 × 0.076923 = 0`
+- spam: $0.375 \times  (3/9) \times  (2/9) = 0.375 \times  0.333333 \times  0.222222 = 0.027778$
+- ham: $0.625 \times  (0/13) \times  (1/13) = 0.625 \times  0 \times  0.076923 = 0$
 
-Normalizing gives `P(spam | d) = 1.0` exactly, and `P(ham | d) = 0`. **One unseen word has vetoed an entire class.** Worse, the document `prize tomorrow` gives `0` under *both* classes — `prize` never appears in ham, `tomorrow` never appears in spam — and the normalization becomes `0/0`, which is undefined. This is not an edge case; with a real vocabulary it happens on almost every document.
+Normalizing gives $\mathbf{P}(spam | d) = 1.0$ exactly, and $\mathbf{P}(ham | d) = 0$. **One unseen word has vetoed an entire class.** Worse, the document `prize tomorrow` gives `0` under *both* classes — `prize` never appears in ham, `tomorrow` never appears in spam — and the normalization becomes `0/0`, which is undefined. This is not an edge case; with a real vocabulary it happens on almost every document.
 
 **Step 5: fix it with Laplace (add-one) smoothing.** Pretend you saw every word one extra time in every class:
 
@@ -177,9 +177,9 @@ Normalizing gives `P(spam | d) = 1.0` exactly, and `P(ham | d) = 0`. **One unsee
 θ_{c,w} = (count(w, c) + α) / (N_c + α·V)
 ```
 
-with `α = 1`. The `α·V` in the denominator is what keeps the distribution summing to 1 — you added `α` to each of `V` words, so you added `α·V` in total. (`α = 1` is **Laplace smoothing**; general `α` is **Lidstone smoothing**; `α < 1` is common in practice for large vocabularies.)
+with $\alpha  = 1$. The $\alpha \cdot \mathbf{V}$ in the denominator is what keeps the distribution summing to 1 — you added $\alpha $ to each of `V` words, so you added $\alpha \cdot \mathbf{V}$ in total. ($\alpha  = 1$ is **Laplace smoothing**; general $\alpha $ is **Lidstone smoothing**; $\alpha  < 1$ is common in practice for large vocabularies.)
 
-The denominators become `N_spam + V = 9 + 9 = 18` and `N_ham + V = 13 + 9 = 22`.
+The denominators become $N_{spam} + \mathbf{V} = 9 + 9 = 18$ and $N_{ham} + \mathbf{V} = 13 + 9 = 22$.
 
 | word | `P(w \| spam)` | value | `P(w \| ham)` | value |
 |---|---|---|---|---|
@@ -200,7 +200,7 @@ Each column sums to 1.0 ✓. Note that no probability is zero any more, and note
 - spam: `P(spam) × P(win | spam) × P(money | spam) = 0.375 × 0.222222 × 0.166667 = 0.013889`
 - ham: `P(ham) × P(win | ham) × P(money | ham) = 0.625 × 0.045455 × 0.090909 = 0.002583`
 
-**Step 7: normalize.** The evidence is `P(d) = 0.013889 + 0.002583 = 0.016472`, so:
+**Step 7: normalize.** The evidence is $\mathbf{P}(d) = 0.013889 + 0.002583 = 0.016472$, so:
 
 - **`P(spam | win money) = 0.013889 / 0.016472 = 0.843206`**
 - `P(ham | win money) = 0.002583 / 0.016472 = 0.156794`
@@ -211,18 +211,18 @@ The verdict is **spam**, with 84.3% confidence rather than the absurd 100% the u
 
 | contribution | ratio | log |
 |---|---|---|
-| prior | `0.375 / 0.625 = 0.6` | **−0.510826** (votes ham) |
-| word `win` | `0.222222 / 0.045455 = 4.888889` | **+1.586965** (votes spam, strongly) |
-| word `money` | `0.166667 / 0.090909 = 1.833333` | **+0.606136** (votes spam, mildly) |
-| **total** | `0.6 × 4.888889 × 1.833333 = 5.377778` | **+1.682275** |
+| prior | $0.375 / 0.625 = 0.6$ | **−0.510826** (votes ham) |
+| word `win` | $0.222222 / 0.045455 = 4.888889$ | **+1.586965** (votes spam, strongly) |
+| word `money` | $0.166667 / 0.090909 = 1.833333$ | **+0.606136** (votes spam, mildly) |
+| **total** | $0.6 \times  4.888889 \times  1.833333 = 5.377778$ | **+1.682275** |
 
-Converting back: `P(spam) = 5.377778 / (1 + 5.377778) = 0.843206` ✓, matching Step 7 exactly. The word `win` alone carries almost three times the weight of `money`, and it more than overcomes the prior's preference for ham.
+Converting back: $\mathbf{P}(spam) = 5.377778 / (1 + 5.377778) = 0.843206$ ✓, matching Step 7 exactly. The word `win` alone carries almost three times the weight of `money`, and it more than overcomes the prior's preference for ham.
 
 **Step 9: a document that goes the other way.** Classify `money tomorrow`:
 
-- spam: `0.375 × (3/18) × (1/18) = 0.375 × 0.166667 × 0.055556 = 0.003472`
-- ham: `0.625 × (2/22) × (4/22) = 0.625 × 0.090909 × 0.181818 = 0.010331`
-- `P(spam | d) = 0.003472 / (0.003472 + 0.010331) = 0.251559` → **ham**
+- spam: $0.375 \times  (3/18) \times  (1/18) = 0.375 \times  0.166667 \times  0.055556 = 0.003472$
+- ham: $0.625 \times  (2/22) \times  (4/22) = 0.625 \times  0.090909 \times  0.181818 = 0.010331$
+- $\mathbf{P}(spam | d) = 0.003472 / (0.003472 + 0.010331) = 0.251559$ → **ham**
 
 `money` still votes spam, but `tomorrow` (which appears three times in ham and never in spam) votes ham harder, and the prior agrees. This is the doctor weighing symptoms, made arithmetic.
 
@@ -230,13 +230,13 @@ Converting back: `P(spam) = 5.377778 / (1 + 5.377778) = 0.843206` ✓, matching 
 
 **Step 1: see the failure.** A 200-word document multiplies 200 numbers each around `10⁻⁴`. The product is about `10⁻⁸⁰⁰`. IEEE double precision underflows to exactly `0.0` below roughly `10⁻³⁰⁸`, so **both** class scores become `0.0` and the classifier returns `0/0`. This is a real bug, not a theoretical one — it appears in essentially every naive first implementation.
 
-**Step 2: take logarithms.** `log` is strictly increasing, so it preserves the argmax, and it turns the product into a sum:
+**Step 2: take logarithms.** $\log $ is strictly increasing, so it preserves the argmax, and it turns the product into a sum:
 
 ```
 log P(c | x) ∝ log P(c) + Σ_j count(x_j) · log P(x_j | c)
 ```
 
-**Step 3: check the magnitudes.** For `win money`: `log 0.375 = −0.980829`, `log 0.222222 = −1.504077`, `log 0.166667 = −1.791759`, summing to **`−4.276666`** for spam. For ham: `−0.470004 − 3.091042 − 2.397895 = −5.958941`. Both comfortably representable, and spam wins because `−4.276666 > −5.958941`.
+**Step 3: check the magnitudes.** For `win money`: $\log  0.375 = -0.980829$, $\log  0.222222 = -1.504077$, $\log  0.166667 = -1.791759$, summing to **$-4.276666$** for spam. For ham: $-0.470004 - 3.091042 - 2.397895 = -5.958941$. Both comfortably representable, and spam wins because $-4.276666 > -5.958941$.
 
 **Step 4: recover probabilities with the log-sum-exp trick.** To normalize without leaving log space, subtract the maximum before exponentiating:
 
@@ -244,9 +244,9 @@ log P(c | x) ∝ log P(c) + Σ_j count(x_j) · log P(x_j | c)
 P(c | x) = exp(sᶜ − m) / Σ_{c'} exp(s^{c'} − m)      where m = max_c sᶜ
 ```
 
-Here `m = −4.276666`, so `exp(0) = 1` for spam and `exp(−5.958941 + 4.276666) = exp(−1.682275) = 0.185950` for ham. Normalizing: `1 / 1.185950 = 0.843206` ✓ — the same answer as Step 7, computed entirely safely. The subtraction guarantees the largest exponent is exactly `0`, so nothing can overflow and at most the negligible terms underflow.
+Here $m = -4.276666$, so $\exp (0) = 1$ for spam and $\exp (-5.958941 + 4.276666) = \exp (-1.682275) = 0.185950$ for ham. Normalizing: $1 / 1.185950 = 0.843206$ ✓ — the same answer as Step 7, computed entirely safely. The subtraction guarantees the largest exponent is exactly `0`, so nothing can overflow and at most the negligible terms underflow.
 
-Precompute `log P(w | c)` once at training time and prediction is a sum of table lookups — which is why Naive Bayes prediction is essentially free.
+Precompute $\log  \mathbf{P}(\mathbf{w} | c)$ once at training time and prediction is a sum of table lookups — which is why Naive Bayes prediction is essentially free.
 
 ### Gaussian Naive Bayes for Continuous Features
 
@@ -258,39 +258,39 @@ Counting works for words. For a continuous feature — height, income, latency �
 P(x_j | c) = (1 / √(2π σ²_{j,c})) · exp( −(x_j − μ_{j,c})² / (2 σ²_{j,c}) )
 ```
 
-**Step 2: estimate the parameters.** The maximum-likelihood estimates are simply the class-conditional sample mean and variance: `μ_{j,c} = mean of feature j over class c`, `σ²_{j,c} = variance of feature j over class c` (dividing by `n_c`, not `n_c − 1`, which is what scikit-learn does).
+**Step 2: estimate the parameters.** The maximum-likelihood estimates are simply the class-conditional sample mean and variance: `μ_{j,c} = mean of feature j over class c`, `σ²_{j,c} = variance of feature j over class c` (dividing by $n_c$, not $n_c - 1$, which is what scikit-learn does).
 
 **Step 3: worked example.** One feature: the fraction of characters in an email that are capitals. Five ham emails have values `0.05, 0.10, 0.15, 0.10, 0.20`; three spam emails have `0.30, 0.40, 0.50`. Priors are again 0.625 / 0.375.
 
-- `μ_ham = (0.05+0.10+0.15+0.10+0.20)/5 = 0.60/5 = 0.12`
-- `σ²_ham = (0.0049+0.0004+0.0009+0.0004+0.0064)/5 = 0.0130/5 = 0.0026`, so `σ_ham = 0.050990`
-- `μ_spam = (0.30+0.40+0.50)/3 = 1.20/3 = 0.40`
-- `σ²_spam = (0.01+0.00+0.01)/3 = 0.02/3 = 0.006667`, so `σ_spam = 0.081650`
+- $\mu _ham = (0.05+0.10+0.15+0.10+0.20)/5 = 0.60/5 = 0.12$
+- $\sigma ²_ham = (0.0049+0.0004+0.0009+0.0004+0.0064)/5 = 0.0130/5 = 0.0026$, so $\sigma _ham = 0.050990$
+- $\mu _spam = (0.30+0.40+0.50)/3 = 1.20/3 = 0.40$
+- $\sigma ²_spam = (0.01+0.00+0.01)/3 = 0.02/3 = 0.006667$, so $\sigma _spam = 0.081650$
 
 **Step 4: evaluate the densities at `x = 0.35`.**
 
-For spam, the exponent is `−(0.35 − 0.40)² / (2 × 0.006667) = −0.0025 / 0.013333 = −0.1875`, and the normalizing constant is `1 / (0.081650 × 2.506628) = 4.886025`. So the density is `4.886025 × exp(−0.1875) = 4.886025 × 0.829029 = 4.050657`.
+For spam, the exponent is $-(0.35 - 0.40)² / (2 \times  0.006667) = -0.0025 / 0.013333 = -0.1875$, and the normalizing constant is $1 / (0.081650 \times  2.506628) = 4.886025$. So the density is $4.886025 \times  \exp (-0.1875) = 4.886025 \times  0.829029 = 4.050657$.
 
-For ham, the exponent is `−(0.35 − 0.12)² / (2 × 0.0026) = −0.0529 / 0.0052 = −10.173077`, and the constant is `1 / (0.050990 × 2.506628) = 7.823902`. The density is `7.823902 × exp(−10.173077) = 7.823902 × 0.000038 = 0.000299`.
+For ham, the exponent is $-(0.35 - 0.12)² / (2 \times  0.0026) = -0.0529 / 0.0052 = -10.173077$, and the constant is $1 / (0.050990 \times  2.506628) = 7.823902$. The density is $7.823902 \times  \exp (-10.173077) = 7.823902 \times  0.000038 = 0.000299$.
 
 **Step 5: combine with the priors and normalize.**
 
-- spam: `0.375 × 4.050657 = 1.518996`
-- ham: `0.625 × 0.000299 = 0.000187`
-- `P(spam | x = 0.35) = 1.518996 / 1.519183 = 0.999877`
+- spam: $0.375 \times  4.050657 = 1.518996$
+- ham: $0.625 \times  0.000299 = 0.000187$
+- $\mathbf{P}(spam | \mathbf{x} = 0.35) = 1.518996 / 1.519183 = 0.999877$
 
-**Step 6: sanity-check a value between the classes.** At `x = 0.22` the same arithmetic yields `P(spam) = 0.184139` — ham, but with real doubt, which is what you would hope for from a point sitting between `μ_ham = 0.12` and `μ_spam = 0.40`. Note also that these densities exceed 1 (4.05 for spam); that is fine and expected — a *density* is not a probability, only its integral is.
+**Step 6: sanity-check a value between the classes.** At `x = 0.22` the same arithmetic yields $\mathbf{P}(spam) = 0.184139$ — ham, but with real doubt, which is what you would hope for from a point sitting between $\mu _ham = 0.12$ and $\mu _spam = 0.40$. Note also that these densities exceed 1 (4.05 for spam); that is fine and expected — a *density* is not a probability, only its integral is.
 
-**Two practical warnings.** First, if a feature has zero variance within a class (a constant column), the density is a division by zero; scikit-learn adds `var_smoothing × max(variance)` with a default of `1e-9` to every variance for exactly this reason. Second, Gaussian NB assumes each feature is unimodal and roughly symmetric within each class. Heavily skewed features should be transformed (a log transform is the usual fix — see [Data, Features and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md)) or discretized and handed to the multinomial variant instead.
+**Two practical warnings.** First, if a feature has zero variance within a class (a constant column), the density is a division by zero; scikit-learn adds $var_{smoothing} \times  max(variance)$ with a default of $1e-9$ to every variance for exactly this reason. Second, Gaussian NB assumes each feature is unimodal and roughly symmetric within each class. Heavily skewed features should be transformed (a log transform is the usual fix — see [Data, Features and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md)) or discretized and handed to the multinomial variant instead.
 
 ### Which Variant? Bernoulli vs Multinomial vs Gaussian
 
 | | **Bernoulli NB** | **Multinomial NB** | **Gaussian NB** |
 |---|---|---|---|
 | Feature type | binary (present / absent) | counts (or TF-IDF weights) | continuous real values |
-| Per-feature model | one Bernoulli `p_{j,c}` | one shared `V`-face die per class | one Gaussian `(μ, σ²)` per feature |
+| Per-feature model | one Bernoulli $p_{j,c}$ | one shared `V`-face die per class | one Gaussian $(\mu , \sigma ²)$ per feature |
 | Uses word *counts* | no — 5 occurrences = 1 | yes — 5 occurrences counts 5× | n/a |
-| Penalizes *absent* words | **yes**, explicitly, via the `(1 − p)` factor | no, absent words are simply skipped | n/a |
+| Penalizes *absent* words | **yes**, explicitly, via the $(1 - p)$ factor | no, absent words are simply skipped | n/a |
 | Typical use | short texts, tweets, subject lines | documents, standard text baseline | tabular/sensor data, iris-style problems |
 | sklearn class | `BernoulliNB` | `MultinomialNB` | `GaussianNB` |
 
@@ -310,7 +310,7 @@ Now the surprise. Expand the Naive Bayes log-odds for binary features:
 log P(c=1|x)/P(c=0|x) = log P(c=1)/P(c=0) + Σ_j x_j · log( θ_{1,j} / θ_{0,j} )
 ```
 
-That is `b + Σ_j w_j x_j` — a **linear function of `x`, with exactly the functional form of logistic regression.** Both models carve out a linear decision boundary in the same feature space. They differ only in how the weights are chosen: Naive Bayes sets `w_j = log(θ_{1,j}/θ_{0,j})` by independent counting, logistic regression finds the `w` that minimizes log loss jointly.
+That is $b + \sum _j w_j x_j$ — a **linear function of `x`, with exactly the functional form of logistic regression.** Both models carve out a linear decision boundary in the same feature space. They differ only in how the weights are chosen: Naive Bayes sets $w_j = \log (\theta _{1,j}/\theta _{0,j})$ by independent counting, logistic regression finds the `w` that minimizes log loss jointly.
 
 | | **Naive Bayes** | **Logistic Regression** |
 |---|---|---|
@@ -321,9 +321,9 @@ That is `b + Σ_j w_j x_j` — a **linear function of `x`, with exactly the func
 | Small `n` | usually better | overfits |
 | Large `n` | plateaus at a higher error | converges to a lower error |
 | Calibration | poor | good |
-| Incremental updates | trivial (`partial_fit`) | needs refitting or SGD |
+| Incremental updates | trivial ($partial_{fit}$) | needs refitting or SGD |
 
-Ng and Jordan's 2001 result is the compact summary: **Naive Bayes has higher asymptotic error but approaches it much faster.** The generative model's extra assumptions act as a strong prior — they hurt once you have enough data to do better, and they help enormously when you do not. The crossover in their experiments is often somewhere around `O(log d)` examples. That is the honest reason to reach for Naive Bayes: not because it is more accurate, but because it is accurate *sooner*.
+Ng and Jordan's 2001 result is the compact summary: **Naive Bayes has higher asymptotic error but approaches it much faster.** The generative model's extra assumptions act as a strong prior — they hurt once you have enough data to do better, and they help enormously when you do not. The crossover in their experiments is often somewhere around $\mathbf{O}(\log  d)$ examples. That is the honest reason to reach for Naive Bayes: not because it is more accurate, but because it is accurate *sooner*.
 
 ### The Calibration Problem
 
@@ -332,8 +332,8 @@ Naive Bayes' probabilities are, bluntly, not probabilities. When correlated feat
 The practical consequences:
 
 - **Use `predict` and rankings freely.** Accuracy, AUC and top-`k` retrieval are all fine.
-- **Do not threshold `predict_proba` at a business-meaningful value**, and never feed it into an expected-cost calculation. "Block if `P(spam) > 0.99`" means nothing here.
-- **If you need probabilities, calibrate.** `CalibratedClassifierCV` with `method="isotonic"` or `"sigmoid"` fits a monotone correction on held-out data. Since the ranking is already good, calibration usually works very well — see [Evaluating Models](../02-ml-foundations/04-evaluating-models.md).
+- **Do not threshold $predict_{proba}$ at a business-meaningful value**, and never feed it into an expected-cost calculation. "Block if `P(spam) > 0.99`" means nothing here.
+- **If you need probabilities, calibrate.** `CalibratedClassifierCV` with $method="isotonic"$ or $"\text{sigmoid} "$ fits a monotone correction on held-out data. Since the ranking is already good, calibration usually works very well — see [Evaluating Models](../02-ml-foundations/04-evaluating-models.md).
 
 ## Where This Is Used in Machine Learning
 
@@ -343,7 +343,7 @@ The practical consequences:
 
 **Medical and diagnostic screening.** The prior/likelihood/posterior decomposition maps directly onto prevalence, test sensitivity and post-test probability, and Naive Bayes is used as a first-pass triage model where interpretability and speed matter more than the last point of accuracy.
 
-**Real-time and streaming systems.** `partial_fit` allows genuine online learning: no stored gradients, no revisiting old data, and constant memory. For high-throughput filtering (ad fraud, log anomaly triage, first-stage retrieval) this is a real operational advantage.
+**Real-time and streaming systems.** $partial_{fit}$ allows genuine online learning: no stored gradients, no revisiting old data, and constant memory. For high-throughput filtering (ad fraud, log anomaly triage, first-stage retrieval) this is a real operational advantage.
 
 **As a component, not the whole model.** Naive Bayes features feed larger stacks; NB is the standard cheap first stage of a cascade (kill 95% of obvious negatives, hand the rest to something expensive); and NB is a routine sanity check that a labelling pipeline works at all before anyone spends a GPU-week.
 
@@ -406,7 +406,7 @@ flowchart TD
 
 ## From-Scratch Implementation
 
-Multinomial Naive Bayes in pure Python — no NumPy, no scikit-learn, just dictionaries and `math.log`. Everything the chapter derived by hand is here: counting, smoothing, log-space scoring, and log-sum-exp normalization.
+Multinomial Naive Bayes in pure Python — no NumPy, no scikit-learn, just dictionaries and $math.\log $. Everything the chapter derived by hand is here: counting, smoothing, log-space scoring, and log-sum-exp normalization.
 
 ```python
 import math
@@ -569,13 +569,13 @@ why log space: a 400-word document, product vs sum
 
 **Reading the output.** Four things, in order of importance.
 
-1. **Every hand-computed number is reproduced exactly.** The smoothed table matches Step 5 of the derivation cell for cell (`P(win | spam) = 0.222222`, `P(win | ham) = 0.045455`); the log-joints for `win money` are `−4.276666` and `−5.958941` as in the log-space section; and the posterior is **0.843206**, the number from Step 7. The two additional documents behave as the model's word statistics predict: `free prize now` scores 0.867949 spam (all three words lean spam), and `report meeting` scores 0.053047 — the most confident ham verdict of the four, since both words appear three times in ham and never in spam.
+1. **Every hand-computed number is reproduced exactly.** The smoothed table matches Step 5 of the derivation cell for cell (`P(win | spam) = 0.222222`, `P(win | ham) = 0.045455`); the log-joints for `win money` are $-4.276666$ and $-5.958941$ as in the log-space section; and the posterior is **0.843206**, the number from Step 7. The two additional documents behave as the model's word statistics predict: `free prize now` scores 0.867949 spam (all three words lean spam), and `report meeting` scores 0.053047 — the most confident ham verdict of the four, since both words appear three times in ham and never in spam.
 
-2. **The unsmoothed model is not merely miscalibrated, it is broken.** `win money` returns `P(spam) = 1.0` on the strength of a single word ham happens never to have used — a probability of exactly one, from eight training documents. And `prize tomorrow` returns **`nan`**: `prize` is impossible under ham, `tomorrow` is impossible under spam, both log-joints are `−inf`, and the normalization is `0/0`. **This is why smoothing is not optional.** It is the difference between a working classifier and a crash.
+2. **The unsmoothed model is not merely miscalibrated, it is broken.** `win money` returns $\mathbf{P}(spam) = 1.0$ on the strength of a single word ham happens never to have used — a probability of exactly one, from eight training documents. And `prize tomorrow` returns **`nan`**: `prize` is impossible under ham, `tomorrow` is impossible under spam, both log-joints are $-inf$, and the normalization is `0/0`. **This is why smoothing is not optional.** It is the difference between a working classifier and a crash.
 
-3. **The underflow demonstration is unambiguous.** Multiplying the per-word probabilities for a 400-token document gives `0.000000e+00` for *both* classes — the true values are around `10⁻⁴⁵5` and `10⁻³²6`, far below the `≈10⁻³⁰⁸` floor of a float64. In log space the same quantities are `−1047.2683` and `−751.6840`, perfectly ordinary numbers, and log-sum-exp turns them into `P(spam) = 4.26e−129`. A naive implementation would have compared `0.0` with `0.0` and returned whichever class happened to be first.
+3. **The underflow demonstration is unambiguous.** Multiplying the per-word probabilities for a 400-token document gives $0.000000e+00$ for *both* classes — the true values are around `10⁻⁴⁵5` and `10⁻³²6`, far below the $\approx 10⁻³⁰⁸$ floor of a float64. In log space the same quantities are $-1047.2683$ and $-751.6840$, perfectly ordinary numbers, and log-sum-exp turns them into $\mathbf{P}(spam) = 4.26e-129$. A naive implementation would have compared `0.0` with `0.0` and returned whichever class happened to be first.
 
-4. **That `4.26e−129` is also the calibration problem in miniature.** The document is 400 tokens of four words drawn from the ham-leaning part of the vocabulary; a sensible model would say "very probably ham". Naive Bayes says the odds against spam are `10¹²⁸` to one, because it multiplied 400 mildly ham-leaning factors as if each were independent fresh evidence. The *decision* is right. The *number* is science fiction.
+4. **That $4.26e-129$ is also the calibration problem in miniature.** The document is 400 tokens of four words drawn from the ham-leaning part of the vocabulary; a sensible model would say "very probably ham". Naive Bayes says the odds against spam are `10¹²⁸` to one, because it multiplied 400 mildly ham-leaning factors as if each were independent fresh evidence. The *decision* is right. The *number* is science fiction.
 
 ## Library Implementation
 
@@ -749,11 +749,11 @@ LogisticRegression      0.6400  0.6606    0.6212   0.2170
 
 **Reading the output.** Five results.
 
-**1. scikit-learn agrees with the hand computation to every printed digit.** `feature_log_prob_` exponentiated is the Step-5 table exactly (`P(win | spam) = 0.222222`, `P(tomorrow | ham) = 0.181818`), the log-joints are `−4.276666` / `−5.958941`, and `predict_proba` returns **0.843206**. This is worth internalizing: `MultinomialNB` uses `alpha = 1.0` by default and fits the prior from class frequencies (`fit_prior=True`), which is precisely the model derived above. If you ever get a mismatch between hand arithmetic and sklearn, it is almost always one of those two settings, or the fact that sklearn omits the multinomial coefficient (which cannot affect the posterior).
+**1. scikit-learn agrees with the hand computation to every printed digit.** $feature_{\log }_prob_$ exponentiated is the Step-5 table exactly (`P(win | spam) = 0.222222`, $\mathbf{P}(tomorrow | ham) = 0.181818$), the log-joints are $-4.276666$ / $-5.958941$, and $predict_{proba}$ returns **0.843206**. This is worth internalizing: `MultinomialNB` uses `alpha = 1.0` by default and fits the prior from class frequencies ($fit_{prior}=True$), which is precisely the model derived above. If you ever get a mismatch between hand arithmetic and sklearn, it is almost always one of those two settings, or the fact that sklearn omits the multinomial coefficient (which cannot affect the posterior).
 
-**2. `alpha` is a regularization dial, and its range of effect is enormous.** As `alpha → 0` the posterior goes to a hard **1.00000000** — the zero-probability catastrophe. At `alpha = 1.0` it is 0.843206. At `alpha = 100` it has collapsed to **0.386361**, essentially the prior 0.375: massive smoothing drowns the counts and the model stops listening to the data at all. The right value depends on vocabulary size and corpus size, and `alpha` belongs in your cross-validation grid — for large text corpora, values well below 1 (0.01–0.1) usually win, because `α·V` with `V = 50,000` is otherwise a huge amount of fictitious data.
+**2. `alpha` is a regularization dial, and its range of effect is enormous.** As $alpha \rightarrow  0$ the posterior goes to a hard **1.00000000** — the zero-probability catastrophe. At `alpha = 1.0` it is 0.843206. At `alpha = 100` it has collapsed to **0.386361**, essentially the prior 0.375: massive smoothing drowns the counts and the model stops listening to the data at all. The right value depends on vocabulary size and corpus size, and `alpha` belongs in your cross-validation grid — for large text corpora, values well below 1 (0.01–0.1) usually win, because $\alpha \cdot \mathbf{V}$ with $\mathbf{V} = 50,000$ is otherwise a huge amount of fictitious data.
 
-**3. Gaussian NB reproduces the hand-worked continuous example**: means 0.1200 / 0.4000, variances 0.002600 / 0.006667 (the maximum-likelihood estimates, dividing by `n_c`), and `P(spam | x = 0.35) = 0.999877`, matching Step 5 of that derivation. The nearby point `x = 0.22` gives 0.184139 — the model does express doubt between the classes, it is just extremely quick to stop doing so.
+**3. Gaussian NB reproduces the hand-worked continuous example**: means 0.1200 / 0.4000, variances 0.002600 / 0.006667 (the maximum-likelihood estimates, dividing by $n_c$), and $\mathbf{P}(spam | \mathbf{x} = 0.35) = 0.999877$, matching Step 5 of that derivation. The nearby point `x = 0.22` gives 0.184139 — the model does express doubt between the classes, it is just extremely quick to stop doing so.
 
 **4. The controlled experiment isolates the cost of the naive assumption, and the result is sharp.** The two corpora encode *identical* information; the only difference is that at `k = 3` every latent concept is written out as three synonyms that always appear together, so Naive Bayes counts each piece of evidence three times.
 
@@ -768,36 +768,36 @@ LogisticRegression      0.6400  0.6606    0.6212   0.2170
 
 ## Exercises
 
-1. **Hand-compute the posteriors for a new corpus.** Training set: spam = {`cheap pills cheap`, `cheap watches now`}, ham = {`team lunch`, `lunch tomorrow team`, `team meeting now`}. Using Laplace smoothing with `α = 1`, compute (a) the vocabulary size and the priors, (b) `P(spam | "cheap lunch")`, (c) `P(spam | "cheap pills now")`, and (d) what happens to (b) without smoothing.
+1. **Hand-compute the posteriors for a new corpus.** Training set: spam = {`cheap pills cheap`, `cheap watches now`}, ham = {`team lunch`, `lunch tomorrow team`, `team meeting now`}. Using Laplace smoothing with $\alpha  = 1$, compute (a) the vocabulary size and the priors, (b) `P(spam | "cheap lunch")`, (c) `P(spam | "cheap pills now")`, and (d) what happens to (b) without smoothing.
 
    **Answer.**
 
    *Step 1 — vocabulary.* The distinct words are `cheap, lunch, meeting, now, pills, team, tomorrow, watches`, so **`V = 8`**.
 
-   *Step 2 — priors.* Two of the five documents are spam: `P(spam) = 2/5 = 0.4`, `P(ham) = 3/5 = 0.6`.
+   *Step 2 — priors.* Two of the five documents are spam: $\mathbf{P}(spam) = 2/5 = 0.4$, $\mathbf{P}(ham) = 3/5 = 0.6$.
 
-   *Step 3 — token counts.* Spam: `3 + 3 = 6` tokens, so `N_spam = 6`, with `cheap` 3, `pills` 1, `watches` 1, `now` 1. Ham: `2 + 3 + 3 = 8` tokens, so `N_ham = 8`, with `team` 3, `lunch` 2, `tomorrow` 1, `now` 1, `meeting` 1.
+   *Step 3 — token counts.* Spam: $3 + 3 = 6$ tokens, so $N_{spam} = 6$, with `cheap` 3, `pills` 1, `watches` 1, `now` 1. Ham: $2 + 3 + 3 = 8$ tokens, so $N_{ham} = 8$, with `team` 3, `lunch` 2, `tomorrow` 1, `now` 1, `meeting` 1.
 
-   *Step 4 — smoothed denominators.* `N_spam + V = 6 + 8 = 14` and `N_ham + V = 8 + 8 = 16`.
+   *Step 4 — smoothed denominators.* $N_{spam} + \mathbf{V} = 6 + 8 = 14$ and $N_{ham} + \mathbf{V} = 8 + 8 = 16$.
 
    *Step 5 — the four probabilities needed for (b).*
-   - `P(cheap | spam) = (3+1)/14 = 4/14 = 0.285714`
-   - `P(lunch | spam) = (0+1)/14 = 1/14 = 0.071429`
-   - `P(cheap | ham) = (0+1)/16 = 1/16 = 0.062500`
-   - `P(lunch | ham) = (2+1)/16 = 3/16 = 0.187500`
+   - $\mathbf{P}(cheap | spam) = (3+1)/14 = 4/14 = 0.285714$
+   - $\mathbf{P}(lunch | spam) = (0+1)/14 = 1/14 = 0.071429$
+   - $\mathbf{P}(cheap | ham) = (0+1)/16 = 1/16 = 0.062500$
+   - $\mathbf{P}(lunch | ham) = (2+1)/16 = 3/16 = 0.187500$
 
    *Step 6 — joints for `cheap lunch`.*
-   - spam: `0.4 × 0.285714 × 0.071429 = 0.008163`
-   - ham: `0.6 × 0.062500 × 0.187500 = 0.007031`
+   - spam: $0.4 \times  0.285714 \times  0.071429 = 0.008163$
+   - ham: $0.6 \times  0.062500 \times  0.187500 = 0.007031$
 
-   *Step 7 — normalize.* `P(d) = 0.008163 + 0.007031 = 0.015195`, so **`P(spam | "cheap lunch") = 0.008163 / 0.015195 = 0.537251`**. Barely spam — one strongly spammy word against one strongly hammy word plus a prior favouring ham. In log space: spam `−0.916291 − 1.252763 − 2.639057 = −4.808111`, ham `−0.510826 − 2.772589 − 1.673976 = −4.957391`; the margin is only 0.14928 nats. A document this ambiguous is exactly the kind you would route to a human.
+   *Step 7 — normalize.* $\mathbf{P}(d) = 0.008163 + 0.007031 = 0.015195$, so **$\mathbf{P}(spam | "cheap lunch") = 0.008163 / 0.015195 = 0.537251$**. Barely spam — one strongly spammy word against one strongly hammy word plus a prior favouring ham. In log space: spam $-0.916291 - 1.252763 - 2.639057 = -4.808111$, ham $-0.510826 - 2.772589 - 1.673976 = -4.957391$; the margin is only 0.14928 nats. A document this ambiguous is exactly the kind you would route to a human.
 
-   *Step 8 — part (c), `cheap pills now`.* `P(pills | spam) = 2/14 = 0.142857`, `P(now | spam) = 2/14 = 0.142857`, `P(pills | ham) = 1/16 = 0.062500`, `P(now | ham) = 2/16 = 0.125000`.
-   - spam: `0.4 × 0.285714 × 0.142857 × 0.142857 = 0.002332`
-   - ham: `0.6 × 0.062500 × 0.062500 × 0.125000 = 0.000293`
-   - **`P(spam | "cheap pills now") = 0.002332 / 0.002625 = 0.888407`** — three spam-leaning words compound quickly.
+   *Step 8 — part (c), `cheap pills now`.* $\mathbf{P}(pills | spam) = 2/14 = 0.142857$, $\mathbf{P}(now | spam) = 2/14 = 0.142857$, $\mathbf{P}(pills | ham) = 1/16 = 0.062500$, $\mathbf{P}(now | ham) = 2/16 = 0.125000$.
+   - spam: $0.4 \times  0.285714 \times  0.142857 \times  0.142857 = 0.002332$
+   - ham: $0.6 \times  0.062500 \times  0.062500 \times  0.125000 = 0.000293$
+   - **$\mathbf{P}(spam | "cheap pills now") = 0.002332 / 0.002625 = 0.888407$** — three spam-leaning words compound quickly.
 
-   *Step 9 — part (d), no smoothing.* `P(cheap | ham) = 0/8 = 0` and `P(lunch | spam) = 0/6 = 0`. Both joints are therefore exactly zero, the evidence `P(d) = 0`, and the posterior is `0/0` — **undefined**. Note that this is the *worse* failure: the genuinely close call of Step 7 becomes a crash rather than a wrong answer. (Verified against `MultinomialNB(alpha=1.0)`, which returns 0.53725079 and 0.88840690 for the two documents.)
+   *Step 9 — part (d), no smoothing.* $\mathbf{P}(cheap | ham) = 0/8 = 0$ and $\mathbf{P}(lunch | spam) = 0/6 = 0$. Both joints are therefore exactly zero, the evidence $\mathbf{P}(d) = 0$, and the posterior is `0/0` — **undefined**. Note that this is the *worse* failure: the genuinely close call of Step 7 becomes a crash rather than a wrong answer. (Verified against $MultinomialNB(alpha=1.0)$, which returns 0.53725079 and 0.88840690 for the two documents.)
 
 2. **Explain, to an interviewer, why the naive assumption does not wreck accuracy — and name the two situations where it does.** Use the log-odds form in your answer.
 
@@ -809,25 +809,25 @@ LogisticRegression      0.6400  0.6606    0.6212   0.2170
 
    and observe that the *decision* depends only on the **sign** of the right-hand side, while the *probability* depends on its magnitude. Correlated features cause the same underlying evidence to be added into the sum more than once. If a concept is expressed by three correlated words, its log-odds contribution appears roughly three times, so the sum is inflated by roughly a factor of three — but a positive number multiplied by three is still positive. **The argmax survives; the magnitude does not.** This chapter measured exactly that: triplicating every feature left the AUC at 0.6657, unchanged to four decimals, while log loss rose from 0.6182 to 0.7659.
 
-   There is a second, quieter reason. Each `P(x_j | c)` is a one-dimensional estimate computed from every example in the class, so it has very low variance. A model that tried to estimate the true joint would have lower bias and ruinously higher variance, and at the sample sizes text problems actually offer, the naive estimator wins that trade. Ng and Jordan's result formalizes the consequence: Naive Bayes has a higher asymptotic error than logistic regression but converges to its (worse) ceiling far faster, so it wins at small `n` and loses at large `n`.
+   There is a second, quieter reason. Each $\mathbf{P}(x_j | c)$ is a one-dimensional estimate computed from every example in the class, so it has very low variance. A model that tried to estimate the true joint would have lower bias and ruinously higher variance, and at the sample sizes text problems actually offer, the naive estimator wins that trade. Ng and Jordan's result formalizes the consequence: Naive Bayes has a higher asymptotic error than logistic regression but converges to its (worse) ceiling far faster, so it wins at small `n` and loses at large `n`.
 
-   **Where it genuinely does hurt.** (a) **When you need the probability itself.** Any threshold other than the argmax, any expected-cost calculation, any downstream model consuming `predict_proba` — all of these read the magnitude, which is the part that is wrong. (b) **When the signal lives in feature *interactions*.** Naive Bayes has no term coupling two features, so it cannot represent XOR at any sample size: if class 1 means "exactly one of `A`, `B` present", then `P(A | c)` and `P(B | c)` are both 0.5 in both classes and every log-odds term is zero. Correlation that is *symmetric across classes* is survivable; correlation that *differs* between classes is the signal itself, and Naive Bayes is structurally blind to it.
+   **Where it genuinely does hurt.** (a) **When you need the probability itself.** Any threshold other than the argmax, any expected-cost calculation, any downstream model consuming $predict_{proba}$ — all of these read the magnitude, which is the part that is wrong. (b) **When the signal lives in feature *interactions*.** Naive Bayes has no term coupling two features, so it cannot represent XOR at any sample size: if class 1 means "exactly one of `A`, `B` present", then `P(A | c)` and `P(B | c)` are both 0.5 in both classes and every log-odds term is zero. Correlation that is *symmetric across classes* is survivable; correlation that *differs* between classes is the signal itself, and Naive Bayes is structurally blind to it.
 
 3. **Pick a variant and justify it.** For each scenario say which of `MultinomialNB`, `BernoulliNB`, `GaussianNB` or logistic regression you would use, in one or two sentences. (a) Classifying 40-character SMS messages as spam. (b) Classifying 2,000-word news articles into 20 topics. (c) 50,000 labelled reviews, 30,000-word vocabulary, and the product team wants "the probability this review is negative" shown to users. (d) Sensor readings — temperature, vibration, current draw — labelled failure/normal, 300 examples. (e) A brand-new labelling pipeline produced 200 documents and you need to know today whether the labels contain any signal at all.
 
    **Answer.**
 
-   *(a) `BernoulliNB`.* At 40 characters a document has perhaps 8 tokens, so word *repetition* carries almost no information while word *absence* carries a lot — which is precisely what the Bernoulli model encodes via its explicit `(1 − p)` factor for every missing vocabulary term. This is the regime where Bernoulli reliably beats multinomial.
+   *(a) `BernoulliNB`.* At 40 characters a document has perhaps 8 tokens, so word *repetition* carries almost no information while word *absence* carries a lot — which is precisely what the Bernoulli model encodes via its explicit $(1 - p)$ factor for every missing vocabulary term. This is the regime where Bernoulli reliably beats multinomial.
 
    *(b) `MultinomialNB`.* Long documents make counts informative and absence uninformative, which is the multinomial model's assumption exactly. Use TF-IDF features rather than raw counts, and consider `ComplementNB` if the 20 topics are unbalanced.
 
-   *(c) Logistic regression.* Two independent reasons. With 50,000 examples you are past the crossover where the discriminative model's lower asymptotic error dominates; and a probability *shown to users* must be calibrated, which is the one thing Naive Bayes is guaranteed to get wrong. If you must use Naive Bayes for speed, wrap it in `CalibratedClassifierCV(method="isotonic")` — its ranking is good, so the correction works well.
+   *(c) Logistic regression.* Two independent reasons. With 50,000 examples you are past the crossover where the discriminative model's lower asymptotic error dominates; and a probability *shown to users* must be calibrated, which is the one thing Naive Bayes is guaranteed to get wrong. If you must use Naive Bayes for speed, wrap it in $CalibratedClassifierCV(method="isotonic")$ — its ranking is good, so the correction works well.
 
    *(d) `GaussianNB`.* Continuous features and only 300 examples: this is the small-`n` regime where the generative model's strong assumptions pay. Check first that each feature is roughly unimodal within each class, and log-transform anything heavily skewed. With 300 examples and 3 features a gradient-boosted model is also plausible, but Gaussian NB gives you an answer and a per-feature story in milliseconds.
 
    *(e) `MultinomialNB`.* Five lines of code, no tuning, no scaling, trains instantly on 200 documents, and cross-validated accuracy well above the majority-class baseline is strong evidence the labels are learnable. This "is there any signal here?" role is one of Naive Bayes' most durable practical uses.
 
-4. **Coding exercise: implement Gaussian Naive Bayes from scratch**, verify it reproduces both the hand-worked one-feature example (`P(spam | x = 0.35) = 0.999877`) and scikit-learn's `GaussianNB` on a real 30-feature dataset, then measure its calibration.
+4. **Coding exercise: implement Gaussian Naive Bayes from scratch**, verify it reproduces both the hand-worked one-feature example ($\mathbf{P}(spam | \mathbf{x} = 0.35) = 0.999877$) and scikit-learn's `GaussianNB` on a real 30-feature dataset, then measure its calibration.
 
    **Answer.**
 
@@ -931,28 +931,28 @@ LogisticRegression      0.6400  0.6606    0.6212   0.2170
 
    What to read from it.
 
-   The **implementation is correct**: it reproduces the hand-derived means (0.12, 0.40), the maximum-likelihood variances (0.0026, 0.006667), and `P(spam | x = 0.35) = 0.9998770914` — identical to sklearn to ten decimals — and on 171 real test examples its probabilities differ from sklearn's by at most **`1.998e-15`**, which is floating-point round-off, not disagreement. The whole model is 20 lines: three lines of `mean`/`var`/`log` at fit time and one vectorized expression at predict time. **There is no optimizer anywhere.**
+   The **implementation is correct**: it reproduces the hand-derived means (0.12, 0.40), the maximum-likelihood variances (0.0026, 0.006667), and $\mathbf{P}(spam | \mathbf{x} = 0.35) = 0.9998770914$ — identical to sklearn to ten decimals — and on 171 real test examples its probabilities differ from sklearn's by at most **$1.998e-15$**, which is floating-point round-off, not disagreement. The whole model is 20 lines: three lines of `mean`/`var`/$\log $ at fit time and one vectorized expression at predict time. **There is no optimizer anywhere.**
 
    The **accuracy is genuinely good**: 0.9240 on a 30-feature medical dataset whose features are strongly correlated by construction (`mean radius`, `mean perimeter` and `mean area` are essentially three views of one measurement, and the dataset repeats every feature three times as mean/standard-error/worst). Naive Bayes' assumption could hardly be more violated, and it still ranks at **AUC 0.9768**.
 
    The **probabilities are worthless**, and this is the point of the exercise. Log loss is **1.0899** — worse than the 0.693 you would get by predicting 0.5 for everything, despite 92.4% accuracy. **91.23% of all predictions are more extreme than 0.9999 or 0.0001.** Look at the largest bin: 104 predictions at an average confidence of 0.9998, of which **95.19%** are correct. The model is claiming odds of 5,000:1 while running at 20:1. The `[0.00, 0.01)` bin is the same story mirrored: predicted 0.0001, actual rate 0.0678.
 
-   The mechanism is exactly the double-counting from the derivation. Thirty features, of which perhaps five carry independent information, each contribute a full log-odds term; the sum is roughly six times too large; the sigmoid saturates. **The fix is not to abandon the model** — its ranking is excellent — but to pass it through `CalibratedClassifierCV(GaussianNB(), method="isotonic", cv=5)`, which fits a monotone map from its scores to real frequencies. Because isotonic regression is monotone, it cannot damage the AUC, and it typically cuts log loss on this dataset by more than half.
+   The mechanism is exactly the double-counting from the derivation. Thirty features, of which perhaps five carry independent information, each contribute a full log-odds term; the sum is roughly six times too large; the sigmoid saturates. **The fix is not to abandon the model** — its ranking is excellent — but to pass it through $CalibratedClassifierCV(GaussianNB(), method="isotonic", cv=5)$, which fits a monotone map from its scores to real frequencies. Because isotonic regression is monotone, it cannot damage the AUC, and it typically cuts log loss on this dataset by more than half.
 
 ## Key Takeaways
 
-- **Naive Bayes is Bayes' theorem plus one assumption.** `P(c | x) ∝ P(c) · Π_j P(x_j | c)`. The evidence `P(x)` is the same for every class, so it never affects the decision — compute it only when you need to report a probability.
-- **The naive assumption is conditional independence *given the class*, not plain independence.** It reduces the parameter count from `k(2^d − 1)` to `k·d` — from about two million to forty at `d = 20`, and from impossible to trivial at `d = 20,000`.
+- **Naive Bayes is Bayes' theorem plus one assumption.** $\mathbf{P}(c | \mathbf{x}) ∝ \mathbf{P}(c) \cdot  Π_j \mathbf{P}(x_j | c)$. The evidence `P(x)` is the same for every class, so it never affects the decision — compute it only when you need to report a probability.
+- **The naive assumption is conditional independence *given the class*, not plain independence.** It reduces the parameter count from $k(2^d - 1)$ to $k\cdot d$ — from about two million to forty at `d = 20`, and from impossible to trivial at $d = 20,000$.
 - **The assumption is false and the classifier works anyway, because classification needs the *sign* of a sum of log-odds, not its magnitude.** Measured in this chapter: triplicating every feature left AUC unchanged at **0.6657** while log loss deteriorated from **0.6182 to 0.7659**. Naive Bayes ranks well and calibrates badly, and that is a structural property, not a bug in your code.
-- **The fully worked example.** With 3 spam / 5 ham documents, `V = 9`, `N_spam = 9`, `N_ham = 13`, and `α = 1`: `P(win | spam) = 4/18 = 0.222222`, `P(win | ham) = 1/22 = 0.045455`, giving joints `0.375 × 0.222222 × 0.166667 = 0.013889` and `0.625 × 0.045455 × 0.090909 = 0.002583`, and **`P(spam | "win money") = 0.843206`**. As log-odds: `−0.510826` (prior) `+1.586965` (`win`) `+0.606136` (`money`) `= +1.682275`.
-- **Laplace smoothing is mandatory, not cosmetic.** `θ = (count + α) / (N_c + α·V)`. Without it, one word never seen in a class sets that class's entire likelihood to zero — measured `P(spam) = 1.0` from a single unseen word — and a document with a word unseen in *every* class returns `nan`. `α` is a real hyperparameter: on the worked example it moves the posterior from 0.998660 at `α = 0.01` to 0.386361 at `α = 100`, where the data has been washed out entirely and only the prior 0.375 remains.
-- **Always work in log space.** A 400-token document's likelihood product underflows to exactly `0.0` in float64 for *both* classes; the log-joints are `−1047.2683` and `−751.6840`, perfectly ordinary numbers. Normalize with log-sum-exp: subtract the maximum before exponentiating.
-- **Three variants for three feature types.** `MultinomialNB` for counts (long documents), `BernoulliNB` for presence/absence (short documents, where absence is informative), `GaussianNB` for continuous features via one `(μ, σ²)` per feature-class pair. `ComplementNB` is the robust choice for imbalanced text.
-- **Gaussian NB is fit by computing class-conditional means and variances — no optimizer at all.** Worked example: `μ_ham = 0.12, σ²_ham = 0.0026`; `μ_spam = 0.40, σ²_spam = 0.006667`; densities at `x = 0.35` of `4.050657` and `0.000299`, giving `P(spam) = 0.999877`.
-- **Naive Bayes is the generative twin of logistic regression.** Both produce a linear decision boundary of the form `b + Σ_j w_j x_j`; NB sets `w_j = log(θ_{1,j}/θ_{0,j})` by counting, logistic regression fits `w` jointly. NB has higher asymptotic error but reaches it much faster (Ng & Jordan), so it wins at small `n` and loses at large `n`, and it handles correlated features far worse.
-- **Do not trust `predict_proba`.** Measured on a 30-feature medical dataset: accuracy 0.9240 and AUC 0.9768, but log loss **1.0899** (worse than predicting 0.5 for everything) with **91.23%** of predictions past 0.9999 or 0.0001, and a bin predicting 0.9998 that is right only 95.19% of the time. If you need probabilities, wrap the model in `CalibratedClassifierCV` — isotonic calibration is monotone, so it cannot hurt the ranking.
+- **The fully worked example.** With 3 spam / 5 ham documents, `V = 9`, $N_{spam} = 9$, $N_{ham} = 13$, and $\alpha  = 1$: `P(win | spam) = 4/18 = 0.222222`, `P(win | ham) = 1/22 = 0.045455`, giving joints $0.375 \times  0.222222 \times  0.166667 = 0.013889$ and $0.625 \times  0.045455 \times  0.090909 = 0.002583$, and **`P(spam | "win money") = 0.843206`**. As log-odds: $-0.510826$ (prior) $+1.586965$ (`win`) $+0.606136$ (`money`) $= +1.682275$.
+- **Laplace smoothing is mandatory, not cosmetic.** $\theta  = (count + \alpha ) / (N_c + \alpha \cdot \mathbf{V})$. Without it, one word never seen in a class sets that class's entire likelihood to zero — measured $\mathbf{P}(spam) = 1.0$ from a single unseen word — and a document with a word unseen in *every* class returns `nan`. $\alpha $ is a real hyperparameter: on the worked example it moves the posterior from 0.998660 at $\alpha  = 0.01$ to 0.386361 at $\alpha  = 100$, where the data has been washed out entirely and only the prior 0.375 remains.
+- **Always work in log space.** A 400-token document's likelihood product underflows to exactly `0.0` in float64 for *both* classes; the log-joints are $-1047.2683$ and $-751.6840$, perfectly ordinary numbers. Normalize with log-sum-exp: subtract the maximum before exponentiating.
+- **Three variants for three feature types.** `MultinomialNB` for counts (long documents), `BernoulliNB` for presence/absence (short documents, where absence is informative), `GaussianNB` for continuous features via one $(\mu , \sigma ²)$ per feature-class pair. `ComplementNB` is the robust choice for imbalanced text.
+- **Gaussian NB is fit by computing class-conditional means and variances — no optimizer at all.** Worked example: $\mu _ham = 0.12, \sigma ²_ham = 0.0026$; $\mu _spam = 0.40, \sigma ²_spam = 0.006667$; densities at `x = 0.35` of `4.050657` and `0.000299`, giving $\mathbf{P}(spam) = 0.999877$.
+- **Naive Bayes is the generative twin of logistic regression.** Both produce a linear decision boundary of the form $b + \sum _j w_j x_j$; NB sets $w_j = \log (\theta _{1,j}/\theta _{0,j})$ by counting, logistic regression fits `w` jointly. NB has higher asymptotic error but reaches it much faster (Ng & Jordan), so it wins at small `n` and loses at large `n`, and it handles correlated features far worse.
+- **Do not trust $predict_{proba}$.** Measured on a 30-feature medical dataset: accuracy 0.9240 and AUC 0.9768, but log loss **1.0899** (worse than predicting 0.5 for everything) with **91.23%** of predictions past 0.9999 or 0.0001, and a bin predicting 0.9998 that is right only 95.19% of the time. If you need probabilities, wrap the model in `CalibratedClassifierCV` — isotonic calibration is monotone, so it cannot hurt the ranking.
 - **Naive Bayes cannot represent feature interactions.** It has no term coupling two features, so XOR is unlearnable at any sample size. Correlation that is symmetric across classes is survivable; correlation that *is* the signal is not.
-- **Reach for it when:** you need a text baseline in five lines; `d ≫ n`; you need one-pass or online (`partial_fit`) training; you want a cheap first stage in a cascade; or you need to know today whether a new label set contains any signal at all.
+- **Reach for it when:** you need a text baseline in five lines; `d ≫ n`; you need one-pass or online ($partial_{fit}$) training; you want a cheap first stage in a cascade; or you need to know today whether a new label set contains any signal at all.
 
 ## Further Reading
 
@@ -962,5 +962,5 @@ LogisticRegression      0.6400  0.6606    0.6212   0.2170
 - **Harry Zhang, "The Optimality of Naive Bayes" (FLAIRS 2004)** — the paper that explains *why* the false independence assumption so often costs nothing: dependencies distributed evenly across classes cancel in the log-odds ratio. Short and readable.
 - **Rennie, Shih, Teevan and Karger, "Tackling the Poor Assumptions of Naive Bayes Text Classifiers" (ICML 2003)** — the origin of `ComplementNB` and of the standard length-normalization and TF-IDF fixes for multinomial NB. This is where the practical tricks come from.
 - **Wang and Manning, "Baselines and Bigrams: Simple, Good Sentiment and Topic Classification" (ACL 2012)** — NBSVM, which uses Naive Bayes log-count ratios as features for a linear SVM. A reminder that the strong baseline is often the thing you were about to skip.
-- **The scikit-learn User Guide, section 1.9 ("Naive Bayes")** — the practical reference for all four estimators, the `alpha` and `var_smoothing` parameters, `partial_fit`, and the documentation's own explicit warning that "`predict_proba` outputs are not to be taken too seriously".
+- **The scikit-learn User Guide, section 1.9 ("Naive Bayes")** — the practical reference for all four estimators, the `alpha` and $var_{smoothing}$ parameters, $partial_{fit}$, and the documentation's own explicit warning that "$predict_{proba}$ outputs are not to be taken too seriously".
 - **Niculescu-Mizil and Caruana, "Predicting Good Probabilities With Supervised Learning" (ICML 2005)** — the empirical study of which models are calibrated and which are not (Naive Bayes is among the worst), and how Platt scaling and isotonic regression fix them. Pair it with [Evaluating Models](../02-ml-foundations/04-evaluating-models.md).

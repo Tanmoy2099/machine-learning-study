@@ -10,79 +10,79 @@ This chapter covers five distinct tools, each solving a different half of "how d
 
 ### L1 and L2 Regularization
 
-**Setup.** Take an unregularized loss `L(w)` (any of Chapter 4's losses). Regularization adds a penalty term proportional to the weights' magnitude, controlled by a hyperparameter `λ` (lambda):
+**Setup.** Take an unregularized loss `L(w)` (any of Chapter 4's losses). Regularization adds a penalty term proportional to the weights' magnitude, controlled by a hyperparameter $\lambda $ (lambda):
 
 ```
 L2 (ridge):  L_reg(w) = L(w) + (λ/2)·Σⱼ wⱼ²
 L1 (lasso):  L_reg(w) = L(w) + λ·Σⱼ |wⱼ|
 ```
 
-(The `λ/2` convention for L2, rather than plain `λ`, exists purely so the derivative comes out as a clean `λw` rather than `2λw` — a cosmetic choice, not a substantive one.)
+(The $\lambda /2$ convention for L2, rather than plain $\lambda $, exists purely so the derivative comes out as a clean $\lambda \mathbf{w}$ rather than $2\lambda \mathbf{w}$ — a cosmetic choice, not a substantive one.)
 
-**Step 1: differentiate the L2 penalty term with respect to one weight `wⱼ`.** `d/dwⱼ [(λ/2)wⱼ²] = λwⱼ`. So the total gradient of the regularized loss with respect to `wⱼ` is:
+**Step 1: differentiate the L2 penalty term with respect to one weight `wⱼ`.** $d/dwⱼ [(\lambda /2)wⱼ²] = \lambda wⱼ$. So the total gradient of the regularized loss with respect to `wⱼ` is:
 
 ```
 ∂L_reg/∂wⱼ = ∂L/∂wⱼ + λwⱼ
 ```
 
-**Step 2: differentiate the L1 penalty term.** `d/dwⱼ [λ|wⱼ|] = λ·sign(wⱼ)` (the derivative of `|wⱼ|` is `+1` for `wⱼ>0` and `−1` for `wⱼ<0`; at exactly `wⱼ=0` it is undefined, and frameworks conventionally use `0` there, a detail that rarely matters in practice). So:
+**Step 2: differentiate the L1 penalty term.** $d/dwⱼ [\lambda |wⱼ|] = \lambda \cdot sign(wⱼ)$ (the derivative of `|wⱼ|` is $+1$ for `wⱼ>0` and $-1$ for `wⱼ<0`; at exactly $wⱼ=0$ it is undefined, and frameworks conventionally use `0` there, a detail that rarely matters in practice). So:
 
 ```
 ∂L_reg/∂wⱼ = ∂L/∂wⱼ + λ·sign(wⱼ)
 ```
 
-**Step 3: write the updated gradient descent rule.** With learning rate `α`:
+**Step 3: write the updated gradient descent rule.** With learning rate $\alpha $:
 
 ```
 L2:  wⱼ ← wⱼ − α·(∂L/∂wⱼ + λwⱼ) = wⱼ(1 − αλ) − α·∂L/∂wⱼ
 L1:  wⱼ ← wⱼ − α·(∂L/∂wⱼ + λ·sign(wⱼ))
 ```
 
-The L2 form, rewritten as `wⱼ(1−αλ) − α·∂L/∂wⱼ`, reveals why L2 is also called **weight decay**: every step first shrinks `wⱼ` by a constant multiplicative factor `(1−αλ)` *before* applying the usual gradient step — every weight decays toward zero a little on every update, regardless of what the loss gradient says, unless the loss gradient actively pushes back.
+The L2 form, rewritten as $wⱼ(1-\alpha \lambda ) - \alpha \cdot \partial \mathbf{L}/\partial wⱼ$, reveals why L2 is also called **weight decay**: every step first shrinks `wⱼ` by a constant multiplicative factor $(1-\alpha \lambda )$ *before* applying the usual gradient step — every weight decays toward zero a little on every update, regardless of what the loss gradient says, unless the loss gradient actively pushes back.
 
-**Worked example (L2).** `w = 2.0`, unregularized loss gradient `∂L/∂w = 0.5`, `λ=0.1`, `α=0.1`.
+**Worked example (L2).** `w = 2.0`, unregularized loss gradient $\partial \mathbf{L}/\partial \mathbf{w} = 0.5$, $\lambda =0.1$, $\alpha =0.1$.
 
-- Penalty gradient: `λw = 0.1×2.0 = 0.2`.
-- Total gradient: `0.5 + 0.2 = 0.7`.
-- Update: `w ← 2.0 − 0.1×0.7 = 2.0 − 0.07 = 1.93`.
+- Penalty gradient: $\lambda \mathbf{w} = 0.1\times 2.0 = 0.2$.
+- Total gradient: $0.5 + 0.2 = 0.7$.
+- Update: $\mathbf{w} ← 2.0 - 0.1\times 0.7 = 2.0 - 0.07 = 1.93$.
 
-Compare to the unregularized update: `w ← 2.0 − 0.1×0.5 = 1.95`. The L2 penalty pulled the weight down an extra `0.02` beyond what the loss gradient alone would have — a small nudge here, but the same nudge applied every single step, on every weight, compounds into meaningfully smaller weights over a full training run (verified by direct computation below).
+Compare to the unregularized update: $\mathbf{w} ← 2.0 - 0.1\times 0.5 = 1.95$. The L2 penalty pulled the weight down an extra `0.02` beyond what the loss gradient alone would have — a small nudge here, but the same nudge applied every single step, on every weight, compounds into meaningfully smaller weights over a full training run (verified by direct computation below).
 
-**Worked example (L1), same starting point.** Penalty gradient: `λ·sign(w) = 0.1×sign(2.0) = 0.1`. Total gradient: `0.5+0.1=0.6`. Update: `w ← 2.0 − 0.1×0.6 = 1.94`.
+**Worked example (L1), same starting point.** Penalty gradient: $\lambda \cdot sign(\mathbf{w}) = 0.1\times sign(2.0) = 0.1$. Total gradient: $0.5+0.1=0.6$. Update: $\mathbf{w} ← 2.0 - 0.1\times 0.6 = 1.94$.
 
-**Step 4: read the qualitative difference.** L2's penalty gradient (`λw = 0.2`) scales with the weight's *current size* — large weights get pulled down hard, small weights barely at all, so L2 shrinks everything smoothly toward zero without usually reaching exactly zero. L1's penalty gradient (`λ·sign(w) = 0.1`) is the *same size regardless of the weight's magnitude* — it pulls every nonzero weight toward zero at a constant rate, which (though not derived rigorously here) is what causes L1 regularization to actually drive many weights to *exactly* zero, producing sparse weight vectors — the same L1-versus-L2 geometry already discussed in Part 3 for linear models transfers over to neural networks unchanged.
+**Step 4: read the qualitative difference.** L2's penalty gradient ($\lambda \mathbf{w} = 0.2$) scales with the weight's *current size* — large weights get pulled down hard, small weights barely at all, so L2 shrinks everything smoothly toward zero without usually reaching exactly zero. L1's penalty gradient ($\lambda \cdot sign(\mathbf{w}) = 0.1$) is the *same size regardless of the weight's magnitude* — it pulls every nonzero weight toward zero at a constant rate, which (though not derived rigorously here) is what causes L1 regularization to actually drive many weights to *exactly* zero, producing sparse weight vectors — the same L1-versus-L2 geometry already discussed in Part 3 for linear models transfers over to neural networks unchanged.
 
 ### Dropout
 
-**Idea.** During training, randomly zero out each neuron's output with probability `p` (the **dropout rate**, commonly `0.2`–`0.5`), independently, on every forward pass. The surviving neurons are rescaled by `1/(1−p)` (**inverted dropout**) so the expected total signal reaching the next layer stays the same whether or not dropout is active — this is what lets the same network be used at evaluation time with dropout simply turned off, no separate rescaling needed at inference.
+**Idea.** During training, randomly zero out each neuron's output with probability `p` (the **dropout rate**, commonly `0.2`–`0.5`), independently, on every forward pass. The surviving neurons are rescaled by $1/(1-p)$ (**inverted dropout**) so the expected total signal reaching the next layer stays the same whether or not dropout is active — this is what lets the same network be used at evaluation time with dropout simply turned off, no separate rescaling needed at inference.
 
-**Worked example.** A small network: 3 inputs `x = [1.0, 0.5, −1.0]` feed a 4-neuron hidden layer with ReLU, then a 1-neuron output.
+**Worked example.** A small network: 3 inputs $\mathbf{x} = [1.0, 0.5, -1.0]$ feed a 4-neuron hidden layer with ReLU, then a 1-neuron output.
 
-**Step 1: forward pass without dropout, hidden pre-activations.** `z₁ = W₁x + b₁ = [1.00, −1.15, 0.20, 0.95]` (given weights `W₁`, `b₁`).
+**Step 1: forward pass without dropout, hidden pre-activations.** $z₁ = W₁x + b₁ = [1.00, -1.15, 0.20, 0.95]$ (given weights `W₁`, `b₁`).
 
-**Step 2: apply ReLU.** `h = ReLU(z₁) = [1.00, 0.00, 0.20, 0.95]` — neuron 2 is already zero because its pre-activation was negative (`−1.15`), independent of any dropout.
+**Step 2: apply ReLU.** $h = \text{ReLU} (z₁) = [1.00, 0.00, 0.20, 0.95]$ — neuron 2 is already zero because its pre-activation was negative ($-1.15$), independent of any dropout.
 
-**Step 3: apply the dropout mask.** Suppose the random draw, at dropout rate `p=0.5`, zeros neurons 2 and 4 for this particular forward pass: `mask = [1, 0, 1, 0]`.
+**Step 3: apply the dropout mask.** Suppose the random draw, at dropout rate `p=0.5`, zeros neurons 2 and 4 for this particular forward pass: $mask = [1, 0, 1, 0]$.
 
-**Step 4: apply the mask and rescale by `1/(1−p) = 1/(1−0.5) = 2.0`.**
+**Step 4: apply the mask and rescale by $1/(1-p) = 1/(1-0.5) = 2.0$.**
 
 ```
 h_dropped = h ⊙ mask × 2.0 = [1.00, 0.00, 0.20, 0.95] ⊙ [1,0,1,0] × 2.0
           = [1.00, 0.00, 0.20, 0.00] × 2.0 = [2.00, 0.00, 0.40, 0.00]
 ```
 
-**Step 5: propagate through the output layer**, `W₂ = [0.3, −0.6, 0.5, 0.2]`, `b₂=0.05`.
+**Step 5: propagate through the output layer**, $W₂ = [0.3, -0.6, 0.5, 0.2]$, $b₂=0.05$.
 
-- Without dropout: `output = W₂·h + b₂ = 0.3×1.00 + (−0.6)×0.00 + 0.5×0.20 + 0.2×0.95 + 0.05 = 0.64`.
-- With dropout: `output = W₂·h_dropped + b₂ = 0.3×2.00 + (−0.6)×0.00 + 0.5×0.40 + 0.2×0.00 + 0.05 = 0.85`.
+- Without dropout: $output = W₂\cdot h + b₂ = 0.3\times 1.00 + (-0.6)\times 0.00 + 0.5\times 0.20 + 0.2\times 0.95 + 0.05 = 0.64$.
+- With dropout: $output = W₂\cdot h_{dropped} + b₂ = 0.3\times 2.00 + (-0.6)\times 0.00 + 0.5\times 0.40 + 0.2\times 0.00 + 0.05 = 0.85$.
 
-(Verified by direct computation below.) **Step 6: read what happened.** Two of the four hidden neurons (2 and 4) contributed nothing to this particular forward pass — neuron 2 because its own pre-activation was already negative, neuron 4 because dropout independently zeroed it. The surviving neurons (1 and 3) had their contribution doubled by the `1/(1-p)` rescale, which is exactly why the "with-dropout" output (`0.85`) differs from the "without-dropout" output (`0.64`) even though no weight changed — dropout at training time forces the network to not rely on any single neuron (here, neuron 1 or 3 alone) being present on every forward pass, since it might be zeroed on the next one; this is what discourages **co-adaptation** between neurons and acts as an ensemble-like regularizer. At evaluation time, dropout is turned off entirely — every forward pass uses every neuron, and the `1/(1-p)` rescale during training is precisely what makes that switch consistent, since the expected value of `h ⊙ mask × 1/(1-p)` equals `h` exactly.
+(Verified by direct computation below.) **Step 6: read what happened.** Two of the four hidden neurons (2 and 4) contributed nothing to this particular forward pass — neuron 2 because its own pre-activation was already negative, neuron 4 because dropout independently zeroed it. The surviving neurons (1 and 3) had their contribution doubled by the $1/(1-p)$ rescale, which is exactly why the "with-dropout" output (`0.85`) differs from the "without-dropout" output (`0.64`) even though no weight changed — dropout at training time forces the network to not rely on any single neuron (here, neuron 1 or 3 alone) being present on every forward pass, since it might be zeroed on the next one; this is what discourages **co-adaptation** between neurons and acts as an ensemble-like regularizer. At evaluation time, dropout is turned off entirely — every forward pass uses every neuron, and the $1/(1-p)$ rescale during training is precisely what makes that switch consistent, since the expected value of $h ⊙ mask \times  1/(1-p)$ equals `h` exactly.
 
 ### Batch Normalization
 
-**Idea.** Within each mini-batch, normalize a layer's pre-activations to zero mean and unit variance, then apply a learned scale `γ` and shift `β` so the network can undo the normalization if that turns out to be useful.
+**Idea.** Within each mini-batch, normalize a layer's pre-activations to zero mean and unit variance, then apply a learned scale `γ` and shift $\beta $ so the network can undo the normalization if that turns out to be useful.
 
-**Formula**, for a batch of activations `x = (x₁,...,x_m)` for one feature/neuron across `m` examples:
+**Formula**, for a batch of activations $\mathbf{x} = (x₁,...,x_m)$ for one feature/neuron across `m` examples:
 
 ```
 μ = (1/m) Σᵢ xᵢ                    (batch mean)
@@ -91,27 +91,27 @@ x̂ᵢ = (xᵢ − μ) / √(σ² + ε)          (normalize)
 yᵢ = γ·x̂ᵢ + β                      (scale and shift, γ,β learned)
 ```
 
-**Worked example.** A batch of 4 activations for one neuron: `x = [2.0, 4.0, 4.0, 6.0]`.
+**Worked example.** A batch of 4 activations for one neuron: $\mathbf{x} = [2.0, 4.0, 4.0, 6.0]$.
 
-**Step 1: batch mean.** `μ = (2+4+4+6)/4 = 16/4 = 4.0`.
+**Step 1: batch mean.** $\mu  = (2+4+4+6)/4 = 16/4 = 4.0$.
 
-**Step 2: batch variance** (population variance — divide by `m`, not `m−1`, which is the convention batch norm uses). `σ² = [(2−4)² + (4−4)² + (4−4)² + (6−4)²]/4 = [4+0+0+4]/4 = 8/4 = 2.0`.
+**Step 2: batch variance** (population variance — divide by `m`, not $m-1$, which is the convention batch norm uses). $\sigma ² = [(2-4)² + (4-4)² + (4-4)² + (6-4)²]/4 = [4+0+0+4]/4 = 8/4 = 2.0$.
 
-**Step 3: normalize**, with `ε=10⁻⁵` for numerical stability: `√(2.0+0.00001) ≈ 1.414214`.
+**Step 3: normalize**, with $\epsilon =10⁻⁵$ for numerical stability: $\\sqrt {2.0+0.00001}  \approx  1.414214$.
 
 ```
 x̂ = (x − 4.0) / 1.414214 = [(2−4), (4−4), (4−4), (6−4)] / 1.414214
   = [−2, 0, 0, 2] / 1.414214 = [−1.414210, 0, 0, 1.414210]
 ```
 
-**Step 4: scale and shift**, with learned `γ=1.5`, `β=0.5`:
+**Step 4: scale and shift**, with learned $\gamma =1.5$, $\beta =0.5$:
 
 ```
 y = 1.5×x̂ + 0.5 = [1.5×(−1.414210)+0.5, 1.5×0+0.5, 1.5×0+0.5, 1.5×1.414210+0.5]
   = [−1.621315, 0.5, 0.5, 2.621315]
 ```
 
-(Verified by direct computation below, including comparison to `torch.nn.BatchNorm1d`.) **Step 5: read what happened.** The raw activations `[2,4,4,6]` had a spread of `4` (min to max) around a mean of `4`; after normalization, `x̂` has exactly zero mean and unit variance *by construction* — this is guaranteed algebraically for every batch, not merely typical. The learned `γ` and `β` then re-scale and re-shift that standardized distribution to whatever the network finds useful; if training discovers `γ=1, β=0` is best, batch norm becomes a no-op, so the network never loses expressiveness by including it. What batch norm buys, that this static example cannot show directly, is **consistency of scale across training** — without it, as weights update, the distribution of activations feeding the next layer can drift arbitrarily (**internal covariate shift**, the term from the original batch-norm paper), forcing later layers to constantly re-adapt to a moving target; batch norm keeps that distribution anchored near zero-mean, unit-variance on every batch, layer after layer.
+(Verified by direct computation below, including comparison to `torch.nn.BatchNorm1d`.) **Step 5: read what happened.** The raw activations `[2,4,4,6]` had a spread of `4` (min to max) around a mean of `4`; after normalization, `x̂` has exactly zero mean and unit variance *by construction* — this is guaranteed algebraically for every batch, not merely typical. The learned `γ` and $\beta $ then re-scale and re-shift that standardized distribution to whatever the network finds useful; if training discovers $\gamma =1, \beta =0$ is best, batch norm becomes a no-op, so the network never loses expressiveness by including it. What batch norm buys, that this static example cannot show directly, is **consistency of scale across training** — without it, as weights update, the distribution of activations feeding the next layer can drift arbitrarily (**internal covariate shift**, the term from the original batch-norm paper), forcing later layers to constantly re-adapt to a moving target; batch norm keeps that distribution anchored near zero-mean, unit-variance on every batch, layer after layer.
 
 ### Early Stopping
 
@@ -127,7 +127,7 @@ y = 1.5×x̂ + 0.5 = [1.5×(−1.414210)+0.5, 1.5×0+0.5, 1.5×0+0.5, 1.5×1.414
 2 × 2 × 2 × 2 × 2 = 2⁵ = 32
 ```
 
-A gradient signal of magnitude `1` at the output balloons to `32` by the time it reaches the first layer. With 20 such layers instead of 5, the factor becomes `2²⁰ = 1,048,576` — gradients this large produce enormous, destabilizing weight updates, frequently causing the loss to diverge to `NaN` within a few steps rather than merely training slowly (as vanishing gradients do).
+A gradient signal of magnitude `1` at the output balloons to `32` by the time it reaches the first layer. With 20 such layers instead of 5, the factor becomes $2²⁰ = 1,048,576$ — gradients this large produce enormous, destabilizing weight updates, frequently causing the loss to diverge to `NaN` within a few steps rather than merely training slowly (as vanishing gradients do).
 
 **Step 2: gradient clipping — the fix.** Instead of controlling *why* gradients grow (a matter of initialization and architecture, covered further in Part 5), clip the gradient's magnitude directly, after it has been computed, before it is used to update weights. The most common form, **clip by norm**: compute the L2 norm of the entire gradient vector; if it exceeds a threshold `c`, rescale the whole vector down to have norm exactly `c`, preserving its *direction* but capping its *magnitude*.
 
@@ -135,23 +135,23 @@ A gradient signal of magnitude `1` at the output balloons to `32` by the time it
 if ‖g‖ > c:  g ← g × (c / ‖g‖)
 ```
 
-**Worked example.** A 3-parameter gradient vector `g = [3.0, −4.0, 12.0]`, clip threshold `c=5.0`.
+**Worked example.** A 3-parameter gradient vector $g = [3.0, -4.0, 12.0]$, clip threshold `c=5.0`.
 
-**Step 3: compute the norm.** `‖g‖ = √(3² + (−4)² + 12²) = √(9+16+144) = √169 = 13.0`.
+**Step 3: compute the norm.** $‖g‖ = \\sqrt {3² + (-4} ² + 12²) = \\sqrt {9+16+144}  = \\sqrt {169}  = 13.0$.
 
-**Step 4: since `13.0 > 5.0`, rescale.** Scale factor: `c/‖g‖ = 5.0/13.0 = 0.384615`.
+**Step 4: since `13.0 > 5.0`, rescale.** Scale factor: $c/‖g‖ = 5.0/13.0 = 0.384615$.
 
 ```
 g_clipped = [3.0, −4.0, 12.0] × 0.384615 = [1.153846, −1.538462, 4.615385]
 ```
 
-**Step 5: confirm the new norm.** `‖g_clipped‖ = √(1.153846² + 1.538462² + 4.615385²) = √(1.331361+2.366864+21.301776) ≈ √25.0 = 5.0` — exactly the threshold, as designed (verified by direct computation below).
+**Step 5: confirm the new norm.** $‖g_{clipped}‖ = \\sqrt {1.153846² + 1.538462² + 4.615385²}  = \\sqrt {1.331361+2.366864+21.301776}  \approx  \\sqrt {25} .0 = 5.0$ — exactly the threshold, as designed (verified by direct computation below).
 
 **Step 6: read what happened.** Every component of `g` was scaled down by the *same* factor (`0.384615`), so the direction of the update is unchanged — clipping does not distort *which way* the parameters move, only *how far* in one step, which is precisely why it is safe to apply without redesigning the optimizer: it is a cap on step size, not a change to the direction gradient descent already computed.
 
 ## Where This Is Used in Machine Learning
 
-L2 regularization (as `weight_decay` in an optimizer) and dropout are standard components of nearly every deep network trained in Parts 5 and 6, applied by default in most CNN and transformer architectures to control overfitting on the very large parameter counts those models carry. Batch normalization (or its variants — layer normalization, used pervasively in transformers, covered in Part 6) is close to universal in convolutional networks (Part 5) and is the direct engineering fix for the vanishing/exploding gradient problems Chapter 3 and this chapter both illustrate numerically, letting networks train at far greater depth than was practical before its introduction in 2015. Gradient clipping is a near-mandatory component of recurrent network and transformer training (Parts 5 and 6), where gradients accumulated across many time steps or many layers are especially prone to exploding — `torch.nn.utils.clip_grad_norm_`, demonstrated below, is called in nearly every production training loop for these architectures. Early stopping, requiring no architectural change at all, is standard practice in essentially every supervised training pipeline in [Practical ML Engineering](../07-practical-ml-engineering/), typically implemented by checkpointing the model with the best validation metric seen so far.
+L2 regularization (as $weight_{decay}$ in an optimizer) and dropout are standard components of nearly every deep network trained in Parts 5 and 6, applied by default in most CNN and transformer architectures to control overfitting on the very large parameter counts those models carry. Batch normalization (or its variants — layer normalization, used pervasively in transformers, covered in Part 6) is close to universal in convolutional networks (Part 5) and is the direct engineering fix for the vanishing/exploding gradient problems Chapter 3 and this chapter both illustrate numerically, letting networks train at far greater depth than was practical before its introduction in 2015. Gradient clipping is a near-mandatory component of recurrent network and transformer training (Parts 5 and 6), where gradients accumulated across many time steps or many layers are especially prone to exploding — `torch.nn.utils.clip_grad_norm_`, demonstrated below, is called in nearly every production training loop for these architectures. Early stopping, requiring no architectural change at all, is standard practice in essentially every supervised training pipeline in [Practical ML Engineering](../07-practical-ml-engineering/), typically implemented by checkpointing the model with the best validation metric seen so far.
 
 ## Diagrams
 
@@ -310,7 +310,7 @@ product of 5 per-layer factors of 2.0: 32.0
 
 ## Library Implementation
 
-`torch.nn.Dropout`, `torch.nn.BatchNorm1d`, `weight_decay` in `torch.optim.SGD`, and `torch.nn.utils.clip_grad_norm_`, each compared to the NumPy computations above.
+`torch.nn.Dropout`, `torch.nn.BatchNorm1d`, $weight_{decay}$ in `torch.optim.SGD`, and `torch.nn.utils.clip_grad_norm_`, each compared to the NumPy computations above.
 
 ```python
 import torch
@@ -368,20 +368,20 @@ original grad norm: 13.0
 clipped grad: [1.153846025466919, -1.538461446762085, 4.615384101867676]
 ```
 
-`BatchNorm1d`'s output matches the hand computation to float32 precision. `SGD(weight_decay=0.1)` reproduces `1.93` exactly (up to float32 rounding), confirming weight decay is implemented as the same `w(1-αλ) - α·∂L/∂w` derived above. `clip_grad_norm_` reproduces the hand-clipped gradient exactly. The `Dropout` module's train-mode output happened to zero index 1 (already zero from the input) rather than the exact `[1,0,1,0]` mask used in the hand example — dropout's mask is randomly drawn each call, and this run illustrates the same `1/(1-p)` scaling mechanism (surviving entries `2.0`, `0.4`, `1.9` are each the input doubled) rather than reproducing the specific mask chosen for the worked example above.
+`BatchNorm1d`'s output matches the hand computation to float32 precision. $SGD(weight_{decay}=0.1)$ reproduces `1.93` exactly (up to float32 rounding), confirming weight decay is implemented as the same $\mathbf{w}(1-\alpha \lambda ) - \alpha \cdot \partial \mathbf{L}/\partial \mathbf{w}$ derived above. $clip_{grad}_norm_$ reproduces the hand-clipped gradient exactly. The `Dropout` module's train-mode output happened to zero index 1 (already zero from the input) rather than the exact `[1,0,1,0]` mask used in the hand example — dropout's mask is randomly drawn each call, and this run illustrates the same $1/(1-p)$ scaling mechanism (surviving entries `2.0`, `0.4`, `1.9` are each the input doubled) rather than reproducing the specific mask chosen for the worked example above.
 
 ## Exercises
 
-1. **L2 update by hand.** `w = -1.5`, unregularized loss gradient `∂L/∂w = -0.3`, `λ=0.2`, `α=0.05`. Compute the L2-regularized weight update.
-   **Answer:** Penalty gradient: `λw = 0.2×(-1.5) = -0.3`. Total gradient: `-0.3 + (-0.3) = -0.6`. Update: `w ← -1.5 - 0.05×(-0.6) = -1.5+0.03 = -1.47`.
+1. **L2 update by hand.** $\mathbf{w} = -1.5$, unregularized loss gradient $\partial \mathbf{L}/\partial \mathbf{w} = -0.3$, $\lambda =0.2$, $\alpha =0.05$. Compute the L2-regularized weight update.
+   **Answer:** Penalty gradient: $\lambda \mathbf{w} = 0.2\times (-1.5) = -0.3$. Total gradient: $-0.3 + (-0.3) = -0.6$. Update: $\mathbf{w} ← -1.5 - 0.05\times (-0.6) = -1.5+0.03 = -1.47$.
 
-2. **L1 vs. L2 reasoning.** A weight vector has one large weight (`w=5.0`) and one small weight (`w=0.01`), both under the same L1 penalty with `λ=0.1`. Compute the L1 penalty gradient for each, and explain why L1's effect on the small weight is proportionally much larger than L2's would be.
-   **Answer:** L1 penalty gradient is `λ·sign(w) = 0.1` for *both* weights, regardless of magnitude — the small weight (`0.01`) receives the exact same absolute pull as the large weight (`5.0`), which is enormous relative to its own size and can push it to exactly zero within a step or two. L2's penalty gradient, `λw`, would instead be `0.1×5.0=0.5` for the large weight and `0.1×0.01=0.001` for the small one — proportional to each weight's own size, so it barely touches the already-small weight. This asymmetry between "flat" (L1) and "proportional" (L2) pull is exactly why L1 tends to produce sparse weights and L2 does not.
+2. **L1 vs. L2 reasoning.** A weight vector has one large weight (`w=5.0`) and one small weight (`w=0.01`), both under the same L1 penalty with $\lambda =0.1$. Compute the L1 penalty gradient for each, and explain why L1's effect on the small weight is proportionally much larger than L2's would be.
+   **Answer:** L1 penalty gradient is $\lambda \cdot sign(\mathbf{w}) = 0.1$ for *both* weights, regardless of magnitude — the small weight (`0.01`) receives the exact same absolute pull as the large weight (`5.0`), which is enormous relative to its own size and can push it to exactly zero within a step or two. L2's penalty gradient, $\lambda \mathbf{w}$, would instead be $0.1\times 5.0=0.5$ for the large weight and $0.1\times 0.01=0.001$ for the small one — proportional to each weight's own size, so it barely touches the already-small weight. This asymmetry between "flat" (L1) and "proportional" (L2) pull is exactly why L1 tends to produce sparse weights and L2 does not.
 
-3. **Dropout reasoning.** Using the worked network above (`h = [1.00, 0.00, 0.20, 0.95]` before dropout), suppose instead the dropout mask is `[0, 1, 1, 1]` (neuron 1 dropped instead of 2 and 4), with `p=0.5`. Compute `h_dropped` and the resulting output using the same `W₂ = [0.3,-0.6,0.5,0.2]`, `b₂=0.05`.
-   **Answer:** `h_dropped = [1.00,0.00,0.20,0.95] ⊙ [0,1,1,1] × 2.0 = [0,0.00,0.40,1.90]`. Output: `0.3×0 + (-0.6)×0 + 0.5×0.40 + 0.2×1.90 + 0.05 = 0 + 0 + 0.20 + 0.38 + 0.05 = 0.63`.
+3. **Dropout reasoning.** Using the worked network above ($h = [1.00, 0.00, 0.20, 0.95]$ before dropout), suppose instead the dropout mask is `[0, 1, 1, 1]` (neuron 1 dropped instead of 2 and 4), with `p=0.5`. Compute $h_{dropped}$ and the resulting output using the same $W₂ = [0.3,-0.6,0.5,0.2]$, $b₂=0.05$.
+   **Answer:** $h_{dropped} = [1.00,0.00,0.20,0.95] ⊙ [0,1,1,1] \times  2.0 = [0,0.00,0.40,1.90]$. Output: $0.3\times 0 + (-0.6)\times 0 + 0.5\times 0.40 + 0.2\times 1.90 + 0.05 = 0 + 0 + 0.20 + 0.38 + 0.05 = 0.63$.
 
-4. **Coding exercise: gradient clipping.** Given the gradient vector `g = [6.0, 8.0]` and clip threshold `c=3.0`, write 4 lines of NumPy to compute the clipped gradient and verify its new norm equals `c`.
+4. **Coding exercise: gradient clipping.** Given the gradient vector $g = [6.0, 8.0]$ and clip threshold `c=3.0`, write 4 lines of NumPy to compute the clipped gradient and verify its new norm equals `c`.
    **Answer:**
    ```python
    import numpy as np
@@ -390,16 +390,16 @@ clipped grad: [1.153846025466919, -1.538461446762085, 4.615384101867676]
    g_clipped = g * (3.0 / norm) if norm > 3.0 else g   # [1.8, 2.4]
    print(np.linalg.norm(g_clipped))  # 3.0 (verified)
    ```
-   `norm = √(36+64) = √100 = 10.0`, so scale factor `3.0/10.0=0.3`, giving `g_clipped=[1.8, 2.4]`, and `‖g_clipped‖ = √(1.8²+2.4²) = √(3.24+5.76) = √9.0 = 3.0`, exactly the threshold.
+   $norm = \\sqrt {36+64}  = \\sqrt {100}  = 10.0$, so scale factor $3.0/10.0=0.3$, giving $g_{clipped}=[1.8, 2.4]$, and $‖g_{clipped}‖ = \\sqrt {1.8²+2.4²}  = \\sqrt {3.24+5.76}  = \\sqrt {9} .0 = 3.0$, exactly the threshold.
 
 ## Key Takeaways
 
-- **L2 regularization** adds `λw` to every weight's gradient, equivalent to multiplicatively shrinking each weight by `(1-αλ)` every step (**weight decay**) — verified: `w=2.0`, `∂L/∂w=0.5`, `λ=0.1`, `α=0.1` gives `w_new=1.93` versus `1.95` unregularized.
-- **L1 regularization** adds a constant-magnitude `λ·sign(w)` regardless of weight size, which is why it tends to push small weights to exactly zero (sparsity), unlike L2's proportional pull.
-- **Dropout** zeros each neuron independently with probability `p` during training and rescales survivors by `1/(1-p)`; verified on a 4-neuron hidden layer, dropping 2 of 4 neurons changed the network's output from `0.64` to `0.85` for the same weights and input.
-- **Batch normalization** rescales a batch of activations to exactly zero mean and unit variance, then applies learned `γ,β`; verified on `x=[2,4,4,6]` → `x_hat=[-1.414,0,0,1.414]` → `y=[-1.621,0.5,0.5,2.621]` with `γ=1.5,β=0.5`.
+- **L2 regularization** adds $\lambda \mathbf{w}$ to every weight's gradient, equivalent to multiplicatively shrinking each weight by $(1-\alpha \lambda )$ every step (**weight decay**) — verified: `w=2.0`, $\partial \mathbf{L}/\partial \mathbf{w}=0.5$, $\lambda =0.1$, $\alpha =0.1$ gives $w_{new}=1.93$ versus `1.95` unregularized.
+- **L1 regularization** adds a constant-magnitude $\lambda \cdot sign(\mathbf{w})$ regardless of weight size, which is why it tends to push small weights to exactly zero (sparsity), unlike L2's proportional pull.
+- **Dropout** zeros each neuron independently with probability `p` during training and rescales survivors by $1/(1-p)$; verified on a 4-neuron hidden layer, dropping 2 of 4 neurons changed the network's output from `0.64` to `0.85` for the same weights and input.
+- **Batch normalization** rescales a batch of activations to exactly zero mean and unit variance, then applies learned $\gamma ,\beta $; verified on $\mathbf{x}=[2,4,4,6]$ → $x_{hat}=[-1.414,0,0,1.414]$ → $\mathbf{y}=[-1.621,0.5,0.5,2.621]$ with $\gamma =1.5,\beta =0.5$.
 - **Early stopping** halts training at the epoch of best validation performance, requiring no change to the loss or architecture — a free complement to the other four techniques.
-- **Exploding gradients** arise from repeated multiplication by per-layer factors greater than 1 (5 layers × factor 2 = `32`×growth); **gradient clipping** caps the gradient's L2 norm at a threshold `c` while preserving its direction, verified: `[3,-4,12]` (norm `13.0`) clips to `[1.154,-1.538,4.615]` (norm exactly `5.0`).
+- **Exploding gradients** arise from repeated multiplication by per-layer factors greater than 1 (5 layers × factor 2 = `32`×growth); **gradient clipping** caps the gradient's L2 norm at a threshold `c` while preserving its direction, verified: $[3,-4,12]$ (norm `13.0`) clips to $[1.154,-1.538,4.615]$ (norm exactly `5.0`).
 
 ## Further Reading
 

@@ -28,7 +28,7 @@ Within the ranking stage, there is a further choice: how does the loss function 
 
 ### A Simplified RankNet-Style Pairwise Loss, Worked Step by Step
 
-**Step 1: Setup.** For a pair of documents `i` and `j` retrieved for the same query, where the ground truth says `i` should rank above `j`, let `s_i` and `s_j` be the model's current scores for each. Define the target `P̄_ij = 1` (meaning "`i` should be preferred"). The model's *predicted* probability that `i` is preferred is a sigmoid of the score difference:
+**Step 1: Setup.** For a pair of documents `i` and `j` retrieved for the same query, where the ground truth says `i` should rank above `j`, let $s_i$ and $s_j$ be the model's current scores for each. Define the target $\mathbf{P}̄_ij = 1$ (meaning "`i` should be preferred"). The model's *predicted* probability that `i` is preferred is a sigmoid of the score difference:
 
 ```
 P_ij = σ(s_i - s_j) = 1 / (1 + exp(-(s_i - s_j)))
@@ -40,50 +40,50 @@ P_ij = σ(s_i - s_j) = 1 / (1 + exp(-(s_i - s_j)))
 L = -[P̄_ij · log(P_ij) + (1 - P̄_ij) · log(1 - P_ij)]
 ```
 
-Since `P̄_ij = 1` for a correctly-ordered ground-truth pair, this simplifies to `L = -log(P_ij)`: the loss is small when the model confidently scores `i` above `j`, and large when it doesn't.
+Since $\mathbf{P}̄_ij = 1$ for a correctly-ordered ground-truth pair, this simplifies to $\mathbf{L} = -\log (P_{ij})$: the loss is small when the model confidently scores `i` above `j`, and large when it doesn't.
 
-**Step 3: Concrete numbers, model doing well.** Document `i` (truly more relevant) gets score `s_i = 1.5`, document `j` gets score `s_j = 0.5`.
+**Step 3: Concrete numbers, model doing well.** Document `i` (truly more relevant) gets score $s_i = 1.5$, document `j` gets score $s_j = 0.5$.
 
-- `s_i - s_j = 1.0`.
-- `P_ij = 1/(1+exp(-1.0)) = 0.7311`.
-- `L = -log(0.7311) = 0.3133`.
+- $s_i - s_j = 1.0$.
+- $P_{ij} = 1/(1+\exp (-1.0)) = 0.7311$.
+- $\mathbf{L} = -\log (0.7311) = 0.3133$.
 
-**Step 4: The gradient.** The standard RankNet result for this loss with respect to each score is `∂L/∂s_i = -(P̄_ij - P_ij)` and `∂L/∂s_j = +(P̄_ij - P_ij)`. With `P̄_ij = 1` and `P_ij = 0.7311`:
+**Step 4: The gradient.** The standard RankNet result for this loss with respect to each score is $\partial \mathbf{L}/\partial s_i = -(\mathbf{P}̄_ij - P_{ij})$ and $\partial \mathbf{L}/\partial s_j = +(\mathbf{P}̄_ij - P_{ij})$. With $\mathbf{P}̄_ij = 1$ and $P_{ij} = 0.7311$:
 
-- `∂L/∂s_i = -(1 - 0.7311) = -0.2689`.
-- `∂L/∂s_j = +(1 - 0.7311) = +0.2689`.
+- $\partial \mathbf{L}/\partial s_i = -(1 - 0.7311) = -0.2689$.
+- $\partial \mathbf{L}/\partial s_j = +(1 - 0.7311) = +0.2689$.
 
-Reading the signs: the gradient pushes `s_i` to *increase* (negative gradient means gradient descent increases it) and `s_j` to *decrease* — exactly the direction that would widen the score gap and make the model more confident in the correct order.
+Reading the signs: the gradient pushes $s_i$ to *increase* (negative gradient means gradient descent increases it) and $s_j$ to *decrease* — exactly the direction that would widen the score gap and make the model more confident in the correct order.
 
-**Step 5: Concrete numbers, model doing badly (for contrast).** Now suppose the model has the scores backwards: `s_i = 0.5`, `s_j = 1.5` (the truly-more-relevant document scored *lower*).
+**Step 5: Concrete numbers, model doing badly (for contrast).** Now suppose the model has the scores backwards: $s_i = 0.5$, $s_j = 1.5$ (the truly-more-relevant document scored *lower*).
 
-- `s_i - s_j = -1.0`.
-- `P_ij = 1/(1+exp(1.0)) = 0.2689`.
-- `L = -log(0.2689) = 1.3133`.
+- $s_i - s_j = -1.0$.
+- $P_{ij} = 1/(1+\exp (1.0)) = 0.2689$.
+- $\mathbf{L} = -\log (0.2689) = 1.3133$.
 
-**Step 6: Compare.** The loss more than quadruples (`0.3133 → 1.3133`) when the model gets the order backwards versus when it gets it right with the same magnitude of score gap — exactly the intended behavior of a ranking loss: it penalizes getting relative order wrong, regardless of what the absolute score values are, which a pointwise regression loss on absolute scores would not directly capture.
+**Step 6: Compare.** The loss more than quadruples ($0.3133 \rightarrow  1.3133$) when the model gets the order backwards versus when it gets it right with the same magnitude of score gap — exactly the intended behavior of a ranking loss: it penalizes getting relative order wrong, regardless of what the absolute score values are, which a pointwise regression loss on absolute scores would not directly capture.
 
 ### NDCG, Derived and Worked Step by Step
 
-**Step 1: Discounted Cumulative Gain (DCG).** Given a ranked list of items with relevance labels `rel_1, rel_2, ..., rel_n` (in the order the system actually returned them, position 1 first), DCG rewards relevant items but discounts them logarithmically by position, so a highly relevant item buried at position 10 contributes much less than the same item at position 1:
+**Step 1: Discounted Cumulative Gain (DCG).** Given a ranked list of items with relevance labels $rel_1, rel_2, ..., rel_n$ (in the order the system actually returned them, position 1 first), DCG rewards relevant items but discounts them logarithmically by position, so a highly relevant item buried at position 10 contributes much less than the same item at position 1:
 
 ```
 DCG = Σ_{k=1}^{n} rel_k / log2(k + 1)
 ```
 
-(the `+1` inside the log ensures position 1's denominator is `log2(2) = 1`, not `log2(1) = 0`, which would divide by zero).
+(the $+1$ inside the log ensures position 1's denominator is $log2(2) = 1$, not $log2(1) = 0$, which would divide by zero).
 
 **Step 2: Worked example — a 5-document ranked list** with relevance labels `[3, 2, 3, 0, 1]` in returned-rank order (position 1 has relevance 3, position 2 has relevance 2, and so on):
 
-| position `k` | relevance | `log2(k+1)` | term = `rel/log2(k+1)` |
+| position `k` | relevance | $log2(k+1)$ | term = $rel/log2(k+1)$ |
 |---|---|---|---|
-| 1 | 3 | `log2(2)=1.0000` | `3.0000` |
-| 2 | 2 | `log2(3)=1.5850` | `1.2619` |
-| 3 | 3 | `log2(4)=2.0000` | `1.5000` |
-| 4 | 0 | `log2(5)=2.3219` | `0.0000` |
-| 5 | 1 | `log2(6)=2.5850` | `0.3869` |
+| 1 | 3 | $log2(2)=1.0000$ | `3.0000` |
+| 2 | 2 | $log2(3)=1.5850$ | `1.2619` |
+| 3 | 3 | $log2(4)=2.0000$ | `1.5000` |
+| 4 | 0 | $log2(5)=2.3219$ | `0.0000` |
+| 5 | 1 | $log2(6)=2.5850$ | `0.3869` |
 
-`DCG = 3.0000 + 1.2619 + 1.5000 + 0.0000 + 0.3869 = 6.1487`.
+$DCG = 3.0000 + 1.2619 + 1.5000 + 0.0000 + 0.3869 = 6.1487$.
 
 **Step 3: Ideal DCG (IDCG).** DCG on its own is not comparable across queries with different numbers of relevant items — a query with many highly relevant documents will naturally have a higher DCG than one with few, regardless of how good the ranking is. **IDCG** fixes this by computing DCG on the *best possible* ordering of the *same* relevance labels — i.e., sort the labels in descending order and compute DCG on that: sorting `[3, 2, 3, 0, 1]` descending gives `[3, 3, 2, 1, 0]`.
 
@@ -95,7 +95,7 @@ DCG = Σ_{k=1}^{n} rel_k / log2(k + 1)
 | 4 | 1 | `0.4307` |
 | 5 | 0 | `0.0000` |
 
-`IDCG = 3.0000 + 1.8928 + 1.0000 + 0.4307 + 0.0000 = 6.3235`.
+$IDCG = 3.0000 + 1.8928 + 1.0000 + 0.4307 + 0.0000 = 6.3235$.
 
 **Step 4: NDCG — the ratio.**
 
@@ -127,7 +127,7 @@ Applying [Chapter 1](01-ml-system-design-fundamentals.md)'s five-step template t
 
 **Step 3: Model choice.** The retrieval-then-ranking architecture derived above applies directly: a cheap **retrieval** stage narrows tens of millions of products down to a shortlist using a combination of an inverted-index lexical match (classic keyword search) and an embedding-based ANN lookup (to catch semantically related products the lexical match misses, e.g. "earbuds" matching a listing titled "in-ear headphones"), and a **ranking** stage scores that shortlist with a model taking richer, per-candidate features. Given the graded relevance labels from Step 2 and the abundant query-product interaction volume at this scale, a **pairwise** learning-to-rank model (this chapter's `xgboost` `rank:pairwise` Library Implementation is a direct fit) is the natural production choice — the same pointwise/pairwise/listwise tradeoff named earlier in this chapter, resolved here the same way as the chapter's own stated default: pairwise as the common production middle ground.
 
-**Step 4: Evaluation metrics.** Offline: **NDCG** on held-out query result lists is the primary metric, since it directly rewards correct *ordering* of graded relevance labels rather than just retrieving the right set of products anywhere in the list. Concretely, for a held-out query with returned relevance labels `[2, 3, 0, 1, 2]` (a customer clicked-and-bought the item at position 2, but the ranker placed a similarly relevant item first): `DCG = 5.0972`, `IDCG = 5.6925` (the ideal order `[3, 2, 2, 1, 0]`), giving `NDCG = DCG / IDCG ≈ 0.8954` — a decent but clearly improvable ranking, since the top-relevance item is one position away from where it should be. Online: an A/B test on the actual business metric from Step 1 (search conversion rate), plus a secondary check for **zero-result-rate** (queries returning nothing), since an offline NDCG computed only over queries that *did* return results cannot see a ranking model that has quietly started returning empty result sets for a growing share of long-tail queries.
+**Step 4: Evaluation metrics.** Offline: **NDCG** on held-out query result lists is the primary metric, since it directly rewards correct *ordering* of graded relevance labels rather than just retrieving the right set of products anywhere in the list. Concretely, for a held-out query with returned relevance labels `[2, 3, 0, 1, 2]` (a customer clicked-and-bought the item at position 2, but the ranker placed a similarly relevant item first): `DCG = 5.0972`, `IDCG = 5.6925` (the ideal order `[3, 2, 2, 1, 0]`), giving $NDCG = DCG / IDCG \approx  0.8954$ — a decent but clearly improvable ranking, since the top-relevance item is one position away from where it should be. Online: an A/B test on the actual business metric from Step 1 (search conversion rate), plus a secondary check for **zero-result-rate** (queries returning nothing), since an offline NDCG computed only over queries that *did* return results cannot see a ranking model that has quietly started returning empty result sets for a growing share of long-tail queries.
 
 **Step 5: Serving and monitoring.** Product and query embeddings for the ANN retrieval stage are precomputed and refreshed on a batch cadence ([Chapter 4](04-feature-stores-and-data-at-scale.md)), the same pattern [Chapter 2](02-recommendation-systems.md)'s candidate-generation stage uses; the ranking stage runs at request time only on the retrieval shortlist, keeping a full catalog scan off the critical path — concretely, scoring all 50 million products at this chapter's assumed 1ms-per-item cross-encoder cost would take about 13.9 hours, while scoring a 500-item shortlist at the same per-item cost takes 500ms, which is the entire reason the two-stage split exists. Monitor for **query drift** (new, previously-unseen query patterns, e.g. a sudden trending product category) degrading retrieval recall, and for ranking regressions on the long tail specifically, which an aggregate NDCG averaged mostly over popular, well-served queries can hide.
 
@@ -248,7 +248,7 @@ P_ij=0.7311  loss=0.3133  dL/ds_i=-0.2689  dL/ds_j=0.2689
 P_ij=0.2689  loss=1.3133  dL/ds_i=-0.7311  dL/ds_j=0.7311
 ```
 
-Every number matches the hand derivation: `DCG=6.1487`, `IDCG=6.3235`, `NDCG=0.9724`, and the correct-order loss `0.3133` versus the backwards-order loss `1.3133`. The gradients are worth reading carefully rather than assuming a sign flip: in **both** cases `dL/ds_i` is negative and `dL/ds_j` is positive, meaning gradient descent always pushes `s_i` up and `s_j` down — the direction that moves toward the target ordering `P̄_ij = 1` regardless of where the model currently stands. What changes between the two cases is *magnitude*, not direction: the backwards-order gradient (`±0.7311`) is nearly three times larger than the correct-order gradient (`±0.2689`), because `target - P_ij` is much larger when the model is further from being correct. This is exactly the intended behavior of a loss gradient: apply a bigger correction when the model is more wrong, and a smaller correction (but never zero, and never the wrong direction) when it is already mostly right.
+Every number matches the hand derivation: `DCG=6.1487`, `IDCG=6.3235`, `NDCG=0.9724`, and the correct-order loss `0.3133` versus the backwards-order loss `1.3133`. The gradients are worth reading carefully rather than assuming a sign flip: in **both** cases $dL/ds_i$ is negative and $dL/ds_j$ is positive, meaning gradient descent always pushes $s_i$ up and $s_j$ down — the direction that moves toward the target ordering $\mathbf{P}̄_ij = 1$ regardless of where the model currently stands. What changes between the two cases is *magnitude*, not direction: the backwards-order gradient (`±0.7311`) is nearly three times larger than the correct-order gradient (`±0.2689`), because $target - P_{ij}$ is much larger when the model is further from being correct. This is exactly the intended behavior of a loss gradient: apply a bigger correction when the model is more wrong, and a smaller correction (but never zero, and never the wrong direction) when it is already mostly right.
 
 ## Library Implementation
 
@@ -306,7 +306,7 @@ true relevance in that order: [3 2 2 1 0]
 DCG of predicted ranking: 5.692536065216308  IDCG: 5.692536065216308  NDCG: 1.0
 ```
 
-After just 20 boosting rounds on this tiny 5-document, single-query toy dataset, the model's predicted score order (`A, C, B, D, E`) reproduces the *ideal* relevance order `[3, 2, 2, 1, 0]` exactly, giving `NDCG = 1.0`. This is an easy dataset by design — the two features were constructed to correlate cleanly with relevance specifically so the result is legible — but it demonstrates the mechanics correctly: `rank:pairwise` trains a boosted-tree model using exactly the pairwise comparison idea derived by hand above, generalized to many pairs within a query group and combined across many trees, and `set_group` is what tells `xgboost` which rows belong to the same query so it only forms pairs *within* a group, never across two unrelated queries.
+After just 20 boosting rounds on this tiny 5-document, single-query toy dataset, the model's predicted score order (`A, C, B, D, E`) reproduces the *ideal* relevance order `[3, 2, 2, 1, 0]` exactly, giving `NDCG = 1.0`. This is an easy dataset by design — the two features were constructed to correlate cleanly with relevance specifically so the result is legible — but it demonstrates the mechanics correctly: `rank:pairwise` trains a boosted-tree model using exactly the pairwise comparison idea derived by hand above, generalized to many pairs within a query group and combined across many trees, and $set_{group}$ is what tells `xgboost` which rows belong to the same query so it only forms pairs *within* a group, never across two unrelated queries.
 
 ## Exercises
 
@@ -314,14 +314,14 @@ After just 20 boosting rounds on this tiny 5-document, single-query toy dataset,
 
    **Answer.**
 
-   | position `k` | relevance | `log2(k+1)` | term |
+   | position `k` | relevance | $log2(k+1)$ | term |
    |---|---|---|---|
    | 1 | 2 | 1.0000 | 2.0000 |
    | 2 | 3 | 1.5850 | 1.8928 |
    | 3 | 1 | 2.0000 | 0.5000 |
    | 4 | 0 | 2.3219 | 0.0000 |
 
-   `DCG = 2.0000 + 1.8928 + 0.5000 + 0.0000 = 4.3928`.
+   $DCG = 2.0000 + 1.8928 + 0.5000 + 0.0000 = 4.3928$.
 
    Ideal order (sorted descending): `[3, 2, 1, 0]`.
 
@@ -332,9 +332,9 @@ After just 20 boosting rounds on this tiny 5-document, single-query toy dataset,
    | 3 | 1 | 0.5000 |
    | 4 | 0 | 0.0000 |
 
-   `IDCG = 3.0000 + 1.2619 + 0.5000 + 0.0000 = 4.7619`.
+   $IDCG = 3.0000 + 1.2619 + 0.5000 + 0.0000 = 4.7619$.
 
-   `NDCG = 4.3928 / 4.7619 ≈ 0.9225`.
+   $NDCG = 4.3928 / 4.7619 \approx  0.9225$.
 
    (Verified numerically: `DCG=4.392789`, `IDCG=4.761860`, `NDCG=0.922495`.) The ranking is good but not ideal — the most relevant document (`rel=3`) is at position 2 instead of position 1, costing some gain relative to the best possible order.
 
@@ -342,9 +342,9 @@ After just 20 boosting rounds on this tiny 5-document, single-query toy dataset,
 
    **Answer.** A **listwise** loss (or a listwise-flavored method like LambdaMART, which uses pairwise comparisons but reweights them by the actual NDCG impact of swapping each pair) is the most metric-aligned choice, since it optimizes something close to the list-level metric (NDCG) the business actually cares about, rather than a proxy (pointwise absolute-score accuracy) or a pairwise proxy that ignores position-dependent gain. The tradeoff: listwise losses are more complex to implement and tune, typically need more careful engineering (computing list-level statistics per query, handling variable-length lists), and give diminishing extra benefit over pairwise methods once there is enough training data — pointwise is trivially simple to implement but does not directly target ranking order at all, making it the weakest metric-alignment choice of the three despite its simplicity.
 
-3. **Why the `+1` inside `log2(k+1)`?** Explain why the DCG formula uses `log2(k+1)` rather than `log2(k)` for the discount at position `k`.
+3. **Why the $+1$ inside $log2(k+1)$?** Explain why the DCG formula uses $log2(k+1)$ rather than $log2(k)$ for the discount at position `k`.
 
-   **Answer.** Position `k` is 1-indexed (the first, top position is `k=1`). If the discount were `log2(k)`, position 1 would divide by `log2(1) = 0`, an undefined (infinite) discount term. Using `log2(k+1)` shifts the discount so position 1 gets `log2(2) = 1` (no discount at all — the highest possible weight), and later positions get progressively larger denominators (`log2(3), log2(4), ...`), producing the intended smoothly decreasing weight as position gets worse, without ever dividing by zero.
+   **Answer.** Position `k` is 1-indexed (the first, top position is `k=1`). If the discount were $log2(k)$, position 1 would divide by $log2(1) = 0$, an undefined (infinite) discount term. Using $log2(k+1)$ shifts the discount so position 1 gets $log2(2) = 1$ (no discount at all — the highest possible weight), and later positions get progressively larger denominators ($log2(3), log2(4), ...$), producing the intended smoothly decreasing weight as position gets worse, without ever dividing by zero.
 
 4. **Coding exercise.** Using this chapter's `dcg`/`ndcg` functions (or your own reimplementation), compute NDCG for two candidate rankings of the same 4 documents with true relevance labels `{doc1: 3, doc2: 2, doc3: 1, doc4: 0}`: ranking A returns `[doc1, doc2, doc3, doc4]` (already the ideal order) and ranking B returns `[doc2, doc1, doc4, doc3]`. Show your code and output, and explain which ranking is better and by how much.
 
@@ -382,17 +382,17 @@ After just 20 boosting rounds on this tiny 5-document, single-query toy dataset,
    ranking B relevances: [2, 3, 0, 1] NDCG: 0.9224945116765986
    ```
 
-   Ranking A is already the ideal order (`[3,2,1,0]` sorted descending), so its `DCG` equals its own `IDCG` and `NDCG = 1.0` exactly. Ranking B swaps the top two documents (`doc2` before `doc1`) and swaps the bottom two (`doc4` before `doc3`), giving `NDCG ≈ 0.9225` — worse, but not dramatically so, because the top-two swap only exchanges relevance `3` and `2` (a small position-weighted loss, since both are still near the top where discounts are mild) and the bottom-two swap exchanges relevance `1` and `0` at positions where the logarithmic discount is already large, so the relative cost of getting the tail wrong is small. Ranking A is better by `1.0 - 0.9225 = 0.0775` NDCG points.
+   Ranking A is already the ideal order (`[3,2,1,0]` sorted descending), so its `DCG` equals its own `IDCG` and `NDCG = 1.0` exactly. Ranking B swaps the top two documents (`doc2` before `doc1`) and swaps the bottom two (`doc4` before `doc3`), giving $NDCG \approx  0.9225$ — worse, but not dramatically so, because the top-two swap only exchanges relevance `3` and `2` (a small position-weighted loss, since both are still near the top where discounts are mild) and the bottom-two swap exchanges relevance `1` and `0` at positions where the logarithmic discount is already large, so the relative cost of getting the tail wrong is small. Ranking A is better by $1.0 - 0.9225 = 0.0775$ NDCG points.
 
 ## Key Takeaways
 
 - **Retrieval-then-ranking** splits a ranking problem into a cheap stage that narrows a huge catalog to a shortlist, and an expensive stage that precisely orders that shortlist — the standard architecture for search, feeds, ads, and recommendations at scale.
 - **Pointwise, pairwise, and listwise** losses represent increasing alignment with the true ranking objective at increasing implementation complexity; pairwise (e.g., a RankNet-style loss) is the common production middle ground.
-- The **pairwise ranking loss**, `L = -log(σ(s_i - s_j))` for a pair where `i` should outrank `j`, penalizes backwards orderings much more heavily than correct ones at the same score-gap magnitude — verified directly: `0.3133` for a correct order vs. `1.3133` for the same gap reversed.
+- The **pairwise ranking loss**, $\mathbf{L} = -\log (\sigma (s_i - s_j))$ for a pair where `i` should outrank `j`, penalizes backwards orderings much more heavily than correct ones at the same score-gap magnitude — verified directly: `0.3133` for a correct order vs. `1.3133` for the same gap reversed.
 - **NDCG = DCG / IDCG** normalizes a ranking's position-discounted gain against the best achievable gain for the same relevance labels, making it comparable across queries with different numbers of relevant results; worked example gave `DCG=6.1487`, `IDCG=6.3235`, `NDCG=0.9724`.
 - **Approximate nearest neighbor (ANN) search** (graph-based methods like HNSW, quantization methods like product quantization, or LSH) makes embedding-based retrieval computationally viable at billion-item scale by trading a small amount of exactness for a large speedup.
-- `xgboost`'s `rank:pairwise` objective, verified on a tiny toy dataset, learned a scoring function that reproduced the ideal relevance order exactly (`NDCG=1.0`) after only 20 boosting rounds, and `set_group` is the mechanism that keeps pairwise comparisons confined within a single query.
-- The **e-commerce product search** system worked through [Chapter 1](01-ml-system-design-fundamentals.md)'s five-step template used this chapter's retrieval-then-ranking architecture and a pairwise learning-to-rank model, evaluated primarily by NDCG (`≈0.8954` on the worked held-out example).
+- `xgboost`'s `rank:pairwise` objective, verified on a tiny toy dataset, learned a scoring function that reproduced the ideal relevance order exactly (`NDCG=1.0`) after only 20 boosting rounds, and $set_{group}$ is the mechanism that keeps pairwise comparisons confined within a single query.
+- The **e-commerce product search** system worked through [Chapter 1](01-ml-system-design-fundamentals.md)'s five-step template used this chapter's retrieval-then-ranking architecture and a pairwise learning-to-rank model, evaluated primarily by NDCG ($\approx 0.8954$ on the worked held-out example).
 
 ## Further Reading
 

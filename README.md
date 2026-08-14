@@ -1,6 +1,6 @@
 # Machine Learning: From First Principles to LLMs
 
-A self-contained, job-readiness-grade machine learning book — from math foundations through classical ML, deep learning, large language models, and ML systems/interview preparation. No prior math background assumed. See `docs/superpowers/specs/2026-08-08-ml-book-design.md` for the full design.
+A self-contained, job-readiness-grade machine learning book — from math foundations through classical ML, deep learning, large language models, and ML systems/interview preparation. No prior math background assumed. See $docs/superpowers/specs/2026-08-08-ml-book-design.md$ for the full design.
 
 ## How to Use This Book
 

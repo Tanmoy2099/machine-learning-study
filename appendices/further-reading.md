@@ -16,7 +16,7 @@ A consolidated list of the "Further Reading" entries already placed at the end o
 - MIT OpenCourseWare 18.01 and 18.02 — free lecture videos and problem sets covering this material.
 - 3Blue1Brown, *Essence of Calculus* — an animated series building visual intuition for the derivative and the chain rule.
 - Goodfellow, Bengio, and Courville, *Deep Learning*, Chapter 6.5 ("Back-Propagation and Other Differentiation Algorithms") — the chain rule scaled up to full computational graphs.
-- The PyTorch autograd tutorial (pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html) — how `requires_grad` and `.backward()` implement the chain rule on real tensors.
+- The PyTorch autograd tutorial (pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html) — how $requires_{grad}$ and `.backward()` implement the chain rule on real tensors.
 
 ### Probability and Statistics
 - Joseph Blitzstein and Jessica Hwang, *Introduction to Probability* — the clearest modern first course, with Harvard Stat 110 lecture videos.
@@ -142,7 +142,7 @@ A consolidated list of the "Further Reading" entries already placed at the end o
 - Jolliffe, *Principal Component Analysis* (2nd ed.); Jolliffe and Cadima, "Principal component analysis: a review and recent developments" (2016).
 - Trefethen and Bau, *Numerical Linear Algebra*, Lectures 4–5 and 31.
 - van der Maaten and Hinton, "Visualizing Data using t-SNE" (JMLR, 2008); Wattenberg, Viégas, and Johnson, "How to Use t-SNE Effectively" (Distill, 2016).
-- McInnes, Healy, and Melville, "UMAP: Uniform Manifold Approximation and Projection" (2018) and the `umap-learn` documentation.
+- McInnes, Healy, and Melville, "UMAP: Uniform Manifold Approximation and Projection" (2018) and the $umap-learn$ documentation.
 - The scikit-learn User Guide, sections 2.5 ("Decomposing signals in components") and 2.2 ("Manifold learning").
 - Turk and Pentland, "Eigenfaces for Recognition" (1991).
 - Dasgupta and Gupta, "An Elementary Proof of a Theorem of Johnson and Lindenstrauss" (2003).
@@ -304,7 +304,7 @@ A consolidated list of the "Further Reading" entries already placed at the end o
 - Pope et al., "Efficiently Scaling Transformer Inference" (2022).
 - Dettmers et al., "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale" (NeurIPS, 2022).
 - Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention" (vLLM paper, SOSP 2023).
-- Hugging Face `transformers` documentation on `generate()` and `use_cache`.
+- Hugging Face `transformers` documentation on `generate()` and $use_{cache}$.
 - This book's [GPT Architecture Deep Dive](../06-large-language-models/03-gpt-architecture-deep-dive.md) chapter.
 
 ## Part 7: Practical ML Engineering
@@ -357,7 +357,7 @@ A consolidated list of the "Further Reading" entries already placed at the end o
 ### Feature Stores and Data at Scale
 - The Feast documentation ("What is a Feature Store").
 - Uber Engineering, "Michelangelo: Uber's Machine Learning Platform".
-- The `pandas.merge_asof` documentation.
+- The $pandas.merge_{asof}$ documentation.
 - This book's [Data Pipelines and Feature Engineering](../07-practical-ml-engineering/01-data-pipelines-and-feature-engineering.md) chapter.
 - Chip Huyen, *Designing Machine Learning Systems*, Chapter 6.
 

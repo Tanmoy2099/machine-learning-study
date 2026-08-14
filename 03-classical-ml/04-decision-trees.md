@@ -28,25 +28,25 @@ The tree then chooses the split that produces the biggest drop in impurity — t
 
 ### Entropy
 
-**Entropy** measures how surprising or unpredictable a node's labels are, in bits. For a node `S` whose examples fall into classes with proportions `p₁, ..., p_C`:
+**Entropy** measures how surprising or unpredictable a node's labels are, in bits. For a node `S` whose examples fall into classes with proportions $p₁, ..., p_C$:
 
 ```
 H(S) = − Σᵢ pᵢ log₂(pᵢ)
 ```
 
-with the convention that `0 log₂ 0 = 0` (a class that never occurs contributes nothing).
+with the convention that $0 log₂ 0 = 0$ (a class that never occurs contributes nothing).
 
-**Reading the formula.** `log₂(pᵢ)` is negative for any probability below 1, so the leading minus sign makes `H` non-negative. `−log₂(pᵢ)` is the "surprise" of seeing class `i`: a class with probability 1 has surprise `−log₂(1) = 0` (no information in a certainty), and a class with probability 1/8 has surprise 3 bits. Entropy is the *average* surprise, weighted by how often each class occurs. The units are bits because the log is base 2: entropy is literally the average number of yes/no questions needed to identify an example's class.
+**Reading the formula.** $log₂(pᵢ)$ is negative for any probability below 1, so the leading minus sign makes `H` non-negative. $-log₂(pᵢ)$ is the "surprise" of seeing class `i`: a class with probability 1 has surprise $-log₂(1) = 0$ (no information in a certainty), and a class with probability 1/8 has surprise 3 bits. Entropy is the *average* surprise, weighted by how often each class occurs. The units are bits because the log is base 2: entropy is literally the average number of yes/no questions needed to identify an example's class.
 
 **Worked example: entropy of a 9-Yes, 5-No node.** This is the root of the dataset used throughout the chapter.
 
-**Step 1: compute the class proportions.** `p(Yes) = 9/14 = 0.642857` and `p(No) = 5/14 = 0.357143`.
+**Step 1: compute the class proportions.** $p(Yes) = 9/14 = 0.642857$ and $p(No) = 5/14 = 0.357143$.
 
-**Step 2: compute each log.** `log₂(0.642857) = −0.637429` and `log₂(0.357143) = −1.485427`. (Recall `log₂(u) = ln(u)/ln(2)`; `ln(0.642857) = −0.441833` and `0.441833/0.693147 = 0.637429`.)
+**Step 2: compute each log.** $log₂(0.642857) = -0.637429$ and $log₂(0.357143) = -1.485427$. (Recall $log₂(\mathbf{u}) = ln(\mathbf{u})/ln(2)$; $ln(0.642857) = -0.441833$ and $0.441833/0.693147 = 0.637429$.)
 
-**Step 3: multiply each probability by its log.** `0.642857 × (−0.637429) = −0.409776` and `0.357143 × (−1.485427) = −0.530510`.
+**Step 3: multiply each probability by its log.** $0.642857 \times  (-0.637429) = -0.409776$ and $0.357143 \times  (-1.485427) = -0.530510$.
 
-**Step 4: sum and negate.** `−(−0.409776 − 0.530510) = 0.940286`, which rounds to **H = 0.9403 bits**.
+**Step 4: sum and negate.** $-(-0.409776 - 0.530510) = 0.940286$, which rounds to **H = 0.9403 bits**.
 
 **Step 5: sanity-check the magnitude.** The maximum possible entropy for two classes is 1 bit (at a 50/50 split), and the minimum is 0 (a pure node). 0.9403 is close to 1, so this node is nearly as mixed as it could be — which is exactly right for 9 versus 5.
 
@@ -66,15 +66,15 @@ It is a symmetric arch: zero at both pure ends, maximal at 0.5, and — importan
 G(S) = 1 − Σᵢ pᵢ²
 ```
 
-**Reading the formula.** `Σpᵢ²` is the probability that two examples drawn at random (with replacement) from the node have the *same* class. So `G` is the probability they differ — the chance you would mislabel a random example if you guessed by drawing another random example's label. Zero for a pure node, maximal at a balanced one.
+**Reading the formula.** $\sum pᵢ²$ is the probability that two examples drawn at random (with replacement) from the node have the *same* class. So `G` is the probability they differ — the chance you would mislabel a random example if you guessed by drawing another random example's label. Zero for a pure node, maximal at a balanced one.
 
 **Worked example: Gini of the same 9-Yes, 5-No node.**
 
-**Step 1: square each proportion.** `(9/14)² = 0.642857² = 0.413265` and `(5/14)² = 0.357143² = 0.127551`.
+**Step 1: square each proportion.** $(9/14)² = 0.642857² = 0.413265$ and $(5/14)² = 0.357143² = 0.127551$.
 
-**Step 2: sum them.** `0.413265 + 0.127551 = 0.540816`.
+**Step 2: sum them.** $0.413265 + 0.127551 = 0.540816$.
 
-**Step 3: subtract from 1.** `1 − 0.540816 = 0.459184`, so **G = 0.4592**.
+**Step 3: subtract from 1.** $1 - 0.540816 = 0.459184$, so **G = 0.4592**.
 
 Compare against the same node's entropy of 0.9403. The two are on different scales — for two classes, entropy maxes at 1 and Gini at 0.5 — but they order splits almost identically:
 
@@ -87,13 +87,13 @@ Compare against the same node's entropy of 0.9403. The two are on different scal
 
 ### Information Gain
 
-A split is judged by how much impurity it removes. Splitting node `S` on feature `A` produces children `S_v`, one per value `v` of `A`. The **information gain** is the parent's impurity minus the *size-weighted average* of the children's:
+A split is judged by how much impurity it removes. Splitting node `S` on feature `A` produces children $S_v$, one per value `v` of `A`. The **information gain** is the parent's impurity minus the *size-weighted average* of the children's:
 
 ```
 IG(S, A) = H(S) − Σ_v (|S_v|/|S|) · H(S_v)
 ```
 
-The size weighting is essential: a split that isolates one example into a pure leaf and leaves the other thirteen untouched should not score well, and weighting by `|S_v|/|S|` ensures that tiny children contribute little. (Substituting `G` for `H` gives "Gini gain"; the structure is identical.)
+The size weighting is essential: a split that isolates one example into a pure leaf and leaves the other thirteen untouched should not score well, and weighting by $|S_v|/|\mathbf{S}|$ ensures that tiny children contribute little. (Substituting `G` for `H` gives "Gini gain"; the structure is identical.)
 
 **The whole training algorithm, in five lines:**
 
@@ -128,7 +128,7 @@ Fourteen days of weather, and whether tennis was played.
 | 13 | Overcast | Hot | Normal | Weak | Yes |
 | 14 | Rain | Mild | High | Strong | No |
 
-**Step 1: the parent's entropy.** 9 Yes, 5 No, computed above: `H(S) = 0.9403`.
+**Step 1: the parent's entropy.** 9 Yes, 5 No, computed above: $\mathbf{H}(\mathbf{S}) = 0.9403$.
 
 **Step 2: split on Outlook and count each child.**
 
@@ -138,11 +138,11 @@ Fourteen days of weather, and whether tennis was played.
 
 **Step 3: entropy of each child.**
 
-- Overcast is **pure**: `p(Yes) = 1`, so `H = −1·log₂(1) = 0.0000`. Once you know it is overcast, there is nothing left to ask.
-- Rain: `p(Yes) = 3/5 = 0.6`, `p(No) = 0.4`. `H = −(0.6 log₂0.6 + 0.4 log₂0.4) = −(0.6(−0.736966) + 0.4(−1.321928)) = 0.442180 + 0.528771 = 0.9710`.
+- Overcast is **pure**: $p(Yes) = 1$, so $\mathbf{H} = -1\cdot log₂(1) = 0.0000$. Once you know it is overcast, there is nothing left to ask.
+- Rain: $p(Yes) = 3/5 = 0.6$, $p(No) = 0.4$. $\mathbf{H} = -(0.6 log₂0.6 + 0.4 log₂0.4) = -(0.6(-0.736966) + 0.4(-1.321928)) = 0.442180 + 0.528771 = 0.9710$.
 - Sunny: 2 Yes, 3 No — the same proportions mirrored, so the same value, `H = 0.9710`.
 
-**Step 4: weight by child size and sum.** The weights are the child sizes over 14: `4/14 = 0.285714` for Overcast and `5/14 = 0.357143` for each of Rain and Sunny.
+**Step 4: weight by child size and sum.** The weights are the child sizes over 14: $4/14 = 0.285714$ for Overcast and $5/14 = 0.357143$ for each of Rain and Sunny.
 
 ```
 (4/14)(0.000000) = 0.000000
@@ -154,7 +154,7 @@ weighted average =  0.693536
 
 So the weighted child entropy is **0.6935 bits**. Note that Overcast contributes nothing at all, because a pure node has zero entropy no matter how many examples it holds.
 
-**Step 5: subtract from the parent.** `IG(S, Outlook) = 0.940286 − 0.693536 = 0.246750`, i.e. **0.2467 bits**.
+**Step 5: subtract from the parent.** $IG(\mathbf{S}, Outlook) = 0.940286 - 0.693536 = 0.246750$, i.e. **0.2467 bits**.
 
 **Step 6: repeat for all four features.** The same procedure applied to Temperature, Humidity and Wind gives:
 
@@ -169,9 +169,9 @@ So the weighted child entropy is **0.6935 bits**. Note that Overcast contributes
 
 **Step 8: recurse into the Sunny child.** Five days (1, 2, 8, 9, 11), 2 Yes and 3 No, so `H = 0.9710`. Outlook is used up. Evaluate the remaining three:
 
-- **Humidity**: High → days 1, 2, 8, all No (`H = 0`); Normal → days 9, 11, both Yes (`H = 0`). Weighted entropy `= 0`. Gain `= 0.9710 − 0 = 0.9710`. **A perfect split.**
-- **Temperature**: Hot → 2 No (`H = 0`); Cool → 1 Yes (`H = 0`); Mild → 1 Yes, 1 No (`H = 1`). Weighted `= (2/5)(0) + (1/5)(0) + (2/5)(1) = 0.4`. Gain `= 0.5710`.
-- **Wind**: Weak → 1 Yes, 2 No (`H = 0.9183`); Strong → 1 Yes, 1 No (`H = 1`). Weighted `= (3/5)(0.9183) + (2/5)(1) = 0.5510 + 0.4 = 0.9510`. Gain `= 0.0200`.
+- **Humidity**: High → days 1, 2, 8, all No (`H = 0`); Normal → days 9, 11, both Yes (`H = 0`). Weighted entropy $= 0$. Gain $= 0.9710 - 0 = 0.9710$. **A perfect split.**
+- **Temperature**: Hot → 2 No (`H = 0`); Cool → 1 Yes (`H = 0`); Mild → 1 Yes, 1 No (`H = 1`). Weighted $= (2/5)(0) + (1/5)(0) + (2/5)(1) = 0.4$. Gain $= 0.5710$.
+- **Wind**: Weak → 1 Yes, 2 No (`H = 0.9183`); Strong → 1 Yes, 1 No (`H = 1`). Weighted $= (3/5)(0.9183) + (2/5)(1) = 0.5510 + 0.4 = 0.9510$. Gain $= 0.0200$.
 
 Humidity wins outright, and both its children are pure, so that branch is finished.
 
@@ -210,11 +210,11 @@ Note also the ceiling: with 10% of labels flipped, no model can exceed about 0.9
 
 **The knobs that stop it**, all available in scikit-learn:
 
-- **`max_depth`** — the bluntest and most effective. Caps how many questions can be chained. Start here.
-- **`min_samples_leaf`** — refuses to create a leaf with fewer than `m` examples, which directly prevents one-example-per-leaf memorization. In the same experiment: `min_samples_leaf=1` gave train 1.0000 / test 0.7450 with 87 leaves, while `min_samples_leaf=20` gave train 0.8500 / **test 0.8300** with 14 leaves — the same test score as the tuned depth, from a completely different constraint.
-- **`min_samples_split`** — refuses to split a node with too few examples. Similar effect, applied one level earlier.
-- **`max_leaf_nodes`** — a direct budget on model size, grown best-first.
-- **`ccp_alpha`** — cost-complexity (post-)pruning: grow the full tree, then remove subtrees whose contribution does not justify their size. Principled, and often better than pre-pruning by depth, because a split that looks useless can enable a great one below it — something `max_depth` can never discover.
+- **$max_{depth}$** — the bluntest and most effective. Caps how many questions can be chained. Start here.
+- **$min_{samples}_leaf$** — refuses to create a leaf with fewer than `m` examples, which directly prevents one-example-per-leaf memorization. In the same experiment: $min_{samples}_leaf=1$ gave train 1.0000 / test 0.7450 with 87 leaves, while $min_{samples}_leaf=20$ gave train 0.8500 / **test 0.8300** with 14 leaves — the same test score as the tuned depth, from a completely different constraint.
+- **$min_{samples}_split$** — refuses to split a node with too few examples. Similar effect, applied one level earlier.
+- **$max_{leaf}_nodes$** — a direct budget on model size, grown best-first.
+- **$ccp_{alpha}$** — cost-complexity (post-)pruning: grow the full tree, then remove subtrees whose contribution does not justify their size. Principled, and often better than pre-pruning by depth, because a split that looks useless can enable a great one below it — something $max_{depth}$ can never discover.
 
 All of these are chosen by cross-validation ([Evaluating Models](../02-ml-foundations/04-evaluating-models.md)), never by training score, which is monotone in tree size and would always say "deeper".
 
@@ -229,33 +229,33 @@ variance reduction = Var(S) − Σ_v (|S_v|/|S|) Var(S_v)
 
 The logic is identical: a good split makes the children internally consistent, and "consistent" for a numeric target means low variance rather than low class-mixing.
 
-**Worked example.** Six points: `x = [1, 2, 3, 4, 5, 6]`, `y = [5, 7, 6, 20, 22, 21]`.
+**Worked example.** Six points: $\mathbf{x} = [1, 2, 3, 4, 5, 6]$, $\mathbf{y} = [5, 7, 6, 20, 22, 21]$.
 
-**Step 1: parent variance.** Mean `ȳ = (5 + 7 + 6 + 20 + 22 + 21)/6 = 81/6 = 13.5`. Deviations: `−8.5, −6.5, −7.5, 6.5, 8.5, 7.5`. Squares: `72.25, 42.25, 56.25, 42.25, 72.25, 56.25`, summing to `341.5`. Variance `= 341.5/6 = 56.9167`.
+**Step 1: parent variance.** Mean $ȳ = (5 + 7 + 6 + 20 + 22 + 21)/6 = 81/6 = 13.5$. Deviations: $-8.5, -6.5, -7.5, 6.5, 8.5, 7.5$. Squares: `72.25, 42.25, 56.25, 42.25, 72.25, 56.25`, summing to `341.5`. Variance $= 341.5/6 = 56.9167$.
 
-**Step 2: try the split `x < 3.5`.** Left child `y = [5, 7, 6]`, mean 6, deviations `−1, 1, 0`, variance `= 2/3 = 0.6667`. Right child `y = [20, 22, 21]`, mean 21, deviations `−1, 1, 0`, variance `= 0.6667`.
+**Step 2: try the split `x < 3.5`.** Left child $\mathbf{y} = [5, 7, 6]$, mean 6, deviations $-1, 1, 0$, variance $= 2/3 = 0.6667$. Right child $\mathbf{y} = [20, 22, 21]$, mean 21, deviations $-1, 1, 0$, variance $= 0.6667$.
 
-**Step 3: weighted child variance.** `(3/6)(0.6667) + (3/6)(0.6667) = 0.6667`.
+**Step 3: weighted child variance.** $(3/6)(0.6667) + (3/6)(0.6667) = 0.6667$.
 
-**Step 4: reduction.** `56.9167 − 0.6667 = 56.2500`. Enormous — the split explains 98.8% of the variance.
+**Step 4: reduction.** $56.9167 - 0.6667 = 56.2500$. Enormous — the split explains 98.8% of the variance.
 
-**Step 5: try a competitor, `x < 2.5`.** Left `[5, 7]`, mean 6, variance 1.0. Right `[6, 20, 22, 21]`, mean 17.25, squared deviations `126.5625, 7.5625, 22.5625, 14.0625` summing to `170.75`, variance `= 42.6875`. Weighted: `(2/6)(1.0) + (4/6)(42.6875) = 0.3333 + 28.4583 = 28.7917`. Reduction `= 28.1250` — only half as good, because the right child still mixes a 6 with three values near 21.
+**Step 5: try a competitor, `x < 2.5`.** Left `[5, 7]`, mean 6, variance 1.0. Right `[6, 20, 22, 21]`, mean 17.25, squared deviations `126.5625, 7.5625, 22.5625, 14.0625` summing to `170.75`, variance $= 42.6875$. Weighted: $(2/6)(1.0) + (4/6)(42.6875) = 0.3333 + 28.4583 = 28.7917$. Reduction $= 28.1250$ — only half as good, because the right child still mixes a 6 with three values near 21.
 
-**Step 6: check every candidate threshold.** Reductions are `14.45` at 1.5, `28.125` at 2.5, **`56.25` at 3.5**, `32.00` at 4.5, `11.25` at 5.5. The best split is where the data actually has a jump, which is the right answer and matches what `DecisionTreeRegressor(max_depth=1)` produces in the code below (predicting 6.0 and 21.0, residual MSE 0.6667).
+**Step 6: check every candidate threshold.** Reductions are `14.45` at 1.5, `28.125` at 2.5, **`56.25` at 3.5**, `32.00` at 4.5, `11.25` at 5.5. The best split is where the data actually has a jump, which is the right answer and matches what $DecisionTreeRegressor(max_{depth}=1)$ produces in the code below (predicting 6.0 and 21.0, residual MSE 0.6667).
 
 **One caution about regression trees:** because each leaf outputs a constant, a regression tree produces a **staircase**, not a curve, and it **cannot extrapolate**. Feed it `x = 100` and it returns 21.0 — the mean of the rightmost leaf — forever. For any trending series, that is a serious limitation, and it is a standard interview question.
 
 ## Where This Is Used in Machine Learning
 
-**As the building block of the models that actually win on tabular data.** This is the main reason to learn trees. Random forests average hundreds of deep trees to cancel their variance; gradient boosting (XGBoost, LightGBM, CatBoost) chains hundreds of shallow trees, each correcting the last. Both are the subject of the [next chapter](05-ensemble-methods.md), and on structured/tabular problems they routinely beat neural networks. Every hyperparameter you tune in XGBoost (`max_depth`, `min_child_weight`, `gamma`) is a version of a knob from this chapter.
+**As the building block of the models that actually win on tabular data.** This is the main reason to learn trees. Random forests average hundreds of deep trees to cancel their variance; gradient boosting (XGBoost, LightGBM, CatBoost) chains hundreds of shallow trees, each correcting the last. Both are the subject of the [next chapter](05-ensemble-methods.md), and on structured/tabular problems they routinely beat neural networks. Every hyperparameter you tune in XGBoost ($max_{depth}$, $min_{child}_weight$, `gamma`) is a version of a knob from this chapter.
 
 **Where a decision must be explainable.** A single shallow tree can be printed on one page and audited: loan approval rules, clinical triage protocols, and eligibility screens are often deliberately implemented as trees so a human can inspect and defend every decision. This is the one setting where a *single* tree, not an ensemble, is the right choice.
 
-**Feature importance and exploratory analysis.** `feature_importances_` reports how much total impurity each feature removed, weighted by the examples it affected. It is a fast first look at which columns carry signal. Treat it with care: it is biased toward high-cardinality and continuous features, and it splits credit arbitrarily between correlated features. **Permutation importance** (`sklearn.inspection.permutation_importance`) is the more trustworthy alternative and should be your default when the answer matters.
+**Feature importance and exploratory analysis.** $feature_{importances}_$ reports how much total impurity each feature removed, weighted by the examples it affected. It is a fast first look at which columns carry signal. Treat it with care: it is biased toward high-cardinality and continuous features, and it splits credit arbitrarily between correlated features. **Permutation importance** ($sklearn.inspection.permutation_{importance}$) is the more trustworthy alternative and should be your default when the answer matters.
 
 **Automatic feature interaction discovery.** A path down a tree is a conjunction: "Outlook = Sunny AND Humidity = High". Linear models require you to construct such interaction terms by hand; trees find them for free. This is a major reason boosted trees dominate on tabular data with many interacting features.
 
-**Handling mixed and messy data.** Trees need no feature scaling, tolerate monotone transformations of features exactly (a threshold on `log x` is a threshold on `x`), and some implementations (LightGBM, CatBoost, and sklearn's `HistGradientBoosting*`) handle categorical features and missing values natively by learning which way missing values should go at each split. Compared with the preprocessing pipeline a linear model or KNN needs ([Data, Features and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md)), this is a large practical advantage.
+**Handling mixed and messy data.** Trees need no feature scaling, tolerate monotone transformations of features exactly (a threshold on $\log  \mathbf{x}$ is a threshold on `x`), and some implementations (LightGBM, CatBoost, and sklearn's $HistGradientBoosting*$) handle categorical features and missing values natively by learning which way missing values should go at each split. Compared with the preprocessing pipeline a linear model or KNN needs ([Data, Features and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md)), this is a large practical advantage.
 
 **Where they are the wrong choice:** images, audio, and text, where the raw features are pixels or tokens with strong spatial/sequential structure that axis-aligned splits cannot exploit; and any problem with a smooth or diagonal decision boundary, which a tree can only approximate with a staircase. Also anywhere you need to extrapolate beyond the training range.
 
@@ -482,13 +482,13 @@ new day {'Outlook': 'Sunny', 'Temperature': 'Cool', 'Humidity': 'High', 'Wind': 
 
 Three implementation details worth noting.
 
-- **`build_tree` removes the chosen feature from the candidate list** (`remaining = [f for f in features if f != best]`). That is correct for ID3's multi-way categorical splits — once you have branched on every value of Outlook, there is nothing left for Outlook to say inside a branch. It is *not* correct for numeric features, where a threshold split leaves plenty of information behind; CART and scikit-learn therefore allow the same feature to be reused at multiple depths.
+- **$build_{tree}$ removes the chosen feature from the candidate list** (`remaining = [f for f in features if f != best]`). That is correct for ID3's multi-way categorical splits — once you have branched on every value of Outlook, there is nothing left for Outlook to say inside a branch. It is *not* correct for numeric features, where a threshold split leaves plenty of information behind; CART and scikit-learn therefore allow the same feature to be reused at multiple depths.
 - **The `majority` field on each node** handles a feature value never seen during training. Without it, `predict` would raise `KeyError` on the first unusual input in production. Real implementations need a policy here, and "predict the node's majority" is the standard one.
-- **The `information_gain(rows, best) <= 0` check** is the only stopping rule besides purity. Adding `max_depth` or `min_samples_leaf` means one more condition at the top of `build_tree` — that is literally all regularization amounts to for a tree.
+- **The $information_{gain}(rows, best) <= 0$ check** is the only stopping rule besides purity. Adding $max_{depth}$ or $min_{samples}_leaf$ means one more condition at the top of $build_{tree}$ — that is literally all regularization amounts to for a tree.
 
 ## Library Implementation
 
-`DecisionTreeClassifier` on the same data, with `export_text` for the tree structure, plus the depth/leaf-size experiments that produced the overfitting table above.
+`DecisionTreeClassifier` on the same data, with $export_{text}$ for the tree structure, plus the depth/leaf-size experiments that produced the overfitting table above.
 
 ```python
 import numpy as np
@@ -630,57 +630,57 @@ MSE: 0.6667
 
 **Reading the output, including one important disagreement.**
 
-**sklearn's tree is not the same tree, and the reason is instructive.** Both get 14/14 and both classify the new day as No, but the from-scratch ID3 tree has 5 leaves at depth 2 while sklearn's has 7 leaves at depth 4, and sklearn's uses Temperature (which ID3 discarded). The cause is that **scikit-learn only makes binary numeric splits.** It has no notion of a categorical feature, so `OrdinalEncoder` turns Outlook into `{Overcast: 0, Rain: 1, Sunny: 2}` and the tree can only ask "`Outlook <= 0.5`?", i.e. "is it Overcast?". To isolate Sunny it must ask a *second* Outlook question further down — which is exactly what `Outlook <= 1.50` on line 5 is doing. The encoding has also silently asserted that Rain lies "between" Overcast and Sunny, which is meaningless.
+**sklearn's tree is not the same tree, and the reason is instructive.** Both get 14/14 and both classify the new day as No, but the from-scratch ID3 tree has 5 leaves at depth 2 while sklearn's has 7 leaves at depth 4, and sklearn's uses Temperature (which ID3 discarded). The cause is that **scikit-learn only makes binary numeric splits.** It has no notion of a categorical feature, so `OrdinalEncoder` turns Outlook into `{Overcast: 0, Rain: 1, Sunny: 2}` and the tree can only ask "$Outlook <= 0.5$?", i.e. "is it Overcast?". To isolate Sunny it must ask a *second* Outlook question further down — which is exactly what $Outlook <= 1.50$ on line 5 is doing. The encoding has also silently asserted that Rain lies "between" Overcast and Sunny, which is meaningless.
 
-This is a real and common bug, not a curiosity. **Ordinal-encoding an unordered categorical feature for a tree imposes a false ordering and inflates the tree.** The correct fixes are one-hot encoding (splits become "is it Sunny, yes/no", at the cost of many columns), or an implementation with native categorical support — `HistGradientBoostingClassifier(categorical_features=...)`, LightGBM, or CatBoost. On a 14-row toy problem it costs two leaves; on a 50-category feature it can cost you the model.
+This is a real and common bug, not a curiosity. **Ordinal-encoding an unordered categorical feature for a tree imposes a false ordering and inflates the tree.** The correct fixes are one-hot encoding (splits become "is it Sunny, yes/no", at the cost of many columns), or an implementation with native categorical support — $HistGradientBoostingClassifier(categorical_{features}=...)$, LightGBM, or CatBoost. On a 14-row toy problem it costs two leaves; on a 50-category feature it can cost you the model.
 
-**`feature_importances_` is likewise distorted** by that encoding: it credits Temperature with 0.1519 even though a correct multi-way tree does not need Temperature at all. This is the concrete version of the warning above — importances reflect what the fitted tree happened to do, not what the data requires.
+**$feature_{importances}_$ is likewise distorted** by that encoding: it credits Temperature with 0.1519 even though a correct multi-way tree does not need Temperature at all. This is the concrete version of the warning above — importances reflect what the fitted tree happened to do, not what the data requires.
 
-**The depth sweep is the headline result.** Test accuracy rises to 0.8300 at depth 5 and then *falls* to 0.7450 at unlimited depth, while training accuracy climbs to a perfect 1.0000 and the leaf count explodes from 19 to 87. The 5-fold CV column tracks the test column closely (peaking at the same depth of 5) — this is what makes CV a usable model-selection tool, and note that it would have found depth 5 *without ever looking at the test set*. The `min_samples_leaf` block reaches the same 0.8300 test accuracy from a different direction, with 14 leaves. Either knob works; tune one, not both, at least to begin with.
+**The depth sweep is the headline result.** Test accuracy rises to 0.8300 at depth 5 and then *falls* to 0.7450 at unlimited depth, while training accuracy climbs to a perfect 1.0000 and the leaf count explodes from 19 to 87. The 5-fold CV column tracks the test column closely (peaking at the same depth of 5) — this is what makes CV a usable model-selection tool, and note that it would have found depth 5 *without ever looking at the test set*. The $min_{samples}_leaf$ block reaches the same 0.8300 test accuracy from a different direction, with 14 leaves. Either knob works; tune one, not both, at least to begin with.
 
-Finally, the regression stump confirms the hand-worked variance reduction: it splits at `x <= 3.50` (the threshold with reduction 56.25, the largest of the five candidates), predicts the leaf means 6.00 and 21.00, and leaves a residual MSE of 0.6667 — exactly the weighted child variance computed in Step 3.
+Finally, the regression stump confirms the hand-worked variance reduction: it splits at $\mathbf{x} <= 3.50$ (the threshold with reduction 56.25, the largest of the five candidates), predicts the leaf means 6.00 and 21.00, and leaves a residual MSE of 0.6667 — exactly the weighted child variance computed in Step 3.
 
 ## Exercises
 
-1. **Hand-compute entropy and information gain for a small split.** You have 10 examples: 6 positive, 4 negative. A candidate binary feature `A` splits them into `A = yes` with 4 examples (4 positive, 0 negative) and `A = no` with 6 examples (2 positive, 4 negative). Compute the parent entropy, both child entropies, the weighted average, and the information gain. Then do the same with Gini.
+1. **Hand-compute entropy and information gain for a small split.** You have 10 examples: 6 positive, 4 negative. A candidate binary feature `A` splits them into $\mathbf{A} = yes$ with 4 examples (4 positive, 0 negative) and $\mathbf{A} = no$ with 6 examples (2 positive, 4 negative). Compute the parent entropy, both child entropies, the weighted average, and the information gain. Then do the same with Gini.
 
    **Answer.**
 
-   *Step 1 — parent entropy.* `p⁺ = 0.6`, `p⁻ = 0.4`. `log₂(0.6) = −0.736966`, `log₂(0.4) = −1.321928`. So `H = −(0.6(−0.736966) + 0.4(−1.321928)) = 0.442180 + 0.528771 = 0.970951`, i.e. **0.9710**.
+   *Step 1 — parent entropy.* $p⁺ = 0.6$, $p⁻ = 0.4$. $log₂(0.6) = -0.736966$, $log₂(0.4) = -1.321928$. So $\mathbf{H} = -(0.6(-0.736966) + 0.4(-1.321928)) = 0.442180 + 0.528771 = 0.970951$, i.e. **0.9710**.
 
-   *Step 2 — child `A = yes`.* 4 positive, 0 negative. `p⁺ = 1`, so `H = −1·log₂(1) = 0`. **Pure.**
+   *Step 2 — child $\mathbf{A} = yes$.* 4 positive, 0 negative. $p⁺ = 1$, so $\mathbf{H} = -1\cdot log₂(1) = 0$. **Pure.**
 
-   *Step 3 — child `A = no`.* 2 positive, 4 negative: `p⁺ = 1/3 = 0.333333`, `p⁻ = 2/3 = 0.666667`. `log₂(1/3) = −1.584963`, `log₂(2/3) = −0.584963`. `H = 0.333333(1.584963) + 0.666667(0.584963) = 0.528321 + 0.389975 = 0.918296`, i.e. **0.9183**.
+   *Step 3 — child $\mathbf{A} = no$.* 2 positive, 4 negative: $p⁺ = 1/3 = 0.333333$, $p⁻ = 2/3 = 0.666667$. $log₂(1/3) = -1.584963$, $log₂(2/3) = -0.584963$. $\mathbf{H} = 0.333333(1.584963) + 0.666667(0.584963) = 0.528321 + 0.389975 = 0.918296$, i.e. **0.9183**.
 
-   *Step 4 — weighted average.* `(4/10)(0) + (6/10)(0.918296) = 0.550978`, i.e. **0.5510**.
+   *Step 4 — weighted average.* $(4/10)(0) + (6/10)(0.918296) = 0.550978$, i.e. **0.5510**.
 
-   *Step 5 — information gain.* `0.970951 − 0.550978 = 0.419973`, i.e. **0.4200 bits**. A strong split: it removes 43% of the parent's entropy.
+   *Step 5 — information gain.* $0.970951 - 0.550978 = 0.419973$, i.e. **0.4200 bits**. A strong split: it removes 43% of the parent's entropy.
 
-   *Step 6 — Gini.* Parent: `1 − (0.6² + 0.4²) = 1 − (0.36 + 0.16) = 0.48`. Child yes: `1 − 1² = 0`. Child no: `1 − ((1/3)² + (2/3)²) = 1 − (0.111111 + 0.444444) = 0.444444`. Weighted: `(0.4)(0) + (0.6)(0.444444) = 0.266667`. Gini gain `= 0.48 − 0.266667 = 0.213333`, i.e. **0.2133**.
+   *Step 6 — Gini.* Parent: $1 - (0.6² + 0.4²) = 1 - (0.36 + 0.16) = 0.48$. Child yes: $1 - 1² = 0$. Child no: $1 - ((1/3)² + (2/3)²) = 1 - (0.111111 + 0.444444) = 0.444444$. Weighted: $(0.4)(0) + (0.6)(0.444444) = 0.266667$. Gini gain $= 0.48 - 0.266667 = 0.213333$, i.e. **0.2133**.
 
    Both agree the split is good. The absolute numbers differ (0.4200 bits versus 0.2133) because the measures are on different scales — which is why you never compare an entropy gain against a Gini gain, only gains computed with the same measure at the same node.
 
-2. **Why does the weighting by `|S_v|/|S|` matter?** Construct a split on the same 10-example node (6 positive, 4 negative) that produces a pure child but is nearly worthless, and show what the gain would be if you (wrongly) averaged the children's entropies without weighting.
+2. **Why does the weighting by $|S_v|/|\mathbf{S}|$ matter?** Construct a split on the same 10-example node (6 positive, 4 negative) that produces a pure child but is nearly worthless, and show what the gain would be if you (wrongly) averaged the children's entropies without weighting.
 
-   **Answer.** Consider a feature `B` — say, a customer ID — that isolates a single example: `B = 7` contains 1 example (1 positive, 0 negative), and `B = other` contains the remaining 9 (5 positive, 4 negative).
+   **Answer.** Consider a feature `B` — say, a customer ID — that isolates a single example: `B = 7` contains 1 example (1 positive, 0 negative), and $\mathbf{B} = other$ contains the remaining 9 (5 positive, 4 negative).
 
-   *Correct, weighted computation.* Child 1: pure, `H = 0`. Child 2: `p⁺ = 5/9 = 0.555556`, `p⁻ = 4/9 = 0.444444`; `log₂(0.555556) = −0.847997`, `log₂(0.444444) = −1.169925`, so `H = 0.471109 + 0.519967 = 0.991076`. Weighted: `(1/10)(0) + (9/10)(0.991076) = 0.891968`. Gain `= 0.970951 − 0.891968 = 0.078983`, i.e. **0.0790 bits** — correctly judged as far worse than feature `A`'s 0.4200.
+   *Correct, weighted computation.* Child 1: pure, `H = 0`. Child 2: $p⁺ = 5/9 = 0.555556$, $p⁻ = 4/9 = 0.444444$; $log₂(0.555556) = -0.847997$, $log₂(0.444444) = -1.169925$, so $\mathbf{H} = 0.471109 + 0.519967 = 0.991076$. Weighted: $(1/10)(0) + (9/10)(0.991076) = 0.891968$. Gain $= 0.970951 - 0.891968 = 0.078983$, i.e. **0.0790 bits** — correctly judged as far worse than feature `A`'s 0.4200.
 
-   *Unweighted (wrong) computation.* Plain average of the child entropies: `(0 + 0.991076)/2 = 0.495538`. "Gain" `= 0.970951 − 0.495538 = 0.475413` — which would beat feature `A`'s 0.4200 and be chosen. The tree would split off one example, then repeat, and end up with a leaf per training row: a lookup table with zero generalization.
+   *Unweighted (wrong) computation.* Plain average of the child entropies: $(0 + 0.991076)/2 = 0.495538$. "Gain" $= 0.970951 - 0.495538 = 0.475413$ — which would beat feature `A`'s 0.4200 and be chosen. The tree would split off one example, then repeat, and end up with a leaf per training row: a lookup table with zero generalization.
 
-   The size weighting is what makes information gain measure "impurity removed from the *dataset*" rather than "impurity removed from the average *child*". It is also why plain information gain is still biased toward **high-cardinality** features — a 50-value feature gets 50 small, accidentally-purish children — which is precisely the bias that C4.5's **gain ratio** (dividing by the entropy of the split itself) was invented to correct, and that `max_depth` / `min_samples_leaf` also mitigate.
+   The size weighting is what makes information gain measure "impurity removed from the *dataset*" rather than "impurity removed from the average *child*". It is also why plain information gain is still biased toward **high-cardinality** features — a 50-value feature gets 50 small, accidentally-purish children — which is precisely the bias that C4.5's **gain ratio** (dividing by the entropy of the split itself) was invented to correct, and that $max_{depth}$ / $min_{samples}_leaf$ also mitigate.
 
-3. **A tree cannot draw a diagonal.** Your data is two classes separated exactly by the line `x₂ = x₁`: label 1 when `x₂ > x₁`, label 0 otherwise, with points spread over `[0,1]²`. (a) Explain why no finite decision tree classifies this perfectly. (b) What does a depth-1 tree achieve? (c) Name two fixes.
+3. **A tree cannot draw a diagonal.** Your data is two classes separated exactly by the line $x₂ = x₁$: label 1 when `x₂ > x₁`, label 0 otherwise, with points spread over `[0,1]²`. (a) Explain why no finite decision tree classifies this perfectly. (b) What does a depth-1 tree achieve? (c) Name two fixes.
 
    **Answer.**
 
-   *(a)* Every split a tree makes has the form "feature `j` ≤ threshold", which is an axis-aligned cut. Any region a tree produces is therefore an axis-aligned rectangle, and each rectangle receives a single constant prediction. The true boundary `x₂ = x₁` is diagonal, so **any rectangle that the diagonal passes through contains points of both classes** and must be wrong about some of them. A tree can approximate the diagonal with a staircase of small rectangles, and the error shrinks as the steps get finer, but it never reaches zero with finitely many splits. The rectangles that survive intact are only those entirely above or entirely below the line.
+   *(a)* Every split a tree makes has the form "feature `j` ≤ threshold", which is an axis-aligned cut. Any region a tree produces is therefore an axis-aligned rectangle, and each rectangle receives a single constant prediction. The true boundary $x₂ = x₁$ is diagonal, so **any rectangle that the diagonal passes through contains points of both classes** and must be wrong about some of them. A tree can approximate the diagonal with a staircase of small rectangles, and the error shrinks as the steps get finer, but it never reaches zero with finitely many splits. The rectangles that survive intact are only those entirely above or entirely below the line.
 
-   *(b)* A depth-1 tree makes one cut, say `x₁ ≤ 0.5`, and predicts a constant on each side. Because the two classes are symmetric about the diagonal, each half-square is exactly 50/50 in expectation — for instance, among points with `x₁ ≤ 0.5`, the fraction with `x₂ > x₁` is `1 − E[x₁ | x₁ ≤ 0.5] = 1 − 0.25 = 0.75`, so predicting class 1 there is right 75% of the time; symmetrically the other side is 75% right predicting class 0. So a depth-1 tree scores about **0.75**, and getting from there to 0.95 takes a deep staircase and many training points.
+   *(b)* A depth-1 tree makes one cut, say $x₁ \leq  0.5$, and predicts a constant on each side. Because the two classes are symmetric about the diagonal, each half-square is exactly 50/50 in expectation — for instance, among points with $x₁ \leq  0.5$, the fraction with `x₂ > x₁` is $1 - \mathbf{E}[x₁ | x₁ \leq  0.5] = 1 - 0.25 = 0.75$, so predicting class 1 there is right 75% of the time; symmetrically the other side is 75% right predicting class 0. So a depth-1 tree scores about **0.75**, and getting from there to 0.95 takes a deep staircase and many training points.
 
-   *(c)* Two fixes. (i) **Feature engineering**: add the feature `x₂ − x₁`, and a single split at `x₂ − x₁ ≤ 0` solves the problem exactly with a depth-1 tree. This is the general lesson — trees are only as good as the axes you give them, so give them the right axes. (ii) **Use a model whose boundary can be oblique**: logistic regression or a linear SVM gets this exactly with two weights, and a neural network learns it easily. Ensembles help too — a random forest's averaged staircase is smoother than any single tree's — but they do not remove the axis-alignment limitation, they only blur it.
+   *(c)* Two fixes. (i) **Feature engineering**: add the feature $x₂ - x₁$, and a single split at $x₂ - x₁ \leq  0$ solves the problem exactly with a depth-1 tree. This is the general lesson — trees are only as good as the axes you give them, so give them the right axes. (ii) **Use a model whose boundary can be oblique**: logistic regression or a linear SVM gets this exactly with two weights, and a neural network learns it easily. Ensembles help too — a random forest's averaged staircase is smoother than any single tree's — but they do not remove the axis-alignment limitation, they only blur it.
 
-4. **Coding exercise: implement a CART-style numeric regression tree** that chooses splits by variance reduction, and verify it reproduces the hand-worked example (`x = [1..6]`, `y = [5, 7, 6, 20, 22, 21]`, best split at 3.5 with reduction 56.25). Then fit it at depths 1, 2 and 3 and show the staircase and the failure to extrapolate.
+4. **Coding exercise: implement a CART-style numeric regression tree** that chooses splits by variance reduction, and verify it reproduces the hand-worked example ($\mathbf{x} = [1..6]$, $\mathbf{y} = [5, 7, 6, 20, 22, 21]$, best split at 3.5 with reduction 56.25). Then fit it at depths 1, 2 and 3 and show the staircase and the failure to extrapolate.
 
    **Answer.**
 
@@ -771,30 +771,30 @@ Finally, the regression stump confirms the hand-worked variance reduction: it sp
    extrapolation: x = 10 -> 21.00, x = 1000 -> 21.00
    ```
 
-   What to read from it. The threshold scan reproduces the five hand-computed reductions exactly — 14.45, 28.125, **56.25**, 32.00, 11.25 — and `best_split` picks 3.5, matching `DecisionTreeRegressor(max_depth=1)` in the library section (predictions 6.0 / 21.0, MSE 0.6667).
+   What to read from it. The threshold scan reproduces the five hand-computed reductions exactly — 14.45, 28.125, **56.25**, 32.00, 11.25 — and $best_{split}$ picks 3.5, matching $DecisionTreeRegressor(max_{depth}=1)$ in the library section (predictions 6.0 / 21.0, MSE 0.6667).
 
-   The depth sweep shows the two defining behaviours of regression trees. **Deeper means a finer staircase and lower training error** — MSE 0.6667 at depth 1, 0.1667 at depth 2, and exactly 0.0000 at depth 3, where every point sits in its own leaf and the "model" has become a lookup table. (At depth 2 the left branch splits at 1.5, isolating the 5 and averaging 7 and 6 to 6.5; the right branch splits at 4.5, isolating the 20 and averaging 22 and 21 to 21.5.) On six noiseless points that is harmless; on real noisy data it is the memorization failure measured in the library section, which is why `max_depth` and `min_samples_leaf` exist. And **the tree cannot extrapolate**: at `x = 10` and at `x = 1000` it returns 21.00, the mean of the rightmost leaf, because there is no leaf beyond it and constants do not have slopes. A linear model would have returned a rising value. Never use a tree-based model on a trending time series without differencing or detrending first.
+   The depth sweep shows the two defining behaviours of regression trees. **Deeper means a finer staircase and lower training error** — MSE 0.6667 at depth 1, 0.1667 at depth 2, and exactly 0.0000 at depth 3, where every point sits in its own leaf and the "model" has become a lookup table. (At depth 2 the left branch splits at 1.5, isolating the 5 and averaging 7 and 6 to 6.5; the right branch splits at 4.5, isolating the 20 and averaging 22 and 21 to 21.5.) On six noiseless points that is harmless; on real noisy data it is the memorization failure measured in the library section, which is why $max_{depth}$ and $min_{samples}_leaf$ exist. And **the tree cannot extrapolate**: at `x = 10` and at `x = 1000` it returns 21.00, the mean of the rightmost leaf, because there is no leaf beyond it and constants do not have slopes. A linear model would have returned a rising value. Never use a tree-based model on a trending time series without differencing or detrending first.
 
 ## Key Takeaways
 
 - **A decision tree is nested if/else, and geometrically a piecewise-constant function on axis-aligned rectangles.** That one description explains why trees need no feature scaling, capture interactions for free, handle mixed data types — and cannot represent a diagonal boundary except as a staircase.
-- **Entropy is `H = −Σ pᵢ log₂ pᵢ`** (max 1 bit for two classes, 0 when pure). For a 9-Yes/5-No node: `p = 0.6429, 0.3571` gives `H = 0.9403`.
-- **Gini impurity is `G = 1 − Σ pᵢ²`** (max 0.5 for two classes) — the probability that two random draws from the node have different classes. The same node gives `G = 0.4592`. Gini needs no logarithms, is sklearn's default, and ranks splits almost identically to entropy. Do not agonize over the choice.
+- **Entropy is $\mathbf{H} = -\sum  pᵢ log₂ pᵢ$** (max 1 bit for two classes, 0 when pure). For a 9-Yes/5-No node: $p = 0.6429, 0.3571$ gives `H = 0.9403`.
+- **Gini impurity is $\mathbf{G} = 1 - \sum  pᵢ²$** (max 0.5 for two classes) — the probability that two random draws from the node have different classes. The same node gives `G = 0.4592`. Gini needs no logarithms, is sklearn's default, and ranks splits almost identically to entropy. Do not agonize over the choice.
 - **Both curves are steep near the pure ends**, so impurity-based split selection strongly prefers splits that isolate a pure subset over splits that merely tilt the class balance.
-- **Information gain is parent impurity minus the *size-weighted* average child impurity.** On the tennis data, Outlook gains `0.9403 − 0.6935 = 0.2467` bits and wins, because it is the only feature producing a pure child (Overcast → 4 Yes). Humidity gains 0.1518, Wind 0.0481, Temperature 0.0292.
+- **Information gain is parent impurity minus the *size-weighted* average child impurity.** On the tennis data, Outlook gains $0.9403 - 0.6935 = 0.2467$ bits and wins, because it is the only feature producing a pure child (Overcast → 4 Yes). Humidity gains 0.1518, Wind 0.0481, Temperature 0.0292.
 - **The size weighting is load-bearing.** Without it, a feature that peels one example into a pure leaf would score 0.4754 instead of its correct 0.0790, and the tree would degenerate into a lookup table. Information gain is still biased toward high-cardinality features, which is why gain ratio (C4.5) and leaf-size limits exist.
 - **The algorithm is: pick the highest-gain feature, split, recurse, stop when pure or out of features.** That is ID3, and it produces the tennis tree of five leaves at depth 2 that classifies 14/14 correctly without ever using Temperature.
 - **An unconstrained tree overfits by design.** Measured on noisy data: depth 5 gave test 0.8300 with 19 leaves; unlimited depth gave train **1.0000**, test **0.7450**, and 87 leaves. Deeper training accuracy is guaranteed and meaningless.
-- **Control it with `max_depth`, `min_samples_leaf`, `min_samples_split`, `max_leaf_nodes`, or `ccp_alpha`**, chosen by cross-validation. `min_samples_leaf=20` reached the same 0.8300 test accuracy with 14 leaves, from a different direction than depth limiting.
-- **Regression trees swap entropy for variance and predict leaf means.** On `y = [5,7,6,20,22,21]` the parent variance is 56.9167 and splitting at `x < 3.5` leaves weighted child variance 0.6667 — a reduction of 56.25, the best of five candidate thresholds. **Regression trees cannot extrapolate**: past the training range they return the edge leaf's constant forever.
+- **Control it with $max_{depth}$, $min_{samples}_leaf$, $min_{samples}_split$, $max_{leaf}_nodes$, or $ccp_{alpha}$**, chosen by cross-validation. $min_{samples}_leaf=20$ reached the same 0.8300 test accuracy with 14 leaves, from a different direction than depth limiting.
+- **Regression trees swap entropy for variance and predict leaf means.** On $\mathbf{y} = [5,7,6,20,22,21]$ the parent variance is 56.9167 and splitting at `x < 3.5` leaves weighted child variance 0.6667 — a reduction of 56.25, the best of five candidate thresholds. **Regression trees cannot extrapolate**: past the training range they return the edge leaf's constant forever.
 - **Do not ordinal-encode unordered categoricals for a tree.** sklearn's binary-split-only trees then need extra depth to isolate one category (7 leaves at depth 4 instead of 5 at depth 2 on the tennis data) and produce distorted feature importances. Use one-hot encoding, or an implementation with native categorical support.
 - **Trees matter mainly as ensemble components.** A single tree is unstable and mediocre; bagged and boosted trees are the strongest general-purpose models for tabular data, and they are the subject of the next chapter.
 
 ## Further Reading
 
 - **Gareth James et al., *An Introduction to Statistical Learning*, Chapter 8.1** — trees introduced gently with the same worked style, plus a clear treatment of cost-complexity pruning and why it beats naive depth limits. Free online.
-- **Hastie, Tibshirani and Friedman, *The Elements of Statistical Learning*, Chapter 9.2** — CART in full: binary splits, surrogate splits for missing data, the pruning algorithm and its `α` path, and a careful discussion of the instability that motivates ensembles. Free online.
+- **Hastie, Tibshirani and Friedman, *The Elements of Statistical Learning*, Chapter 9.2** — CART in full: binary splits, surrogate splits for missing data, the pruning algorithm and its $\alpha $ path, and a careful discussion of the instability that motivates ensembles. Free online.
 - **J. Ross Quinlan, *C4.5: Programs for Machine Learning* (1993)** — the source for ID3's successor. Worth knowing for gain ratio (the correction for information gain's high-cardinality bias), numeric threshold splits, and rule post-pruning. The original ID3 paper ("Induction of Decision Trees", *Machine Learning* 1:81–106, 1986) is short and readable.
-- **The scikit-learn User Guide, section 1.10 ("Decision Trees")** — the practical reference: every hyperparameter, the complexity analysis, `plot_tree` and `export_text` for visualization, and the explicit caveat that sklearn does not support categorical variables in `DecisionTreeClassifier`.
-- **The scikit-learn documentation on permutation importance (`sklearn.inspection`)** — why `feature_importances_` is misleading for correlated and high-cardinality features, with the worked example that makes it undeniable. Read this before quoting a tree's importances to anyone.
+- **The scikit-learn User Guide, section 1.10 ("Decision Trees")** — the practical reference: every hyperparameter, the complexity analysis, $plot_{tree}$ and $export_{text}$ for visualization, and the explicit caveat that sklearn does not support categorical variables in `DecisionTreeClassifier`.
+- **The scikit-learn documentation on permutation importance (`sklearn.inspection`)** — why $feature_{importances}_$ is misleading for correlated and high-cardinality features, with the worked example that makes it undeniable. Read this before quoting a tree's importances to anyone.
 - **Leo Breiman et al., *Classification and Regression Trees* (1984)** — the book that named CART and introduced Gini impurity for this purpose. Dense, but it is the primary source, and Breiman's later work on bagging and random forests (the next chapter) grows directly out of the instability he documents here.

@@ -30,21 +30,21 @@ The goal for the first worked example: **predict user A's missing rating for ite
 sim(u, v) = (r_u · r_v) / (‖r_u‖ ‖r_v‖)
 ```
 
-where `r_u`, `r_v` are the users' rating vectors restricted to the co-rated items.
+where $r_u$, $r_v$ are the users' rating vectors restricted to the co-rated items.
 
-**Step 2: Compute `sim(A, B)`.** A and B have both rated `I1, I2, I4` (A's `I3` is the missing target, so it is excluded from every similarity computation involving A). Restricted vectors: `r_A = [5, 3, 4]`, `r_B = [4, 3, 5]`.
+**Step 2: Compute `sim(A, B)`.** A and B have both rated `I1, I2, I4` (A's `I3` is the missing target, so it is excluded from every similarity computation involving A). Restricted vectors: $r_A = [5, 3, 4]$, $r_B = [4, 3, 5]$.
 
-- Dot product: `5·4 + 3·3 + 4·5 = 20 + 9 + 20 = 49`.
-- `‖r_A‖ = √(25+9+16) = √50 ≈ 7.0711`.
-- `‖r_B‖ = √(16+9+25) = √50 ≈ 7.0711`.
-- `sim(A,B) = 49 / (7.0711 × 7.0711) = 49/50 = 0.98`.
+- Dot product: $5\cdot 4 + 3\cdot 3 + 4\cdot 5 = 20 + 9 + 20 = 49$.
+- $‖r_A‖ = \\sqrt {25+9+16}  = \\sqrt {50}  \approx  7.0711$.
+- $‖r_B‖ = \\sqrt {16+9+25}  = \\sqrt {50}  \approx  7.0711$.
+- $sim(\mathbf{A},\mathbf{B}) = 49 / (7.0711 \times  7.0711) = 49/50 = 0.98$.
 
-**Step 3: Compute `sim(A, C)`.** Restricted vectors over the same co-rated items `I1, I2, I4`: `r_A = [5, 3, 4]`, `r_C = [1, 1, 2]`.
+**Step 3: Compute `sim(A, C)`.** Restricted vectors over the same co-rated items `I1, I2, I4`: $r_A = [5, 3, 4]$, $r_C = [1, 1, 2]$.
 
-- Dot product: `5·1 + 3·1 + 4·2 = 5 + 3 + 8 = 16`.
-- `‖r_A‖ ≈ 7.0711` (as above).
-- `‖r_C‖ = √(1+1+4) = √6 ≈ 2.4495`.
-- `sim(A,C) = 16 / (7.0711 × 2.4495) = 16/17.3205 ≈ 0.9238`.
+- Dot product: $5\cdot 1 + 3\cdot 1 + 4\cdot 2 = 5 + 3 + 8 = 16$.
+- $‖r_A‖ \approx  7.0711$ (as above).
+- $‖r_C‖ = \\sqrt {1+1+4}  = \\sqrt {6}  \approx  2.4495$.
+- $sim(\mathbf{A},\mathbf{C}) = 16 / (7.0711 \times  2.4495) = 16/17.3205 \approx  0.9238$.
 
 **Step 4: Predict A's rating for I3 as a similarity-weighted average of the other users' I3 ratings.** Both B and C rated I3 (`2` and `5` respectively):
 
@@ -52,57 +52,57 @@ where `r_u`, `r_v` are the users' rating vectors restricted to the co-rated item
 pred(A, I3) = (sim(A,B)·r_B,I3 + sim(A,C)·r_C,I3) / (|sim(A,B)| + |sim(A,C)|)
 ```
 
-- Numerator: `0.98 × 2 + 0.9238 × 5 = 1.96 + 4.619 = 6.579`.
-- Denominator: `0.98 + 0.9238 = 1.9038`.
-- `pred(A, I3) = 6.579 / 1.9038 ≈ 3.4557`.
+- Numerator: $0.98 \times  2 + 0.9238 \times  5 = 1.96 + 4.619 = 6.579$.
+- Denominator: $0.98 + 0.9238 = 1.9038$.
+- $pred(\mathbf{A}, I3) = 6.579 / 1.9038 \approx  3.4557$.
 
-**Step 5: Read the result.** A's predicted rating for I3 is `≈3.46`, just slightly *below* the plain unweighted average of B's and C's ratings (`2` and `5`, averaging to `3.5`). The direction of that small pull is worth reading carefully: `sim(A,B) = 0.98` is marginally higher than `sim(A,C) = 0.9238`, so B's rating gets slightly more relative weight than C's in the weighted average — and since B's rating (`2`) is the *lower* of the two, that marginally larger weight pulls the prediction slightly below the unweighted midpoint, toward B rather than toward C. Because the two similarities are close (`0.98` vs. `0.9238`), the effect is small, not dramatic. The mechanism is exactly a weighted vote: users more similar to A get more say in what A's missing rating probably is.
+**Step 5: Read the result.** A's predicted rating for I3 is $\approx 3.46$, just slightly *below* the plain unweighted average of B's and C's ratings (`2` and `5`, averaging to `3.5`). The direction of that small pull is worth reading carefully: $sim(\mathbf{A},\mathbf{B}) = 0.98$ is marginally higher than $sim(\mathbf{A},\mathbf{C}) = 0.9238$, so B's rating gets slightly more relative weight than C's in the weighted average — and since B's rating (`2`) is the *lower* of the two, that marginally larger weight pulls the prediction slightly below the unweighted midpoint, toward B rather than toward C. Because the two similarities are close (`0.98` vs. `0.9238`), the effect is small, not dramatic. The mechanism is exactly a weighted vote: users more similar to A get more say in what A's missing rating probably is.
 
 ### Matrix Factorization, Worked Gradient Update
 
-**Step 1: The model.** Matrix factorization represents each user `u` and each item `i` as a `k`-dimensional latent vector (`p_u`, `q_i`), and predicts the rating as their dot product: `r̂_{u,i} = p_u · q_i`. Training minimizes squared error between predicted and observed ratings (optionally with L2 regularization), and — like every gradient-based model in this book — is fit by taking a small step down the gradient for each observed rating ([Part 3](../03-classical-ml/01-linear-regression.md), [Part 4](../04-neural-networks/05-optimizers.md)).
+**Step 1: The model.** Matrix factorization represents each user `u` and each item `i` as a `k`-dimensional latent vector ($p_u$, $q_i$), and predicts the rating as their dot product: $r̂_{\mathbf{u},i} = p_u \cdot  q_i$. Training minimizes squared error between predicted and observed ratings (optionally with L2 regularization), and — like every gradient-based model in this book — is fit by taking a small step down the gradient for each observed rating ([Part 3](../03-classical-ml/01-linear-regression.md), [Part 4](../04-neural-networks/05-optimizers.md)).
 
-**Step 2: The per-rating loss and its gradient.** For one observed rating `r`, with prediction `r̂ = p·q`, error `e = r − r̂`, and regularization strength `λ`, the squared-error loss is `L = e² + λ(‖p‖² + ‖q‖²)`. Its gradients are:
+**Step 2: The per-rating loss and its gradient.** For one observed rating `r`, with prediction $r̂ = p\cdot q$, error $e = r - r̂$, and regularization strength $\lambda $, the squared-error loss is $\mathbf{L} = e² + \lambda (‖p‖² + ‖q‖²)$. Its gradients are:
 
 ```
 ∂L/∂p = -2e·q + 2λp        ∂L/∂q = -2e·p + 2λq
 ```
 
-(the constant `2` is conventionally absorbed into the learning rate, giving the update rule `p ← p − η(-e·q + λp)`, `q ← q − η(-e·p + λq)`.)
+(the constant `2` is conventionally absorbed into the learning rate, giving the update rule $p ← p - \eta (-e\cdot q + \lambda p)$, $q ← q - \eta (-e\cdot p + \lambda q)$.)
 
-**Step 3: Concrete numbers.** Take one user/item latent pair `p = [0.1, 0.2]`, `q = [0.3, −0.1]`, an observed rating `r = 4`, learning rate `η = 0.1`, and `λ = 0.01`.
+**Step 3: Concrete numbers.** Take one user/item latent pair $p = [0.1, 0.2]$, $q = [0.3, -0.1]$, an observed rating `r = 4`, learning rate $\eta  = 0.1$, and $\lambda  = 0.01$.
 
-- Prediction: `r̂ = p·q = 0.1×0.3 + 0.2×(−0.1) = 0.03 − 0.02 = 0.01`.
-- Error: `e = r − r̂ = 4 − 0.01 = 3.99`.
+- Prediction: $r̂ = p\cdot q = 0.1\times 0.3 + 0.2\times (-0.1) = 0.03 - 0.02 = 0.01$.
+- Error: $e = r - r̂ = 4 - 0.01 = 3.99$.
 
 **Step 4: Update `p`.**
 
-- `e·q = 3.99 × [0.3, −0.1] = [1.197, −0.399]`.
-- `λp = 0.01 × [0.1, 0.2] = [0.001, 0.002]`.
-- Gradient `= -e·q + λp = [-1.197+0.001, 0.399+0.002] = [-1.196, -0.397]`... equivalently, the update direction is `e·q − λp = [1.196, -0.401]`.
-- `p_new = p + η(e·q − λp) = [0.1, 0.2] + 0.1×[1.196, -0.401] = [0.1+0.1196, 0.2-0.0401] = [0.2196, 0.1599]`.
+- $e\cdot q = 3.99 \times  [0.3, -0.1] = [1.197, -0.399]$.
+- $\lambda p = 0.01 \times  [0.1, 0.2] = [0.001, 0.002]$.
+- Gradient $= -e\cdot q + \lambda p = [-1.197+0.001, 0.399+0.002] = [-1.196, -0.397]$... equivalently, the update direction is $e\cdot q - \lambda p = [1.196, -0.401]$.
+- $p_{new} = p + \eta (e\cdot q - \lambda p) = [0.1, 0.2] + 0.1\times [1.196, -0.401] = [0.1+0.1196, 0.2-0.0401] = [0.2196, 0.1599]$.
 
 **Step 5: Update `q`** (using the *original* `p`, before its update, as is standard in one synchronous SGD step):
 
-- `e·p = 3.99 × [0.1, 0.2] = [0.399, 0.798]`.
-- `λq = 0.01 × [0.3, −0.1] = [0.003, −0.001]`.
-- `q_new = q + η(e·p − λq) = [0.3, -0.1] + 0.1×[0.396, 0.799] = [0.3+0.0396, -0.1+0.0799] = [0.3396, -0.0201]`.
+- $e\cdot p = 3.99 \times  [0.1, 0.2] = [0.399, 0.798]$.
+- $\lambda q = 0.01 \times  [0.3, -0.1] = [0.003, -0.001]$.
+- $q_{new} = q + \eta (e\cdot p - \lambda q) = [0.3, -0.1] + 0.1\times [0.396, 0.799] = [0.3+0.0396, -0.1+0.0799] = [0.3396, -0.0201]$.
 
-**Step 6: Verify the step moved in the right direction.** The new prediction `p_new · q_new = 0.2196×0.3396 + 0.1599×(-0.0201) ≈ 0.0746 - 0.0032 = 0.0714`, still far from `r=4` — one step of gradient descent on two randomly initialized 2-dimensional vectors barely moves the prediction; this is expected and exactly why matrix factorization trains over many observed ratings and many epochs (the Library Implementation below runs 500 such steps and gets much closer).
+**Step 6: Verify the step moved in the right direction.** The new prediction $p_{new} \cdot  q_{new} = 0.2196\times 0.3396 + 0.1599\times (-0.0201) \approx  0.0746 - 0.0032 = 0.0714$, still far from `r=4` — one step of gradient descent on two randomly initialized 2-dimensional vectors barely moves the prediction; this is expected and exactly why matrix factorization trains over many observed ratings and many epochs (the Library Implementation below runs 500 such steps and gets much closer).
 
 ### Content-Based Filtering, as a Contrast
 
-**Step 1: The representation.** Instead of a user-user or user-item ratings matrix, each item gets a feature vector describing its attributes — e.g., a multi-hot genre vector. Item `I1 = [1, 1, 0, 1]` (action, comedy, not romance, thriller) and item `I2 = [1, 0, 0, 1]` (action, not comedy, not romance, thriller).
+**Step 1: The representation.** Instead of a user-user or user-item ratings matrix, each item gets a feature vector describing its attributes — e.g., a multi-hot genre vector. Item $I1 = [1, 1, 0, 1]$ (action, comedy, not romance, thriller) and item $I2 = [1, 0, 0, 1]$ (action, not comedy, not romance, thriller).
 
 **Step 2: Compute item-item similarity the same way as before — cosine similarity, but between item vectors instead of user rating vectors.**
 
-- Dot product: `1×1 + 1×0 + 0×0 + 1×1 = 2`.
-- `‖I1‖ = √3 ≈ 1.7321`, `‖I2‖ = √2 ≈ 1.4142`.
-- `sim(I1, I2) = 2 / (1.7321 × 1.4142) ≈ 0.8165`.
+- Dot product: $1\times 1 + 1\times 0 + 0\times 0 + 1\times 1 = 2$.
+- $‖I1‖ = \\sqrt {3}  \approx  1.7321$, $‖I2‖ = \\sqrt {2}  \approx  1.4142$.
+- $sim(I1, I2) = 2 / (1.7321 \times  1.4142) \approx  0.8165$.
 
-**Step 3: Recommend.** If a user liked `I1`, a content-based system recommends other items with high feature-vector similarity to `I1` — `I2` at `0.8165` is a strong candidate — using *only* item attributes, no other users' ratings at all. A purely romance item like `I3 = [0, 0, 1, 0]` has `sim(I1, I3) = 0` (no shared genres) and would not be recommended.
+**Step 3: Recommend.** If a user liked `I1`, a content-based system recommends other items with high feature-vector similarity to `I1` — `I2` at `0.8165` is a strong candidate — using *only* item attributes, no other users' ratings at all. A purely romance item like $I3 = [0, 0, 1, 0]$ has $sim(I1, I3) = 0$ (no shared genres) and would not be recommended.
 
-**Step 4: Name the tradeoff.** Content-based filtering needs no interaction history for the *item* side (a brand-new movie's genre is known the moment it is added to the catalog, solving half of cold start), but it structurally cannot recommend anything outside the genres a user has already shown interest in — it will never surprise a comedy-and-action fan with a romance film they'd have loved, because nothing in the item-attribute representation captures cross-user taste correlation the way collaborative filtering's `sim(A,B) = 0.98` did above.
+**Step 4: Name the tradeoff.** Content-based filtering needs no interaction history for the *item* side (a brand-new movie's genre is known the moment it is added to the catalog, solving half of cold start), but it structurally cannot recommend anything outside the genres a user has already shown interest in — it will never surprise a comedy-and-action fan with a romance film they'd have loved, because nothing in the item-attribute representation captures cross-user taste correlation the way collaborative filtering's $sim(\mathbf{A},\mathbf{B}) = 0.98$ did above.
 
 ### The Cold-Start Problem and Mitigations
 
@@ -259,7 +259,7 @@ Fully filled matrix:
  [1.     1.     5.     2.    ]]
 ```
 
-`sim(A,B) = 0.98` and `sim(A,C) = 0.9238` match the hand-worked Step 2 and Step 3 numbers exactly, and `pred(A, I3) = 3.4557` matches the hand-worked Step 4 result. This matrix had only one missing entry, but the same `predict_user_based` function generalizes to fill in any number of missing cells, which is exactly what a production user-based CF system does at request time (or precomputes in batch) for every user-item pair without an observed rating.
+$sim(\mathbf{A},\mathbf{B}) = 0.98$ and $sim(\mathbf{A},\mathbf{C}) = 0.9238$ match the hand-worked Step 2 and Step 3 numbers exactly, and $pred(\mathbf{A}, I3) = 3.4557$ matches the hand-worked Step 4 result. This matrix had only one missing entry, but the same $predict_{user}_based$ function generalizes to fill in any number of missing cells, which is exactly what a production user-based CF system does at request time (or precomputes in batch) for every user-item pair without an observed rating.
 
 ## Library Implementation
 
@@ -342,17 +342,17 @@ Full predicted matrix:
  [2.3374 1.5976 2.1507 2.4554]]
 ```
 
-**Reading the comparison.** The embedding-based model predicts `R[A, I3] ≈ 3.78`, in the same ballpark as the from-scratch CF prediction of `3.4557` but not identical — the two methods make genuinely different structural assumptions (CF: a weighted vote among similar users; MF: a learned low-rank factorization fit by gradient descent on *all* the data jointly), so agreement in the same ballpark, not exact agreement, is the correct thing to check for. Two things are worth flagging honestly rather than glossing over: first, an earlier run of this same model with `k=2` latent factors and weaker regularization overfit badly on this tiny 3-user, 4-item, 11-rating dataset and produced a nonsensical negative prediction (`≈ −3.2`) for the very cell being tested, because with so few users and items a 2-dimensional embedding has enough free parameters to fit the 11 observed ratings almost perfectly while leaving the single held-out cell essentially unconstrained; dropping to `k=1` and increasing `weight_decay` to `0.1` — visible in the code above — was necessary to get a sensible answer. This is a real and important lesson, not a contrived one: **matrix factorization needs either a lot of data or strong regularization to avoid overfitting when the ratings matrix is this sparse**, and it is precisely why the from-scratch user-based CF method (which only ever averages *observed* neighbor ratings, and therefore cannot extrapolate to nonsensical values) is often preferred as a simple, robust baseline before layering on a learned factorization model.
+**Reading the comparison.** The embedding-based model predicts $\mathbf{R}[\mathbf{A}, I3] \approx  3.78$, in the same ballpark as the from-scratch CF prediction of `3.4557` but not identical — the two methods make genuinely different structural assumptions (CF: a weighted vote among similar users; MF: a learned low-rank factorization fit by gradient descent on *all* the data jointly), so agreement in the same ballpark, not exact agreement, is the correct thing to check for. Two things are worth flagging honestly rather than glossing over: first, an earlier run of this same model with `k=2` latent factors and weaker regularization overfit badly on this tiny 3-user, 4-item, 11-rating dataset and produced a nonsensical negative prediction ($\approx  -3.2$) for the very cell being tested, because with so few users and items a 2-dimensional embedding has enough free parameters to fit the 11 observed ratings almost perfectly while leaving the single held-out cell essentially unconstrained; dropping to `k=1` and increasing $weight_{decay}$ to `0.1` — visible in the code above — was necessary to get a sensible answer. This is a real and important lesson, not a contrived one: **matrix factorization needs either a lot of data or strong regularization to avoid overfitting when the ratings matrix is this sparse**, and it is precisely why the from-scratch user-based CF method (which only ever averages *observed* neighbor ratings, and therefore cannot extrapolate to nonsensical values) is often preferred as a simple, robust baseline before layering on a learned factorization model.
 
 ## Exercises
 
-1. **Cosine similarity by hand.** Given two users' co-rated item vectors `X = [5, 3, 2]` and `Y = [4, 3, 1]`, compute `sim(X, Y)` by hand, showing the dot product and both norms.
+1. **Cosine similarity by hand.** Given two users' co-rated item vectors $\mathbf{X} = [5, 3, 2]$ and $\mathbf{Y} = [4, 3, 1]$, compute `sim(X, Y)` by hand, showing the dot product and both norms.
 
    **Answer.**
-   Dot product: `5×4 + 3×3 + 2×1 = 20 + 9 + 2 = 31`.
-   `‖X‖ = √(25+9+4) = √38 ≈ 6.1644`.
-   `‖Y‖ = √(16+9+1) = √26 ≈ 5.0990`.
-   `sim(X,Y) = 31 / (6.1644 × 5.0990) = 31/31.4368 ≈ 0.9862`.
+   Dot product: $5\times 4 + 3\times 3 + 2\times 1 = 20 + 9 + 2 = 31$.
+   $‖\mathbf{X}‖ = \\sqrt {25+9+4}  = \\sqrt {38}  \approx  6.1644$.
+   $‖\mathbf{Y}‖ = \\sqrt {16+9+1}  = \\sqrt {26}  \approx  5.0990$.
+   $sim(\mathbf{X},\mathbf{Y}) = 31 / (6.1644 \times  5.0990) = 31/31.4368 \approx  0.9862$.
    (Verified numerically: `0.98624...`.) The two users are highly similar — their ratings track each other closely across all three co-rated items.
 
 2. **Why cosine similarity restricted to co-rated items, not all items?** Explain why the worked example in this chapter computed `sim(A,B)` only over items `I1, I2, I4` rather than treating A's missing `I3` rating as a `0` and including it in the dot product.
@@ -363,16 +363,16 @@ Full predicted matrix:
 
    **Answer.** With zero purchases (the strong signal collaborative filtering typically weights most heavily) and only a modest number of views (a weak, noisier signal), the item has almost no usable collaborative signal — no user-item interaction pattern exists yet for a similarity or factorization method to exploit, so the model effectively has nothing to condition a recommendation on and defaults to not surfacing it. This is item cold start, textbook. A concrete fix: use content-based similarity (Step 1–2 of the content-based method in this chapter) to place the new item near catalog items with similar attributes (category, price band, brand) that already have collaborative signal, so it borrows exposure from its content neighborhood until its own purchase history accumulates — exactly the hybrid fallback described in this chapter's cold-start mitigations.
 
-4. **Matrix factorization gradient, new numbers.** Given `p = [0.4, -0.2]`, `q = [0.5, 0.3]`, an observed rating `r = 3`, learning rate `η = 0.1`, and `λ = 0` (no regularization for simplicity), compute the prediction, the error, and the updated `p` and `q` after one gradient step, following this chapter's Step 3–5 derivation.
+4. **Matrix factorization gradient, new numbers.** Given $p = [0.4, -0.2]$, $q = [0.5, 0.3]$, an observed rating `r = 3`, learning rate $\eta  = 0.1$, and $\lambda  = 0$ (no regularization for simplicity), compute the prediction, the error, and the updated `p` and `q` after one gradient step, following this chapter's Step 3–5 derivation.
 
    **Answer.**
-   Prediction: `r̂ = 0.4×0.5 + (-0.2)×0.3 = 0.2 - 0.06 = 0.14`.
-   Error: `e = 3 - 0.14 = 2.86`.
-   `p_new = p + η·e·q = [0.4,-0.2] + 0.1×2.86×[0.5,0.3] = [0.4,-0.2] + [0.143, 0.0858] = [0.543, -0.1142]`.
-   `q_new = q + η·e·p = [0.5,0.3] + 0.1×2.86×[0.4,-0.2] = [0.5,0.3] + [0.1144, -0.0572] = [0.6144, 0.2428]`.
-   (Verified numerically: `p_new = [0.543, -0.1142]`, `q_new = [0.6144, 0.2428]`.)
+   Prediction: $r̂ = 0.4\times 0.5 + (-0.2)\times 0.3 = 0.2 - 0.06 = 0.14$.
+   Error: $e = 3 - 0.14 = 2.86$.
+   $p_{new} = p + \eta \cdot e\cdot q = [0.4,-0.2] + 0.1\times 2.86\times [0.5,0.3] = [0.4,-0.2] + [0.143, 0.0858] = [0.543, -0.1142]$.
+   $q_{new} = q + \eta \cdot e\cdot p = [0.5,0.3] + 0.1\times 2.86\times [0.4,-0.2] = [0.5,0.3] + [0.1144, -0.0572] = [0.6144, 0.2428]$.
+   (Verified numerically: $p_{new} = [0.543, -0.1142]$, $q_{new} = [0.6144, 0.2428]$.)
 
-5. **Coding exercise.** Using this chapter's `cosine_sim_matrix`/`predict_user_based` functions (or your own reimplementation), add a fourth user `D = [0, 4, 0, 5]` (rated only `I2` and `I4`) to the ratings matrix, and predict `D`'s rating for `I1`. Show your code and output, and explain whether the prediction is trustworthy given how little data supports it.
+5. **Coding exercise.** Using this chapter's $cosine_{sim}_matrix$/$predict_{user}_based$ functions (or your own reimplementation), add a fourth user $\mathbf{D} = [0, 4, 0, 5]$ (rated only `I2` and `I4`) to the ratings matrix, and predict `D`'s rating for `I1`. Show your code and output, and explain whether the prediction is trustworthy given how little data supports it.
 
    **Answer.**
 
@@ -425,12 +425,12 @@ Full predicted matrix:
    predicted D, I1: 3.34848544375908
    ```
 
-   **Explanation.** D has rated only `I2` and `I4`, so every similarity involving D (to A, B, and C) is computed over just that 2-item overlap: e.g. `sim(D,A)` uses `A`'s restricted vector `[3,4]` (its `I2, I4` ratings) against `D`'s `[4,5]`, giving `dot=12+20=32`, norms `√25=5` and `√41≈6.4031`, `sim=32/32.016≈0.9995` — matching the printed value. The predicted rating for D on `I1` (`≈3.35`) is a similarity-weighted average of A's, B's, and C's actual `I1` ratings (`5, 4, 1`), and it is **not very trustworthy**: every one of those similarity weights was computed from only 2 shared ratings, a small, noisy basis, and `I1` itself — the item being predicted — contributed nothing to determining who D's "similar" users even are. This is the same sparsity concern raised in this chapter's cold-start section: a prediction is only as trustworthy as the amount of co-rated evidence behind the similarity scores that produced it, and a new, sparsely-rated user like D is exactly the case where collaborative filtering's confidence should be treated with real skepticism.
+   **Explanation.** D has rated only `I2` and `I4`, so every similarity involving D (to A, B, and C) is computed over just that 2-item overlap: e.g. `sim(D,A)` uses `A`'s restricted vector `[3,4]` (its `I2, I4` ratings) against `D`'s `[4,5]`, giving $dot=12+20=32$, norms $\\sqrt {25} =5$ and $\\sqrt {41} \approx 6.4031$, $sim=32/32.016\approx 0.9995$ — matching the printed value. The predicted rating for D on `I1` ($\approx 3.35$) is a similarity-weighted average of A's, B's, and C's actual `I1` ratings (`5, 4, 1`), and it is **not very trustworthy**: every one of those similarity weights was computed from only 2 shared ratings, a small, noisy basis, and `I1` itself — the item being predicted — contributed nothing to determining who D's "similar" users even are. This is the same sparsity concern raised in this chapter's cold-start section: a prediction is only as trustworthy as the amount of co-rated evidence behind the similarity scores that produced it, and a new, sparsely-rated user like D is exactly the case where collaborative filtering's confidence should be treated with real skepticism.
 
 ## Key Takeaways
 
-- **User-based collaborative filtering** predicts a missing rating as a similarity-weighted average of other users' ratings for that item, where similarity (cosine, restricted to co-rated items) measures how closely two users' *existing* ratings track each other. Worked example: `sim(A,B)=0.98`, `sim(A,C)=0.9238`, `pred(A,I3)≈3.4557`.
-- **Matrix factorization** represents users and items as latent vectors `p_u`, `q_i` and predicts `r̂ = p_u·q_i`, trained by gradient descent on the squared error of observed ratings; one worked gradient step moved `p` from `[0.1,0.2]` to `[0.2196,0.1599]` and `q` from `[0.3,-0.1]` to `[0.3396,-0.0201]`.
+- **User-based collaborative filtering** predicts a missing rating as a similarity-weighted average of other users' ratings for that item, where similarity (cosine, restricted to co-rated items) measures how closely two users' *existing* ratings track each other. Worked example: $sim(\mathbf{A},\mathbf{B})=0.98$, $sim(\mathbf{A},\mathbf{C})=0.9238$, $pred(\mathbf{A},I3)\approx 3.4557$.
+- **Matrix factorization** represents users and items as latent vectors $p_u$, $q_i$ and predicts $r̂ = p_u\cdot q_i$, trained by gradient descent on the squared error of observed ratings; one worked gradient step moved `p` from `[0.1,0.2]` to `[0.2196,0.1599]` and `q` from $[0.3,-0.1]$ to $[0.3396,-0.0201]$.
 - **Content-based filtering** compares item *attribute* vectors instead of user rating vectors, needs no other users' data, handles new items gracefully, but cannot discover taste correlations across categories the way collaborative filtering can.
 - **The cold-start problem** — no collaborative signal for new users or new items — is mitigated by layering content-based fallbacks, popularity fallbacks, onboarding surveys, and hybrid models that degrade gracefully as data accumulates.
 - **Matrix factorization can overfit badly on very sparse, small data** unless regularized appropriately — verified directly in this chapter, where an under-regularized 2-factor model produced a nonsensical negative rating prediction, while a 1-factor, more strongly regularized model gave a sensible one.

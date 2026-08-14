@@ -288,7 +288,7 @@ pred=0 true=0 source=model score=0.1269  msg='urgent please review the attached 
 pred=1 true=1 source=rule  score=0.8333  msg='win free cash today act now'
 ```
 
-Two things are worth reading carefully in this output. First, the rule fast path fires correctly on both genuinely spammy test messages (`rule_score` 0.80 and 0.83, both above the 0.6 threshold) — in production, these never reach the ML model at all, saving inference cost and latency exactly as Step 5's serving discussion anticipated. Second, and more instructively, the model **gets one test example wrong**: "are you free for a call tomorrow" is a legitimate message that contains the word "free" in a completely benign sense, and the small bag-of-words model, trained on only twelve examples, assigns it 60.9% spam probability — a **false positive**, the exact error type Step 1 flagged as the costlier mistake for this system. This is not a contrived failure; it is a realistic illustration of why a single keyword's presence is a weak, context-blind signal, and it sets up a direct, verified contrast with the library version below.
+Two things are worth reading carefully in this output. First, the rule fast path fires correctly on both genuinely spammy test messages ($rule_{score}$ 0.80 and 0.83, both above the 0.6 threshold) — in production, these never reach the ML model at all, saving inference cost and latency exactly as Step 5's serving discussion anticipated. Second, and more instructively, the model **gets one test example wrong**: "are you free for a call tomorrow" is a legitimate message that contains the word "free" in a completely benign sense, and the small bag-of-words model, trained on only twelve examples, assigns it 60.9% spam probability — a **false positive**, the exact error type Step 1 flagged as the costlier mistake for this system. This is not a contrived failure; it is a realistic illustration of why a single keyword's presence is a weak, context-blind signal, and it sets up a direct, verified contrast with the library version below.
 
 ## Library Implementation
 
@@ -375,7 +375,7 @@ recall: 1.0
 
    **Answer.** Spam is a highly imbalanced class — most messages are legitimate — so a trivial "always predict not-spam" classifier scores close to 99% accuracy while catching zero spam, making accuracy nearly useless as a signal of whether the system does its job. Because Step 1 established that blocking a legitimate message (false positive) is costlier than letting a spam message through occasionally (false negative), the right framing is precision-first: fix a minimum acceptable recall (e.g., "catch at least 90% of spam") and then maximize precision subject to that floor, or equivalently pick the decision threshold on the precision-recall curve that keeps the false-positive rate below a hard cap. This directly operationalizes the cost asymmetry identified in Step 1, whereas "maximize accuracy" ignores it completely.
 
-4. **Coding exercise.** Using this chapter's `rule_score` and `featurize`/`train_logreg` functions (or your own reimplementation), add one new rule keyword, `"guaranteed"`, to `SPAM_KEYWORDS`, retrain the from-scratch logistic regression, and report whether the new message `"guaranteed free entry act now"` is caught by the rule stage, the model stage, or neither. Show your code and printed output.
+4. **Coding exercise.** Using this chapter's $rule_{score}$ and `featurize`/$train_{logreg}$ functions (or your own reimplementation), add one new rule keyword, `"guaranteed"`, to $SPAM_{KEYWORDS}$, retrain the from-scratch logistic regression, and report whether the new message `"guaranteed free entry act now"` is caught by the rule stage, the model stage, or neither. Show your code and printed output.
 
    **Answer.**
 
@@ -410,7 +410,7 @@ recall: 1.0
    caught by rule stage: True
    ```
 
-   Tokenizing "guaranteed free entry act now" gives 5 tokens, of which 4 (`guaranteed`, `free`, `act`, `now`) are in the updated `SPAM_KEYWORDS` set, giving `rule_score = 4/5 = 0.8`, which is above the `0.6` threshold. The message is caught entirely by the cheap rule stage and never needs to reach the retrained logistic regression model — the intended behavior of a hybrid system: expanding the keyword list is a fast, cheap way to catch new spam patterns without waiting for a model retrain cycle.
+   Tokenizing "guaranteed free entry act now" gives 5 tokens, of which 4 (`guaranteed`, `free`, `act`, `now`) are in the updated $SPAM_{KEYWORDS}$ set, giving $rule_{score} = 4/5 = 0.8$, which is above the `0.6` threshold. The message is caught entirely by the cheap rule stage and never needs to reach the retrained logistic regression model — the intended behavior of a hybrid system: expanding the keyword list is a fast, cheap way to catch new spam patterns without waiting for a model retrain cycle.
 
 ## Key Takeaways
 

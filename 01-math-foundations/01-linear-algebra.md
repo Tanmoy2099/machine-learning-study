@@ -4,7 +4,7 @@
 
 Machine learning is, at bottom, arithmetic done on enormous piles of numbers. A single photograph is a few hundred thousand numbers. A single sentence, after it has been converted into a form a computer can work with, is a few thousand numbers. A dataset of a million users, each described by two hundred facts, is two hundred million numbers. If we had to write a separate line of arithmetic for every one of those numbers, nothing would ever get built.
 
-Linear algebra is the language that lets us stop talking about individual numbers and start talking about *whole collections of numbers at once*. Instead of "add the first number of this list to the first number of that list, then the second to the second, then the third to the third, ..." we write `u + v` and mean all of it. Instead of "for each of the 200 facts about this user, multiply it by that fact's importance weight and add up the results," we write `w · x` and mean all of it.
+Linear algebra is the language that lets us stop talking about individual numbers and start talking about *whole collections of numbers at once*. Instead of "add the first number of this list to the first number of that list, then the second to the second, then the third to the third, ..." we write $\mathbf{u} + \mathbf{v}$ and mean all of it. Instead of "for each of the 200 facts about this user, multiply it by that fact's importance weight and add up the results," we write $\mathbf{w} \cdot  \mathbf{x}$ and mean all of it.
 
 That compression is not just notational convenience. It is what makes machine learning *fast*. Computers have special hardware — the vector units in a CPU, and entire GPUs — designed to perform one operation on thousands of numbers simultaneously. Linear algebra is the interface to that hardware. When you write a matrix multiplication, a GPU can chew through billions of multiply-and-add operations per second. When you write the same computation as a Python `for` loop, it crawls. Every large model that exists today exists because its core computation could be expressed as linear algebra.
 
@@ -18,7 +18,7 @@ This chapter assumes you have never seen any of this before. Every symbol is def
 
 The four objects below are the entire cast of characters. They differ only in how many *indices* you need to point at a single number inside them.
 
-**A scalar** is a single number. That is all. Examples: `5`, `-2.7`, `0`. We write scalars with lowercase italic letters: *a*, *b*, *x*, *λ*. You need zero indices to specify a scalar — it is already just one number.
+**A scalar** is a single number. That is all. Examples: `5`, $-2.7$, `0`. We write scalars with lowercase italic letters: *a*, *b*, *x*, *λ*. You need zero indices to specify a scalar — it is already just one number.
 
 **A vector** is an ordered list of numbers. We write vectors with lowercase bold letters: **v**, **x**, **w**. We write the list itself inside square brackets:
 
@@ -32,7 +32,7 @@ The individual numbers in a vector are called its **components** or **entries**.
 v_1 = 3     v_2 = 1     v_3 = 4
 ```
 
-You need one index to specify a number inside a vector. When we say "**v** is in R^n" (read: "*v* is in R-n"), we mean **v** is a vector of *n* real numbers. `R` stands for the real numbers — every ordinary number, including fractions and decimals, positive and negative. So `v = [3, 1, 4]` is in R^3.
+You need one index to specify a number inside a vector. When we say "**v** is in R^n" (read: "*v* is in R-n"), we mean **v** is a vector of *n* real numbers. `R` stands for the real numbers — every ordinary number, including fractions and decimals, positive and negative. So $\mathbf{v} = [3, 1, 4]$ is in R^3.
 
 There is a geometric picture that goes with this. A 2-dimensional vector `[3, 1]` can be drawn as an arrow starting at the origin (the point `(0,0)`) and ending at the point 3 units right and 1 unit up. A 3-dimensional vector is an arrow in 3D space. A 200-dimensional vector is an arrow in a 200-dimensional space that no one can visualize — but every rule we derive in 2D keeps working there, unchanged, and that is exactly why the algebra is worth having.
 
@@ -64,17 +64,17 @@ A = [ 1  2  3 ]        A^T = [ 1  4 ]
                              [ 3  6 ]
 ```
 
-A 2×3 matrix transposes into a 3×2 matrix. Transposing a vector turns a column of numbers into a row of numbers, which is why you will often see a dot product written as `x^T y`.
+A 2×3 matrix transposes into a 3×2 matrix. Transposing a vector turns a column of numbers into a row of numbers, which is why you will often see a dot product written as $\mathbf{x}^\mathbf{T} \mathbf{y}$.
 
 ### Summation Notation
 
-Before the operations, one symbol that appears in every formula in this book. The Greek capital sigma, `Σ`, means "add up a sequence of things." The full form looks like this:
+Before the operations, one symbol that appears in every formula in this book. The Greek capital sigma, $\sum $, means "add up a sequence of things." The full form looks like this:
 
 ```
 Σ_{i=1}^{n} v_i
 ```
 
-Read it left to right: "sum, of the quantity *v_i*, as *i* runs from 1 up to *n*." The `i=1` underneath says where the counter starts. The `n` on top says where it stops. The `v_i` on the right says what to add. It is exactly a `for` loop that accumulates a total:
+Read it left to right: "sum, of the quantity *$v_i$*, as *i* runs from 1 up to *n*." The `i=1` underneath says where the counter starts. The `n` on top says where it stops. The $v_i$ on the right says what to add. It is exactly a `for` loop that accumulates a total:
 
 ```python
 total = 0
@@ -82,13 +82,13 @@ for i in range(1, n + 1):
     total = total + v[i]
 ```
 
-Concretely, if `v = [3, 1, 4]` then *n* = 3 and:
+Concretely, if $\mathbf{v} = [3, 1, 4]$ then *n* = 3 and:
 
 ```
 Σ_{i=1}^{3} v_i = v_1 + v_2 + v_3 = 3 + 1 + 4 = 8
 ```
 
-That is the entire meaning of the symbol. Whenever you see a `Σ` in this book, mentally expand it into the loop and the concrete addition, exactly as above.
+That is the entire meaning of the symbol. Whenever you see a $\sum $ in this book, mentally expand it into the loop and the concrete addition, exactly as above.
 
 ### Vector Addition
 
@@ -114,15 +114,15 @@ w_i = u_i + v_i        for i = 1, 2, ..., n
 
 **Step 1:** Check the dimensions match. **u** has 2 components, **v** has 2 components. They match, so addition is defined.
 
-**Step 2:** Add the first components: `u_1 + v_1 = 3 + 1 = 4`.
+**Step 2:** Add the first components: $u_1 + v_1 = 3 + 1 = 4$.
 
-**Step 3:** Add the second components: `u_2 + v_2 = 1 + 2 = 3`.
+**Step 3:** Add the second components: $u_2 + v_2 = 1 + 2 = 3$.
 
 **Step 4:** Assemble the results in order: **u** + **v** = `[4, 3]`.
 
 Geometrically, this is the "tip-to-tail" rule: slide **v**'s tail to **u**'s tip, and the sum is the arrow from the origin to where you end up. This is drawn in the Diagrams section below.
 
-**Subtraction** works identically with minus signs: `u - v = [3 - 1, 1 - 2] = [2, -1]`. The difference **u** − **v** is the arrow that points *from* **v**'s tip *to* **u**'s tip, which is why difference vectors are how we measure "how far apart are these two data points."
+**Subtraction** works identically with minus signs: $\mathbf{u} - \mathbf{v} = [3 - 1, 1 - 2] = [2, -1]$. The difference **u** − **v** is the arrow that points *from* **v**'s tip *to* **u**'s tip, which is why difference vectors are how we measure "how far apart are these two data points."
 
 ### Scalar Multiplication
 
@@ -138,23 +138,23 @@ Multiplying a vector by a single number multiplies every component by that numbe
 
 **Step 1:** Ask what "2 **v**" should mean. The most natural reading is **v** + **v** — do the journey twice.
 
-**Step 2:** By the addition rule just established, **v** + **v** has *i*-th component `v_i + v_i`, which is `2 · v_i`.
+**Step 2:** By the addition rule just established, **v** + **v** has *i*-th component $v_i + v_i$, which is $2 \cdot  v_i$.
 
 **Step 3:** So doubling a vector doubles every component. Extending the same logic to any multiplier (including fractions and negatives) gives the general rule: multiply every component by *c*.
 
 **Step 4:** Note what this does geometrically: the arrow's *direction* is unchanged when *c* > 0, and only its *length* changes, scaled by a factor of *c*. When *c* is negative the arrow flips to point the opposite way. When *c* = 0 the vector collapses to the origin. This is why *c* is called a "scale factor," and why these numbers are called *scalars* — they scale things.
 
-**Worked numeric example.** Let *c* = 2.5 and **v** = `[4, -2, 6]`.
+**Worked numeric example.** Let *c* = 2.5 and **v** = $[4, -2, 6]$.
 
-**Step 1:** Multiply the first component: `2.5 × 4 = 10`.
+**Step 1:** Multiply the first component: $2.5 \times  4 = 10$.
 
-**Step 2:** Multiply the second component: `2.5 × (-2) = -5`.
+**Step 2:** Multiply the second component: $2.5 \times  (-2) = -5$.
 
-**Step 3:** Multiply the third component: `2.5 × 6 = 15`.
+**Step 3:** Multiply the third component: $2.5 \times  6 = 15$.
 
-**Step 4:** Assemble: `2.5 · [4, -2, 6] = [10, -5, 15]`.
+**Step 4:** Assemble: $2.5 \cdot  [4, -2, 6] = [10, -5, 15]$.
 
-This single operation is the heart of model training. In Part 1's optimization chapter you will see the update rule `w ← w - α ∇L`, which is exactly "scale a vector by a small number, then subtract it." Every training step any model ever takes is a scalar multiplication followed by a vector subtraction.
+This single operation is the heart of model training. In Part 1's optimization chapter you will see the update rule $\mathbf{w} ← \mathbf{w} - \alpha  \nabla \mathbf{L}$, which is exactly "scale a vector by a small number, then subtract it." Every training step any model ever takes is a scalar multiplication followed by a vector subtraction.
 
 ### The Dot Product
 
@@ -166,43 +166,43 @@ The dot product is the most important operation in this chapter. It takes two ve
 u · v = Σ_{i=1}^{n} u_i v_i = u_1 v_1 + u_2 v_2 + ... + u_n v_n
 ```
 
-It is also written `u^T v` (u-transpose-v), which is the same thing written in matrix notation — you will see both.
+It is also written $\mathbf{u}^\mathbf{T} \mathbf{v}$ (u-transpose-v), which is the same thing written in matrix notation — you will see both.
 
 **Derivation, step by step.** Where does this multiply-and-add pattern come from, and why is it useful?
 
 **Step 1:** Suppose you are scoring a job applicant. You have measured *n* things about them (years of experience, test score, and so on); those measurements are the vector **x**. You have decided how much each measurement matters; those importances are the vector **w**.
 
-**Step 2:** The contribution of measurement *i* to the final score should be "how much of it there is" times "how much it matters": `w_i x_i`.
+**Step 2:** The contribution of measurement *i* to the final score should be "how much of it there is" times "how much it matters": $w_i x_i$.
 
-**Step 3:** The total score is the sum of all the contributions: `w_1 x_1 + w_2 x_2 + ... + w_n x_n`.
+**Step 3:** The total score is the sum of all the contributions: $w_1 x_1 + w_2 x_2 + ... + w_n x_n$.
 
-**Step 4:** That sum, written compactly with the sigma notation from earlier, is `Σ_{i=1}^{n} w_i x_i`, which is exactly the dot product **w** · **x**. So the dot product is precisely "weighted total." Every linear model, every neuron in every neural network, computes a dot product and nothing more (plus one added constant, and then a nonlinear squashing in the neural network case).
+**Step 4:** That sum, written compactly with the sigma notation from earlier, is $\sum _{i=1}^{n} w_i x_i$, which is exactly the dot product **w** · **x**. So the dot product is precisely "weighted total." Every linear model, every neuron in every neural network, computes a dot product and nothing more (plus one added constant, and then a nonlinear squashing in the neural network case).
 
-**Step 5:** There is a second, geometric meaning that will matter later. The dot product also satisfies `u · v = ||u|| ||v|| cos θ`, where `||u||` is the length of **u** (defined below under norms) and *θ* is the angle between the two arrows. The consequence you need: if the two vectors point in similar directions, cos *θ* is near 1 and the dot product is large and positive; if they are perpendicular, cos *θ* = 0 and the dot product is exactly 0; if they point in opposite directions, the dot product is large and negative. This is why the dot product is the standard measure of *similarity* between two data points in ML.
+**Step 5:** There is a second, geometric meaning that will matter later. The dot product also satisfies $\mathbf{u} \cdot  \mathbf{v} = ||\mathbf{u}|| ||\mathbf{v}|| cos \theta $, where `||u||` is the length of **u** (defined below under norms) and *θ* is the angle between the two arrows. The consequence you need: if the two vectors point in similar directions, cos *θ* is near 1 and the dot product is large and positive; if they are perpendicular, cos *θ* = 0 and the dot product is exactly 0; if they point in opposite directions, the dot product is large and negative. This is why the dot product is the standard measure of *similarity* between two data points in ML.
 
-**Worked numeric example.** Let **a** = `[2, -1, 3]` and **b** = `[4, 0, 5]`.
+**Worked numeric example.** Let **a** = $[2, -1, 3]$ and **b** = `[4, 0, 5]`.
 
 **Step 1:** Check dimensions. Both have 3 components. Defined.
 
-**Step 2:** Multiply the first components: `a_1 b_1 = 2 × 4 = 8`.
+**Step 2:** Multiply the first components: $a_1 \mathbf{b}_1 = 2 \times  4 = 8$.
 
-**Step 3:** Multiply the second components: `a_2 b_2 = (-1) × 0 = 0`.
+**Step 3:** Multiply the second components: $a_2 \mathbf{b}_2 = (-1) \times  0 = 0$.
 
-**Step 4:** Multiply the third components: `a_3 b_3 = 3 × 5 = 15`.
+**Step 4:** Multiply the third components: $a_3 b_3 = 3 \times  5 = 15$.
 
-**Step 5:** Add the three products: `8 + 0 + 15 = 23`.
+**Step 5:** Add the three products: $8 + 0 + 15 = 23$.
 
 So **a** · **b** = 23. Note the answer is a plain number, not a vector — the dot product always collapses two lists into one scalar.
 
-**A second worked example, showing perpendicularity.** Let **p** = `[1, 2]` and **q** = `[-2, 1]`.
+**A second worked example, showing perpendicularity.** Let **p** = `[1, 2]` and **q** = $[-2, 1]$.
 
-**Step 1:** `p_1 q_1 = 1 × (-2) = -2`.
+**Step 1:** $p_1 q_1 = 1 \times  (-2) = -2$.
 
-**Step 2:** `p_2 q_2 = 2 × 1 = 2`.
+**Step 2:** $p_2 q_2 = 2 \times  1 = 2$.
 
-**Step 3:** Sum: `-2 + 2 = 0`.
+**Step 3:** Sum: $-2 + 2 = 0$.
 
-A dot product of exactly 0 means the two arrows meet at a right angle. Sketch them and you will see it: `[1, 2]` goes right-and-up steeply; `[-2, 1]` goes left-and-up shallowly, exactly 90° away.
+A dot product of exactly 0 means the two arrows meet at a right angle. Sketch them and you will see it: `[1, 2]` goes right-and-up steeply; $[-2, 1]$ goes left-and-up shallowly, exactly 90° away.
 
 ### Matrix Multiplication
 
@@ -228,7 +228,7 @@ C_ij = Σ_{k=1}^{n} A_ik B_kj
 
 **Step 2:** Now suppose you want to apply transformation **B** first, then transformation **A**. Starting from a vector **x**, you compute **Bx**, then feed that into **A** to get **A**(**Bx**).
 
-**Step 3:** It would be very useful to have a single matrix **C** that does both at once, so that **Cx** = **A**(**Bx**) for every **x**. Working out what **C**'s entries must be to make that true gives exactly `C_ij = Σ_k A_ik B_kj`.
+**Step 3:** It would be very useful to have a single matrix **C** that does both at once, so that **Cx** = **A**(**Bx**) for every **x**. Working out what **C**'s entries must be to make that true gives exactly $C_{ij} = \sum _k A_{ik} B_{kj}$.
 
 **Step 4:** So matrix multiplication is defined the way it is because it means *function composition* — "do B, then do A." That is also why it is not commutative: **AB** and **BA** are generally different matrices, because doing B-then-A is generally not the same as doing A-then-B (put on socks then shoes; try the reverse).
 
@@ -287,29 +287,29 @@ I = [ 1  0  0 ]
     [ 0  0  1 ]
 ```
 
-It is the matrix equivalent of the number 1: multiplying by it changes nothing. For any *n*×*n* matrix **A**, `AI = IA = A`.
+It is the matrix equivalent of the number 1: multiplying by it changes nothing. For any *n*×*n* matrix **A**, $AI = IA = \mathbf{A}$.
 
 **Derivation, step by step (why the 1s-on-the-diagonal pattern does nothing).**
 
-**Step 1:** Take the product **AI** and look at entry `(i, j)`. By the multiplication rule it is `Σ_k A_ik I_kj`.
+**Step 1:** Take the product **AI** and look at entry `(i, j)`. By the multiplication rule it is $\sum _k A_{ik} I_{kj}$.
 
-**Step 2:** Look at the factor `I_kj`. By the definition of **I**, this is 0 for every *k* except *k* = *j*, where it is 1.
+**Step 2:** Look at the factor $I_{kj}$. By the definition of **I**, this is 0 for every *k* except *k* = *j*, where it is 1.
 
-**Step 3:** So every term in the sum is zero except the single term where *k* = *j*, which contributes `A_ij × 1`.
+**Step 3:** So every term in the sum is zero except the single term where *k* = *j*, which contributes $A_{ij} \times  1$.
 
-**Step 4:** Therefore `(AI)_ij = A_ij` for every *i* and *j* — the product is **A** itself, entry for entry.
+**Step 4:** Therefore $(AI)_ij = A_{ij}$ for every *i* and *j* — the product is **A** itself, entry for entry.
 
 **Worked numeric example.** Let **A** = `[[3, 5], [2, 7]]` and **I** = `[[1, 0], [0, 1]]`.
 
-**Step 1:** `(AI)_11` = row 1 of **A** `[3, 5]` dotted with column 1 of **I** `[1, 0]` = `3×1 + 5×0 = 3`.
+**Step 1:** $(AI)_11$ = row 1 of **A** `[3, 5]` dotted with column 1 of **I** `[1, 0]` = $3\times 1 + 5\times 0 = 3$.
 
-**Step 2:** `(AI)_12` = `[3, 5] · [0, 1]` = `3×0 + 5×1 = 5`.
+**Step 2:** $(AI)_12$ = $[3, 5] \cdot  [0, 1]$ = $3\times 0 + 5\times 1 = 5$.
 
-**Step 3:** `(AI)_21` = `[2, 7] · [1, 0]` = `2×1 + 7×0 = 2`.
+**Step 3:** $(AI)_21$ = $[2, 7] \cdot  [1, 0]$ = $2\times 1 + 7\times 0 = 2$.
 
-**Step 4:** `(AI)_22` = `[2, 7] · [0, 1]` = `2×0 + 7×1 = 7`.
+**Step 4:** $(AI)_22$ = $[2, 7] \cdot  [0, 1]$ = $2\times 0 + 7\times 1 = 7$.
 
-**Step 5:** Assembling: `AI = [[3, 5], [2, 7]] = A`. Unchanged, as promised.
+**Step 5:** Assembling: $AI = [[3, 5], [2, 7]] = \mathbf{A}$. Unchanged, as promised.
 
 ### The Matrix Inverse
 
@@ -328,27 +328,27 @@ A = [ a  b ]
     [ c  d ]
 ```
 
-the **determinant** is the single number `det(A) = ad − bc`, and the inverse is
+the **determinant** is the single number $det(\mathbf{A}) = ad - bc$, and the inverse is
 
 ```
 A^{-1} = (1 / (ad − bc)) · [  d  −b ]
                            [ −c   a ]
 ```
 
-If `ad − bc = 0` the formula asks you to divide by zero, which is exactly the signal that the matrix is singular and no inverse exists. Intuitively, the determinant measures how much the matrix scales areas; a determinant of 0 means it flattens area to nothing, and flattening cannot be undone.
+If $ad - bc = 0$ the formula asks you to divide by zero, which is exactly the signal that the matrix is singular and no inverse exists. Intuitively, the determinant measures how much the matrix scales areas; a determinant of 0 means it flattens area to nothing, and flattening cannot be undone.
 
 **Derivation, step by step.** We can obtain the 2×2 formula directly by demanding that the product be **I**.
 
-**Step 1:** Write the unknown inverse as `M = [[p, q], [r, s]]` and require `AM = I`.
+**Step 1:** Write the unknown inverse as $\mathbf{M} = [[p, q], [r, s]]$ and require $AM = \mathbf{I}$.
 
 **Step 2:** Expand the four entries of **AM** using the multiplication rule:
-`(AM)_11 = ap + br`, `(AM)_12 = aq + bs`, `(AM)_21 = cp + dr`, `(AM)_22 = cq + ds`.
+$(AM)_11 = ap + br$, $(AM)_12 = aq + bs$, $(AM)_21 = cp + dr$, $(AM)_22 = cq + ds$.
 
-**Step 3:** Set them equal to the entries of **I**: `ap + br = 1`, `aq + bs = 0`, `cp + dr = 0`, `cq + ds = 1`.
+**Step 3:** Set them equal to the entries of **I**: $ap + br = 1$, $aq + bs = 0$, $cp + dr = 0$, $cq + ds = 1$.
 
-**Step 4:** Take the first and third equations, which involve only *p* and *r*. Multiply the first by *d* and the third by *b*, then subtract: `d(ap + br) − b(cp + dr) = d·1 − b·0`, which simplifies to `adp − bcp = d`, so `p(ad − bc) = d` and `p = d / (ad − bc)`.
+**Step 4:** Take the first and third equations, which involve only *p* and *r*. Multiply the first by *d* and the third by *b*, then subtract: $d(ap + br) - b(cp + dr) = d\cdot 1 - b\cdot 0$, which simplifies to $adp - bcp = d$, so $p(ad - bc) = d$ and $p = d / (ad - bc)$.
 
-**Step 5:** Substituting back and repeating the same elimination for the other three unknowns gives `q = −b / (ad − bc)`, `r = −c / (ad − bc)`, and `s = a / (ad − bc)`. That is the boxed formula: swap the diagonal entries, negate the off-diagonal entries, and divide everything by the determinant.
+**Step 5:** Substituting back and repeating the same elimination for the other three unknowns gives $q = -b / (ad - bc)$, $r = -c / (ad - bc)$, and $s = a / (ad - bc)$. That is the boxed formula: swap the diagonal entries, negate the off-diagonal entries, and divide everything by the determinant.
 
 **Worked numeric example.** Let
 
@@ -357,11 +357,11 @@ A = [ 4  7 ]
     [ 2  6 ]
 ```
 
-**Step 1: Compute the determinant.** Here `a = 4, b = 7, c = 2, d = 6`, so `det(A) = ad − bc = (4)(6) − (7)(2) = 24 − 14 = 10`. It is nonzero, so an inverse exists.
+**Step 1: Compute the determinant.** Here $a = 4, b = 7, c = 2, d = 6$, so $det(\mathbf{A}) = ad - bc = (4)(6) - (7)(2) = 24 - 14 = 10$. It is nonzero, so an inverse exists.
 
 **Step 2: Swap the diagonal entries** *a* and *d*: the 4 and the 6 trade places, giving the top-left 6 and the bottom-right 4.
 
-**Step 3: Negate the off-diagonal entries** *b* and *c*: 7 becomes −7, and 2 becomes −2. The intermediate matrix is `[[6, -7], [-2, 4]]`.
+**Step 3: Negate the off-diagonal entries** *b* and *c*: 7 becomes −7, and 2 becomes −2. The intermediate matrix is $[[6, -7], [-2, 4]]$.
 
 **Step 4: Divide every entry by the determinant, 10:**
 
@@ -370,15 +370,15 @@ A^{-1} = [  0.6  -0.7 ]
          [ -0.2   0.4 ]
 ```
 
-**Step 5: Verify by multiplying `A A^{-1}` and checking we get I.**
-- Entry (1,1): `4(0.6) + 7(−0.2) = 2.4 − 1.4 = 1` ✓
-- Entry (1,2): `4(−0.7) + 7(0.4) = −2.8 + 2.8 = 0` ✓
-- Entry (2,1): `2(0.6) + 6(−0.2) = 1.2 − 1.2 = 0` ✓
-- Entry (2,2): `2(−0.7) + 6(0.4) = −1.4 + 2.4 = 1` ✓
+**Step 5: Verify by multiplying $\mathbf{A} \mathbf{A}^{-1}$ and checking we get I.**
+- Entry (1,1): $4(0.6) + 7(-0.2) = 2.4 - 1.4 = 1$ ✓
+- Entry (1,2): $4(-0.7) + 7(0.4) = -2.8 + 2.8 = 0$ ✓
+- Entry (2,1): $2(0.6) + 6(-0.2) = 1.2 - 1.2 = 0$ ✓
+- Entry (2,2): $2(-0.7) + 6(0.4) = -1.4 + 2.4 = 1$ ✓
 
-The product is `[[1, 0], [0, 1]] = I`, confirming the inverse is correct.
+The product is $[[1, 0], [0, 1]] = \mathbf{I}$, confirming the inverse is correct.
 
-**A singular example, for contrast.** Let `B = [[2, 4], [1, 2]]`. Then `det(B) = (2)(2) − (4)(1) = 4 − 4 = 0`. No inverse exists. Look at why: the second row is exactly half the first row, so both rows encode the same direction — the matrix squashes all of 2D space onto a single line, and infinitely many different inputs land on the same output. There is no way to reverse that. In ML this shows up as **collinear features** (e.g., you accidentally included both "height in cm" and "height in inches"), which is why solving linear regression by direct matrix inversion can blow up.
+**A singular example, for contrast.** Let $\mathbf{B} = [[2, 4], [1, 2]]$. Then $det(\mathbf{B}) = (2)(2) - (4)(1) = 4 - 4 = 0$. No inverse exists. Look at why: the second row is exactly half the first row, so both rows encode the same direction — the matrix squashes all of 2D space onto a single line, and infinitely many different inputs land on the same output. There is no way to reverse that. In ML this shows up as **collinear features** (e.g., you accidentally included both "height in cm" and "height in inches"), which is why solving linear regression by direct matrix inversion can blow up.
 
 ### Norms: Measuring the Size of a Vector
 
@@ -392,23 +392,23 @@ A **norm** is a way to answer "how big is this vector?" with a single non-negati
 
 **Derivation, step by step.**
 
-**Step 1:** In 2D, a vector `[v_1, v_2]` is an arrow that goes `v_1` across and `v_2` up. Those two legs form a right triangle with the arrow as its hypotenuse.
+**Step 1:** In 2D, a vector $[v_1, v_2]$ is an arrow that goes $v_1$ across and $v_2$ up. Those two legs form a right triangle with the arrow as its hypotenuse.
 
-**Step 2:** The Pythagorean relationship says the hypotenuse's length squared equals the sum of the squares of the legs: `length² = v_1² + v_2²`.
+**Step 2:** The Pythagorean relationship says the hypotenuse's length squared equals the sum of the squares of the legs: $length² = v_1² + v_2²$.
 
-**Step 3:** Taking the square root gives `length = sqrt(v_1² + v_2²)`.
+**Step 3:** Taking the square root gives $length = \sqrt (v_1² + v_2²)$.
 
-**Step 4:** In 3D, apply the same idea twice — first to the two horizontal legs, then to that result and the vertical leg — and you get `sqrt(v_1² + v_2² + v_3²)`. The pattern continues for any number of dimensions, giving the general formula. Note also that `||v||_2² = v · v`, the dot product of a vector with itself, which is a useful shortcut.
+**Step 4:** In 3D, apply the same idea twice — first to the two horizontal legs, then to that result and the vertical leg — and you get $\sqrt (v_1² + v_2² + v_3²)$. The pattern continues for any number of dimensions, giving the general formula. Note also that $||\mathbf{v}||_2² = \mathbf{v} \cdot  \mathbf{v}$, the dot product of a vector with itself, which is a useful shortcut.
 
-**Worked numeric example.** Let **v** = `[3, -4]`.
+**Worked numeric example.** Let **v** = $[3, -4]$.
 
-**Step 1:** Square each component: `3² = 9`, and `(−4)² = 16`. (Squaring removes the sign — length is never negative.)
+**Step 1:** Square each component: $3² = 9$, and $(-4)² = 16$. (Squaring removes the sign — length is never negative.)
 
-**Step 2:** Sum the squares: `9 + 16 = 25`.
+**Step 2:** Sum the squares: $9 + 16 = 25$.
 
-**Step 3:** Take the square root: `sqrt(25) = 5`.
+**Step 3:** Take the square root: $\sqrt (25) = 5$.
 
-So `||v||_2 = 5`.
+So $||\mathbf{v}||_2 = 5$.
 
 **The L1 norm (Manhattan norm)** adds up the absolute values of the components:
 
@@ -416,7 +416,7 @@ So `||v||_2 = 5`.
 ||v||_1 = Σ_{i=1}^{n} |v_i| = |v_1| + |v_2| + ... + |v_n|
 ```
 
-The vertical bars `|x|` mean **absolute value**: drop the minus sign if there is one, so `|−4| = 4` and `|3| = 3`.
+The vertical bars `|x|` mean **absolute value**: drop the minus sign if there is one, so $|-4| = 4$ and $|3| = 3$.
 
 **Derivation, step by step.**
 
@@ -424,21 +424,21 @@ The vertical bars `|x|` mean **absolute value**: drop the minus sign if there is
 
 **Step 2:** To get to a point 3 blocks east and 4 blocks north, you must walk 3 blocks in one direction and 4 in the other, in some order.
 
-**Step 3:** The total distance walked is `3 + 4 = 7`, regardless of the order — the direction (east versus west) does not change how far you walked, only the sign of the displacement, so we take absolute values.
+**Step 3:** The total distance walked is $3 + 4 = 7$, regardless of the order — the direction (east versus west) does not change how far you walked, only the sign of the displacement, so we take absolute values.
 
 **Step 4:** Generalizing to *n* directions gives the sum of absolute values. Hence the nickname "Manhattan distance" or "taxicab distance."
 
-**Worked numeric example, same vector.** Let **v** = `[3, -4]`.
+**Worked numeric example, same vector.** Let **v** = $[3, -4]$.
 
-**Step 1:** Absolute value of the first component: `|3| = 3`.
+**Step 1:** Absolute value of the first component: $|3| = 3$.
 
-**Step 2:** Absolute value of the second component: `|−4| = 4`.
+**Step 2:** Absolute value of the second component: $|-4| = 4$.
 
-**Step 3:** Sum: `3 + 4 = 7`.
+**Step 3:** Sum: $3 + 4 = 7$.
 
-So `||v||_1 = 7`, while `||v||_2 = 5` for the same vector. The straight-line path (5) is shorter than the grid path (7), which is exactly what you would expect.
+So $||\mathbf{v}||_1 = 7$, while $||\mathbf{v}||_2 = 5$ for the same vector. The straight-line path (5) is shorter than the grid path (7), which is exactly what you would expect.
 
-**A third worked example in 3D.** Let **u** = `[1, -2, 2]`. Then `||u||_1 = 1 + 2 + 2 = 5`, and `||u||_2 = sqrt(1 + 4 + 4) = sqrt(9) = 3`.
+**A third worked example in 3D.** Let **u** = $[1, -2, 2]$. Then $||\mathbf{u}||_1 = 1 + 2 + 2 = 5$, and $||\mathbf{u}||_2 = \sqrt (1 + 4 + 4) = \sqrt (9) = 3$.
 
 **Why the difference matters later.** When a model is penalized by the L2 norm of its parameters, the penalty grows *quadratically*, so it pushes large parameters down hard but has almost no pull on parameters already near zero — the result is many small nonzero values. When penalized by the L1 norm, the pull toward zero is constant regardless of how small the parameter already is, so parameters get pushed all the way to exactly zero — the result is **sparsity**, a model that ignores most features entirely. That is the entire difference between Ridge and Lasso regression in Part 3, and it comes from these two formulas.
 
@@ -458,11 +458,11 @@ Here **v** is the eigenvector (a nonzero vector) and *λ* (the Greek letter lamb
 
 **Derivation of how to find them, step by step.**
 
-**Step 1:** Start from `A v = λ v` and move everything to one side: `A v − λ v = 0`, where `0` is the vector of all zeros.
+**Step 1:** Start from $\mathbf{A} \mathbf{v} = \lambda  \mathbf{v}$ and move everything to one side: $\mathbf{A} \mathbf{v} - \lambda  \mathbf{v} = 0$, where `0` is the vector of all zeros.
 
-**Step 2:** We would like to factor out **v**, but `A v − λ v` mixes a matrix times a vector with a scalar times a vector. Fix this by writing `λ v` as `λ I v` — legal, since **I** leaves **v** unchanged. Now: `A v − λ I v = 0`, and factoring gives `(A − λI) v = 0`.
+**Step 2:** We would like to factor out **v**, but $\mathbf{A} \mathbf{v} - \lambda  \mathbf{v}$ mixes a matrix times a vector with a scalar times a vector. Fix this by writing $\lambda  \mathbf{v}$ as $\lambda  \mathbf{I} \mathbf{v}$ — legal, since **I** leaves **v** unchanged. Now: $\mathbf{A} \mathbf{v} - \lambda  \mathbf{I} \mathbf{v} = 0$, and factoring gives $(\mathbf{A} - \lambda \mathbf{I}) \mathbf{v} = 0$.
 
-**Step 3:** This says the matrix `(A − λI)` sends the *nonzero* vector **v** to the zero vector. A matrix that collapses some nonzero vector to zero is exactly a matrix that squashes space flat — a singular matrix.
+**Step 3:** This says the matrix $(\mathbf{A} - \lambda \mathbf{I})$ sends the *nonzero* vector **v** to the zero vector. A matrix that collapses some nonzero vector to zero is exactly a matrix that squashes space flat — a singular matrix.
 
 **Step 4:** And we already know how to detect singularity: the determinant is zero. So the eigenvalues are precisely the values of *λ* satisfying
 
@@ -472,7 +472,7 @@ det(A − λI) = 0
 
 This is called the **characteristic equation**. For a 2×2 matrix it works out to a quadratic equation in *λ*, which you solve with the quadratic formula or by factoring.
 
-**Step 5:** Once each *λ* is known, plug it back into `(A − λI) v = 0` and solve for **v**. That system will always have infinitely many solutions (if **v** is an eigenvector, so is 2**v**, and −7**v**, and so on), so we pick any convenient representative, usually one scaled to have L2 norm 1.
+**Step 5:** Once each *λ* is known, plug it back into $(\mathbf{A} - \lambda \mathbf{I}) \mathbf{v} = 0$ and solve for **v**. That system will always have infinitely many solutions (if **v** is an eigenvector, so is 2**v**, and −7**v**, and so on), so we pick any convenient representative, usually one scaled to have L2 norm 1.
 
 **Fully worked numeric example on a 2×2 matrix.** Let
 
@@ -488,34 +488,34 @@ A − λI = [ 2−λ    1  ]
          [  1   2−λ  ]
 ```
 
-**Step 2: Write down its determinant** using `det = ad − bc`, with `a = 2−λ`, `b = 1`, `c = 1`, `d = 2−λ`:
+**Step 2: Write down its determinant** using $det = ad - bc$, with $a = 2-\lambda $, `b = 1`, `c = 1`, $d = 2-\lambda $:
 
 ```
 det(A − λI) = (2−λ)(2−λ) − (1)(1) = (2−λ)² − 1
 ```
 
-**Step 3: Expand the square.** `(2−λ)² = 4 − 4λ + λ²`, so the determinant is `λ² − 4λ + 4 − 1 = λ² − 4λ + 3`.
+**Step 3: Expand the square.** $(2-\lambda )² = 4 - 4\lambda  + \lambda ²$, so the determinant is $\lambda ² - 4\lambda  + 4 - 1 = \lambda ² - 4\lambda  + 3$.
 
-**Step 4: Set it to zero and solve.** We need `λ² − 4λ + 3 = 0`. Look for two numbers that multiply to 3 and add to −4: those are −1 and −3. So it factors as `(λ − 1)(λ − 3) = 0`, giving the two eigenvalues **λ₁ = 3** and **λ₂ = 1**.
+**Step 4: Set it to zero and solve.** We need $\lambda ² - 4\lambda  + 3 = 0$. Look for two numbers that multiply to 3 and add to −4: those are −1 and −3. So it factors as $(\lambda  - 1)(\lambda  - 3) = 0$, giving the two eigenvalues **λ₁ = 3** and **λ₂ = 1**.
 
-**Step 5: Find the eigenvector for λ₁ = 3.** Substitute λ = 3 into `A − λI`:
+**Step 5: Find the eigenvector for λ₁ = 3.** Substitute λ = 3 into $\mathbf{A} - \lambda \mathbf{I}$:
 
 ```
 A − 3I = [ 2−3    1  ] = [ -1   1 ]
          [  1   2−3  ]   [  1  -1 ]
 ```
 
-We need `(A − 3I) v = 0`, i.e. with `v = [v_1, v_2]`:
-- Row 1: `−v_1 + v_2 = 0`, so `v_2 = v_1`.
-- Row 2: `v_1 − v_2 = 0`, so `v_2 = v_1` — the same condition, as expected (the matrix is singular, so the two rows must be redundant).
+We need $(\mathbf{A} - 3I) \mathbf{v} = 0$, i.e. with $\mathbf{v} = [v_1, v_2]$:
+- Row 1: $-v_1 + v_2 = 0$, so $v_2 = v_1$.
+- Row 2: $v_1 - v_2 = 0$, so $v_2 = v_1$ — the same condition, as expected (the matrix is singular, so the two rows must be redundant).
 
 Any vector with equal components works. Pick the simplest: **v₁** = `[1, 1]`.
 
 **Step 6: Verify λ₁ and v₁.** Compute `A v₁`:
-- First entry: `2(1) + 1(1) = 3`.
-- Second entry: `1(1) + 2(1) = 3`.
+- First entry: $2(1) + 1(1) = 3$.
+- Second entry: $1(1) + 2(1) = 3$.
 
-So `A v₁ = [3, 3] = 3 · [1, 1] = 3 v₁` ✓. The output points in exactly the same direction, three times as long.
+So $\mathbf{A} v₁ = [3, 3] = 3 \cdot  [1, 1] = 3 v₁$ ✓. The output points in exactly the same direction, three times as long.
 
 **Step 7: Find the eigenvector for λ₂ = 1.** Substitute λ = 1:
 
@@ -524,39 +524,39 @@ A − 1I = [ 1  1 ]
          [ 1  1 ]
 ```
 
-We need `v_1 + v_2 = 0`, so `v_2 = −v_1`. Pick **v₂** = `[1, −1]`.
+We need $v_1 + v_2 = 0$, so $v_2 = -v_1$. Pick **v₂** = $[1, -1]$.
 
 **Step 8: Verify λ₂ and v₂.** Compute `A v₂`:
-- First entry: `2(1) + 1(−1) = 2 − 1 = 1`.
-- Second entry: `1(1) + 2(−1) = 1 − 2 = −1`.
+- First entry: $2(1) + 1(-1) = 2 - 1 = 1$.
+- Second entry: $1(1) + 2(-1) = 1 - 2 = -1$.
 
-So `A v₂ = [1, −1] = 1 · [1, −1] = 1 · v₂` ✓. This direction is left completely unchanged.
+So $\mathbf{A} v₂ = [1, -1] = 1 \cdot  [1, -1] = 1 \cdot  v₂$ ✓. This direction is left completely unchanged.
 
-**Reading the result.** This matrix stretches everything along the diagonal direction `[1, 1]` by a factor of 3, and leaves the perpendicular direction `[1, −1]` alone. A circle of points fed through **A** comes out as an ellipse whose long axis lies along `[1, 1]`. Whenever data has an elongated shape like this, the eigenvector with the largest eigenvalue points along the direction of greatest spread — which is exactly the machinery behind principal component analysis in Part 3.
+**Reading the result.** This matrix stretches everything along the diagonal direction `[1, 1]` by a factor of 3, and leaves the perpendicular direction $[1, -1]$ alone. A circle of points fed through **A** comes out as an ellipse whose long axis lies along `[1, 1]`. Whenever data has an elongated shape like this, the eigenvector with the largest eigenvalue points along the direction of greatest spread — which is exactly the machinery behind principal component analysis in Part 3.
 
-**A named result, mentioned without proof.** The **spectral theorem** guarantees that any *symmetric* matrix (one equal to its own transpose, as our **A** was, since `A_12 = A_21 = 1`) has all-real eigenvalues and eigenvectors that are mutually perpendicular — note that our two eigenvectors satisfy `[1,1] · [1,−1] = 1 − 1 = 0`, confirming it here. We use that guarantee freely; the proof belongs to a linear algebra course, and a pointer is given in Further Reading.
+**A named result, mentioned without proof.** The **spectral theorem** guarantees that any *symmetric* matrix (one equal to its own transpose, as our **A** was, since $A_{12} = A_{21} = 1$) has all-real eigenvalues and eigenvectors that are mutually perpendicular — note that our two eigenvectors satisfy $[1,1] \cdot  [1,-1] = 1 - 1 = 0$, confirming it here. We use that guarantee freely; the proof belongs to a linear algebra course, and a pointer is given in Further Reading.
 
 ## Where This Is Used in Machine Learning
 
 **Data representation.** Every dataset you will ever load becomes a matrix **X** of shape (number of samples) × (number of features). Every image becomes a tensor. Every sentence, after the embedding step in Part 6, becomes a matrix of shape (number of tokens) × (embedding dimension). Before any learning happens, linear algebra is how the data even gets into memory in a usable shape.
 
-**Linear and logistic regression (Part 3).** The prediction for a single data point is exactly the dot product `w · x + b`. The prediction for the entire dataset at once is the matrix product `Xw + b`. The closed-form "normal equations" solution to linear regression, `w = (X^T X)^{-1} X^T y`, uses transposes, matrix multiplication, and the matrix inverse — every operation in this chapter, in one line.
+**Linear and logistic regression (Part 3).** The prediction for a single data point is exactly the dot product $\mathbf{w} \cdot \mathbf{x} + b$. The prediction for the entire dataset at once is the matrix product $\mathbf{X}\mathbf{w} + b$. The closed-form "normal equations" solution to linear regression, $\mathbf{w} = (\mathbf{X}^\mathbf{T} \mathbf{X})^{-1} \mathbf{X}^\mathbf{T} \mathbf{y}$, uses transposes, matrix multiplication, and the matrix inverse — every operation in this chapter, in one line.
 
-**Neural networks (Parts 4-5).** One dense layer computes `activation(XW + b)`. That is a matrix multiplication, a vector addition, and an element-wise function. A 100-layer network is 100 of those, stacked. Nothing else is going on structurally. The reason GPUs are the hardware of ML is that they are matrix multiplication engines.
+**Neural networks (Parts 4-5).** One dense layer computes $activation(XW + b)$. That is a matrix multiplication, a vector addition, and an element-wise function. A 100-layer network is 100 of those, stacked. Nothing else is going on structurally. The reason GPUs are the hardware of ML is that they are matrix multiplication engines.
 
-**Similarity and retrieval (Part 6).** Semantic search, retrieval-augmented generation, and recommendation systems all work by embedding items as vectors and ranking by **cosine similarity**, which is the dot product divided by the two L2 norms: `cos θ = (u · v) / (||u||₂ ||v||₂)`. The whole retrieval step of a RAG system is one big matrix multiplication followed by a sort.
+**Similarity and retrieval (Part 6).** Semantic search, retrieval-augmented generation, and recommendation systems all work by embedding items as vectors and ranking by **cosine similarity**, which is the dot product divided by the two L2 norms: $cos \theta  = (\mathbf{u} \cdot  \mathbf{v}) / (||\mathbf{u}||₂ ||\mathbf{v}||₂)$. The whole retrieval step of a RAG system is one big matrix multiplication followed by a sort.
 
-**Attention in transformers (Part 6).** The core attention formula is `softmax(QK^T / sqrt(d)) V` — a matrix multiplication of queries and transposed keys, scaled by a scalar, normalized, and multiplied by values. If you can read a matrix product, you can read the attention equation.
+**Attention in transformers (Part 6).** The core attention formula is $\text{softmax} (\mathbf{\mathbf{Q}}\mathbf{\mathbf{K}}^\mathbf{T} / \sqrt (d)) \mathbf{V}$ — a matrix multiplication of queries and transposed keys, scaled by a scalar, normalized, and multiplied by values. If you can read a matrix product, you can read the attention equation.
 
-**Regularization (Part 3).** L2 regularization adds `λ ||w||₂²` to the loss; L1 regularization adds `λ ||w||₁`. Those are the two norms from this chapter, used verbatim, and their different geometries are what makes L1 produce sparse models and L2 produce small-but-dense ones.
+**Regularization (Part 3).** L2 regularization adds $\lambda  ||\mathbf{w}||₂²$ to the loss; L1 regularization adds $\lambda  ||\mathbf{w}||₁$. Those are the two norms from this chapter, used verbatim, and their different geometries are what makes L1 produce sparse models and L2 produce small-but-dense ones.
 
 **Dimensionality reduction (Part 3).** Principal component analysis computes the eigenvectors of the data's covariance matrix and keeps the few with the largest eigenvalues. That is this chapter's eigen-decomposition applied directly.
 
-**Debugging real code.** In practice the most common error you will hit in ML engineering is a shape mismatch. Knowing the `(m×n)(n×p) → (m×p)` rule cold turns a cryptic stack trace into a five-second fix.
+**Debugging real code.** In practice the most common error you will hit in ML engineering is a shape mismatch. Knowing the $(m\times n)(n\times p) \rightarrow  (m\times p)$ rule cold turns a cryptic stack trace into a five-second fix.
 
 ## Diagrams
 
-**Diagram 1: Vector addition as tip-to-tail travel.** This shows how `u + v = [4, 3]` arises by following **u** and then **v**, and why the component-wise rule is the right definition.
+**Diagram 1: Vector addition as tip-to-tail travel.** This shows how $\mathbf{u} + \mathbf{v} = [4, 3]$ arises by following **u** and then **v**, and why the component-wise rule is the right definition.
 
 ```mermaid
 flowchart LR
@@ -758,7 +758,7 @@ if __name__ == "__main__":
     print("eigenvalues of [[2,1],[1,2]] =", eigen_2x2([[2, 1], [1, 2]]))  # (3.0, 1.0)
 ```
 
-Running this prints the numbers derived by hand earlier in the chapter: `[4, 3]`, `23.0`, `[[58.0, 64.0], [139.0, 154.0]]`, `5.0`, `7.0`, and `(3.0, 1.0)`. The one place the output is not exactly what the algebra predicts is `P @ P^-1`, which comes back as `[[0.9999999999999998, 4.44e-16], [-2.22e-16, 1.0000000000000004]]` rather than a clean identity matrix — that is ordinary floating-point rounding, and it is why real code compares matrices with a tolerance (`abs(a - b) < 1e-9`) rather than with `==`. If you change a matrix and the output surprises you, re-derive it by hand — the loops above are the definition, nothing more.
+Running this prints the numbers derived by hand earlier in the chapter: `[4, 3]`, `23.0`, `[[58.0, 64.0], [139.0, 154.0]]`, `5.0`, `7.0`, and `(3.0, 1.0)`. The one place the output is not exactly what the algebra predicts is $\mathbf{P} @ \mathbf{P}^-1$, which comes back as $[[0.9999999999999998, 4.44e-16], [-2.22e-16, 1.0000000000000004]]$ rather than a clean identity matrix — that is ordinary floating-point rounding, and it is why real code compares matrices with a tolerance ($abs(a - b) < 1e-9$) rather than with $==$. If you change a matrix and the output surprises you, re-derive it by hand — the loops above are the definition, nothing more.
 
 ## Library Implementation
 
@@ -855,19 +855,19 @@ print(round(cosine_similarity(np.array([1.0, 1.0]), np.array([2.0, 2.0])), 10)) 
 print(round(cosine_similarity(np.array([1.0, 0.0]), np.array([0.0, 1.0])), 10))  # 0.0
 ```
 
-Three habits worth forming now. First, print `.shape` before every matrix multiplication until the `(m×n)(n×p)` rule is automatic. Second, remember that `*` is element-wise and `@` is matrix multiplication; silently getting the wrong one is the classic way to produce a model that trains but never learns. Third — and this is the same point the `P @ P^-1` output made in the previous section — never compare a floating-point result to an exact value with `==`. The cosine similarity of `[1,1]` and `[2,2]` is *mathematically* exactly 1.0, but the divisions and square roots along the way leave `0.9999999999999998`. Round it for display, and compare it with a tolerance (`abs(score - 1.0) < 1e-9`) in code. Exercise 6 below relies on scaled vectors scoring exactly 1.0, and it rounds for exactly this reason.
+Three habits worth forming now. First, print `.shape` before every matrix multiplication until the $(m\times n)(n\times p)$ rule is automatic. Second, remember that $*$ is element-wise and `@` is matrix multiplication; silently getting the wrong one is the classic way to produce a model that trains but never learns. Third — and this is the same point the $\mathbf{P} @ \mathbf{P}^-1$ output made in the previous section — never compare a floating-point result to an exact value with $==$. The cosine similarity of `[1,1]` and `[2,2]` is *mathematically* exactly 1.0, but the divisions and square roots along the way leave `0.9999999999999998`. Round it for display, and compare it with a tolerance ($abs(score - 1.0) < 1e-9$) in code. Exercise 6 below relies on scaled vectors scoring exactly 1.0, and it rounds for exactly this reason.
 
 ## Exercises
 
 Work each one out on paper before reading the answer.
 
-1. **Vector arithmetic.** Let **u** = `[5, -2, 1]` and **v** = `[-3, 4, 2]`. Compute (a) **u** + **v**, (b) 3**u**, (c) **u** − **v**, and (d) **u** · **v**.
+1. **Vector arithmetic.** Let **u** = $[5, -2, 1]$ and **v** = $[-3, 4, 2]$. Compute (a) **u** + **v**, (b) 3**u**, (c) **u** − **v**, and (d) **u** · **v**.
 
    **Answer.**
-   (a) Add component-wise: `[5 + (−3), −2 + 4, 1 + 2] = [2, 2, 3]`.
-   (b) Multiply each component by 3: `[15, −6, 3]`.
-   (c) Subtract component-wise: `[5 − (−3), −2 − 4, 1 − 2] = [8, −6, −1]`.
-   (d) Multiply matching components and sum: `(5)(−3) + (−2)(4) + (1)(2) = −15 − 8 + 2 = −21`. The dot product is negative, meaning the two arrows point in broadly opposing directions (the angle between them is greater than 90°).
+   (a) Add component-wise: $[5 + (-3), -2 + 4, 1 + 2] = [2, 2, 3]$.
+   (b) Multiply each component by 3: $[15, -6, 3]$.
+   (c) Subtract component-wise: $[5 - (-3), -2 - 4, 1 - 2] = [8, -6, -1]$.
+   (d) Multiply matching components and sum: $(5)(-3) + (-2)(4) + (1)(2) = -15 - 8 + 2 = -21$. The dot product is negative, meaning the two arrows point in broadly opposing directions (the angle between them is greater than 90°).
 
 2. **Shapes and matrix multiplication.** Matrix **A** is 4×3 and matrix **B** is 3×5. (a) Is **AB** defined, and if so what shape is it? (b) Is **BA** defined? (c) If **X** is a dataset of 200 samples with 12 features and **W** is a weight matrix producing 3 output scores per sample, what shape must **W** be, and what shape is **XW**?
 
@@ -876,11 +876,11 @@ Work each one out on paper before reading the answer.
    (b) For **BA**, columns of **B** = 5 and rows of **A** = 4. Since 5 ≠ 4, **BA** is **not defined**. This is a concrete demonstration that matrix multiplication is not commutative — sometimes one order is not even legal.
    (c) **X** is 200×12. For **XW** to be defined, **W** must have 12 rows; for the output to have 3 scores per sample, **W** must have 3 columns. So **W** is **12×3** and **XW** is **200×3**. This is exactly the shape bookkeeping of a neural network layer.
 
-3. **Norms and their difference.** For **v** = `[2, -3, 6]`, compute `||v||_1` and `||v||_2`. Then explain in one sentence why L1 regularization drives model parameters to exactly zero while L2 regularization only shrinks them.
+3. **Norms and their difference.** For **v** = $[2, -3, 6]$, compute $||\mathbf{v}||_1$ and $||\mathbf{v}||_2$. Then explain in one sentence why L1 regularization drives model parameters to exactly zero while L2 regularization only shrinks them.
 
    **Answer.**
-   L1: `|2| + |−3| + |6| = 2 + 3 + 6` = **11**.
-   L2: squares are `4 + 9 + 36 = 49`, and `sqrt(49)` = **7**.
+   L1: $|2| + |-3| + |6| = 2 + 3 + 6$ = **11**.
+   L2: squares are $4 + 9 + 36 = 49$, and $\sqrt (49)$ = **7**.
    The reason for the different regularization behavior: the L1 penalty changes by a *constant* amount for a given change in a parameter no matter how small that parameter already is, so the pressure toward zero never weakens and parameters can be pushed all the way to 0; the L2 penalty is quadratic, so its pressure shrinks in proportion to the parameter, becoming negligible near zero and leaving many tiny-but-nonzero values instead.
 
 4. **Eigenvalues by hand.** Find the eigenvalues and one eigenvector for each, for the matrix
@@ -891,22 +891,22 @@ Work each one out on paper before reading the answer.
    ```
 
    **Answer.**
-   **Step 1:** Form `A − λI = [[4−λ, 1], [2, 3−λ]]`.
-   **Step 2:** Take the determinant: `(4−λ)(3−λ) − (1)(2)`.
-   **Step 3:** Expand: `(4−λ)(3−λ) = 12 − 4λ − 3λ + λ² = λ² − 7λ + 12`. Subtracting 2 gives `λ² − 7λ + 10`.
-   **Step 4:** Solve `λ² − 7λ + 10 = 0`. Two numbers multiplying to 10 and adding to −7 are −2 and −5, so it factors as `(λ − 2)(λ − 5) = 0`, giving **λ₁ = 5** and **λ₂ = 2**.
-   **Step 5:** For λ = 5, `A − 5I = [[−1, 1], [2, −2]]`. Row 1 gives `−v_1 + v_2 = 0`, so `v_2 = v_1`; take **v** = `[1, 1]`. Check: `A[1,1] = [4(1)+1(1), 2(1)+3(1)] = [5, 5] = 5[1,1]` ✓.
-   **Step 6:** For λ = 2, `A − 2I = [[2, 1], [2, 1]]`. Row 1 gives `2v_1 + v_2 = 0`, so `v_2 = −2v_1`; take **v** = `[1, −2]`. Check: `A[1,−2] = [4(1)+1(−2), 2(1)+3(−2)] = [2, −4] = 2[1,−2]` ✓.
+   **Step 1:** Form $\mathbf{A} - \lambda \mathbf{I} = [[4-\lambda , 1], [2, 3-\lambda ]]$.
+   **Step 2:** Take the determinant: $(4-\lambda )(3-\lambda ) - (1)(2)$.
+   **Step 3:** Expand: $(4-\lambda )(3-\lambda ) = 12 - 4\lambda  - 3\lambda  + \lambda ² = \lambda ² - 7\lambda  + 12$. Subtracting 2 gives $\lambda ² - 7\lambda  + 10$.
+   **Step 4:** Solve $\lambda ² - 7\lambda  + 10 = 0$. Two numbers multiplying to 10 and adding to −7 are −2 and −5, so it factors as $(\lambda  - 2)(\lambda  - 5) = 0$, giving **λ₁ = 5** and **λ₂ = 2**.
+   **Step 5:** For λ = 5, $\mathbf{A} - 5I = [[-1, 1], [2, -2]]$. Row 1 gives $-v_1 + v_2 = 0$, so $v_2 = v_1$; take **v** = `[1, 1]`. Check: $\mathbf{A}[1,1] = [4(1)+1(1), 2(1)+3(1)] = [5, 5] = 5[1,1]$ ✓.
+   **Step 6:** For λ = 2, $\mathbf{A} - 2I = [[2, 1], [2, 1]]$. Row 1 gives $2v_1 + v_2 = 0$, so $v_2 = -2v_1$; take **v** = $[1, -2]$. Check: $\mathbf{A}[1,-2] = [4(1)+1(-2), 2(1)+3(-2)] = [2, -4] = 2[1,-2]$ ✓.
 
-5. **Verifying an inverse.** For `A = [[3, 8], [4, 11]]`, compute `A^{-1}` and verify your answer by multiplying.
+5. **Verifying an inverse.** For $\mathbf{A} = [[3, 8], [4, 11]]$, compute $\mathbf{A}^{-1}$ and verify your answer by multiplying.
 
    **Answer.**
-   **Step 1:** `det(A) = (3)(11) − (8)(4) = 33 − 32 = 1`.
-   **Step 2:** Swap the diagonal (11 and 3), negate the off-diagonal (8 → −8, 4 → −4): `[[11, −8], [−4, 3]]`.
-   **Step 3:** Divide by the determinant, which is 1, so nothing changes: `A^{-1} = [[11, −8], [−4, 3]]`.
-   **Step 4:** Verify. Entry (1,1): `3(11) + 8(−4) = 33 − 32 = 1` ✓. Entry (1,2): `3(−8) + 8(3) = −24 + 24 = 0` ✓. Entry (2,1): `4(11) + 11(−4) = 44 − 44 = 0` ✓. Entry (2,2): `4(−8) + 11(3) = −32 + 33 = 1` ✓. The product is **I**.
+   **Step 1:** $det(\mathbf{A}) = (3)(11) - (8)(4) = 33 - 32 = 1$.
+   **Step 2:** Swap the diagonal (11 and 3), negate the off-diagonal (8 → −8, 4 → −4): $[[11, -8], [-4, 3]]$.
+   **Step 3:** Divide by the determinant, which is 1, so nothing changes: $\mathbf{A}^{-1} = [[11, -8], [-4, 3]]$.
+   **Step 4:** Verify. Entry (1,1): $3(11) + 8(-4) = 33 - 32 = 1$ ✓. Entry (1,2): $3(-8) + 8(3) = -24 + 24 = 0$ ✓. Entry (2,1): $4(11) + 11(-4) = 44 - 44 = 0$ ✓. Entry (2,2): $4(-8) + 11(3) = -32 + 33 = 1$ ✓. The product is **I**.
 
-6. **Coding exercise.** Without using NumPy, implement a function `cosine_similarity(u, v)` in pure Python that returns `(u · v) / (||u||₂ ||v||₂)`, reusing the `dot_product` and `l2_norm` functions from the From-Scratch section. Then implement `most_similar(query, candidates)` that returns the index of the candidate vector most similar to `query`. Test it on `query = [1, 0, 1]` with `candidates = [[1, 0, 1], [0, 1, 0], [2, 0, 2], [1, 1, 0]]` and explain why two candidates tie for first place.
+6. **Coding exercise.** Without using NumPy, implement a function $cosine_{similarity}(\mathbf{u}, \mathbf{v})$ in pure Python that returns $(\mathbf{u} \cdot  \mathbf{v}) / (||\mathbf{u}||₂ ||\mathbf{v}||₂)$, reusing the $dot_{product}$ and $l2_norm$ functions from the From-Scratch section. Then implement $most_{similar}(query, candidates)$ that returns the index of the candidate vector most similar to `query`. Test it on $query = [1, 0, 1]$ with $candidates = [[1, 0, 1], [0, 1, 0], [2, 0, 2], [1, 1, 0]]$ and explain why two candidates tie for first place.
 
    **Answer.**
 
@@ -940,19 +940,19 @@ Work each one out on paper before reading the answer.
    print(most_similar(query, candidates))   # 0
    ```
 
-   Candidates 0 and 2 both score exactly 1.0 because `[2, 0, 2]` is just `2 × [1, 0, 1]` — the same *direction*, only twice as long. Cosine similarity divides out both vectors' lengths, so it measures direction alone and is blind to magnitude. That is precisely why it, rather than the raw dot product, is the standard similarity measure for embeddings: a document should not count as more relevant merely because its embedding happens to have a larger magnitude. Verify the 0.5 by hand: `[1,0,1] · [1,1,0] = 1`, `||[1,0,1]||₂ = sqrt(2)`, `||[1,1,0]||₂ = sqrt(2)`, so the similarity is `1 / (sqrt(2)·sqrt(2)) = 1/2`.
+   Candidates 0 and 2 both score exactly 1.0 because `[2, 0, 2]` is just $2 \times  [1, 0, 1]$ — the same *direction*, only twice as long. Cosine similarity divides out both vectors' lengths, so it measures direction alone and is blind to magnitude. That is precisely why it, rather than the raw dot product, is the standard similarity measure for embeddings: a document should not count as more relevant merely because its embedding happens to have a larger magnitude. Verify the 0.5 by hand: $[1,0,1] \cdot  [1,1,0] = 1$, $||[1,0,1]||₂ = \sqrt (2)$, $||[1,1,0]||₂ = \sqrt (2)$, so the similarity is $1 / (\sqrt (2)\cdot \sqrt (2)) = 1/2$.
 
 ## Key Takeaways
 
 - A **scalar** is one number, a **vector** is a list of numbers (one index), a **matrix** is a grid (two indices), and a **tensor** is the general case (any number of indices).
-- `Σ_{i=1}^{n}` is just a `for` loop that accumulates a sum; expand it mentally whenever you see it.
+- $\sum _{i=1}^{n}$ is just a `for` loop that accumulates a sum; expand it mentally whenever you see it.
 - **Vector addition** and **scalar multiplication** work component by component; geometrically they are "travel then travel again" and "stretch."
-- The **dot product** `u · v = Σ u_i v_i` collapses two vectors into one number, and it means *weighted total*. Geometrically `u · v = ||u|| ||v|| cos θ`, so it also measures similarity: positive means aligned, zero means perpendicular, negative means opposed.
-- **Matrix multiplication** `C_ij = Σ_k A_ik B_kj` is a grid of dot products, and it means *function composition*. The shape rule `(m×n)(n×p) → (m×p)` is the source of nearly every shape bug in ML code, and matrix multiplication is **not** commutative.
-- The **identity matrix I** is the matrix version of the number 1. The **inverse A^{-1}** undoes **A**, and it exists only when `det(A) ≠ 0`; a zero determinant means the matrix squashes space flat and cannot be reversed.
-- The **L2 norm** is straight-line length `sqrt(Σ v_i²)`; the **L1 norm** is grid-walk length `Σ |v_i|`. They become L2 (Ridge) and L1 (Lasso) regularization, and L1's constant pull toward zero is what makes it produce sparse models.
-- **Eigenvectors** are the directions a matrix leaves pointing the same way; **eigenvalues** are the factors by which those directions get stretched. Find them by solving `det(A − λI) = 0`, then substituting each *λ* back into `(A − λI)v = 0`.
-- In NumPy, `@` is matrix multiplication and `*` is element-wise multiplication. Confusing them produces silently wrong results.
+- The **dot product** $\mathbf{u} \cdot  \mathbf{v} = \sum  u_i v_i$ collapses two vectors into one number, and it means *weighted total*. Geometrically $\mathbf{u} \cdot  \mathbf{v} = ||\mathbf{u}|| ||\mathbf{v}|| cos \theta $, so it also measures similarity: positive means aligned, zero means perpendicular, negative means opposed.
+- **Matrix multiplication** $C_{ij} = \sum _k A_{ik} B_{kj}$ is a grid of dot products, and it means *function composition*. The shape rule $(m\times n)(n\times p) \rightarrow  (m\times p)$ is the source of nearly every shape bug in ML code, and matrix multiplication is **not** commutative.
+- The **identity matrix I** is the matrix version of the number 1. The **inverse A^{-1}** undoes **A**, and it exists only when $det(\mathbf{A}) \neq  0$; a zero determinant means the matrix squashes space flat and cannot be reversed.
+- The **L2 norm** is straight-line length $\sqrt (\sum  v_i²)$; the **L1 norm** is grid-walk length $\sum  |v_i|$. They become L2 (Ridge) and L1 (Lasso) regularization, and L1's constant pull toward zero is what makes it produce sparse models.
+- **Eigenvectors** are the directions a matrix leaves pointing the same way; **eigenvalues** are the factors by which those directions get stretched. Find them by solving $det(\mathbf{A} - \lambda \mathbf{I}) = 0$, then substituting each *λ* back into $(\mathbf{A} - \lambda \mathbf{I})\mathbf{v} = 0$.
+- In NumPy, `@` is matrix multiplication and $*$ is element-wise multiplication. Confusing them produces silently wrong results.
 
 ## Further Reading
 

@@ -16,9 +16,9 @@ VS Code extension tools and commands described below.
 
 ## LM Tools — call these for every diagram interaction
 
-- `mermaid-diagram-validator` — validate Mermaid syntax before presenting any diagram
-- `mermaid-diagram-preview` — render a live preview inside VS Code after generating
-- `get-syntax-docs-mermaid` — fetch correct syntax docs for any diagram type
+- $mermaid-diagram-validator$ — validate Mermaid syntax before presenting any diagram
+- $mermaid-diagram-preview$ — render a live preview inside VS Code after generating
+- $get-syntax-docs-mermaid$ — fetch correct syntax docs for any diagram type
 
 ## VS Code Commands
 
@@ -39,7 +39,7 @@ Do not invent command IDs. Prefer writing/editing `.mmd` files when a command is
 - **Open AI Chat** (`mermaidChart.openCopilotChat`)
 
 ### Mermaid Chart cloud
-- **Login** (`mermaidChart.login`) / **Logout** (`mermaidChart.logout`)
+- **Login** ($mermaidChart.login$) / **Logout** ($mermaidChart.logout$)
 - **Connect Diagram** (`mermaidChart.connectDiagramToMermaidChart`) — link a local diagram to Mermaid Chart.
 - **Sync Diagram** (`mermaidChart.syncDiagramWithMermaid`) — only for diagrams already connected (frontmatter has `id:`). Example:
   ```yaml
@@ -61,21 +61,21 @@ Do not manually rewrite diagrams managed by this workflow. Accept/reject/diff UI
 
 | Command | Purpose |
 |---|---|
-| `/generate_diagram_from_code` | General diagram from any source file |
-| `/generate_execution_sequence` | Sequence diagram from code flow |
-| `/generate_er_diagram` | ER diagram from schema / models |
-| `/generate_cloud_architecture_diagram` | Cloud / CI-CD architecture |
-| `/generate_docker_diagram` | Architecture from Dockerfiles |
-| `/generate_c4_topdown_architecture` | C4 top-down architecture |
-| `/analyze_code_ownership` | Code ownership diagram |
-| `/generate_dependency_diagram` | Dependency / security visualisation |
+| $/generate_{diagram}_from_{code}$ | General diagram from any source file |
+| $/generate_{execution}_sequence$ | Sequence diagram from code flow |
+| $/generate_{er}_diagram$ | ER diagram from schema / models |
+| $/generate_{cloud}_architecture_{diagram}$ | Cloud / CI-CD architecture |
+| $/generate_{docker}_diagram$ | Architecture from Dockerfiles |
+| $/generate_{c4}_topdown_{architecture}$ | C4 top-down architecture |
+| $/analyze_{code}_ownership$ | Code ownership diagram |
+| $/generate_{dependency}_diagram$ | Dependency / security visualisation |
 
 ## Rules
 
-1. Always call `mermaid-diagram-validator` before showing any diagram.
-2. Always call `mermaid-diagram-preview` after generating a diagram.
-3. Use `get-syntax-docs-mermaid` before generating an unfamiliar diagram type.
-4. Prefer `@mermaid-chart` slash commands for complex generation.
+1. Always call $mermaid-diagram-validator$ before showing any diagram.
+2. Always call $mermaid-diagram-preview$ after generating a diagram.
+3. Use $get-syntax-docs-mermaid$ before generating an unfamiliar diagram type.
+4. Prefer $@mermaid-chart$ slash commands for complex generation.
 5. Write diagrams to `.mmd` files; never return unvalidated Mermaid syntax.
 6. Warn the user before Repair (Mermaid AI credits).
 7. Cooperate with the Sync workflow — do not manually regenerate managed diagrams.

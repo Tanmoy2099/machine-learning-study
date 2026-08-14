@@ -34,7 +34,7 @@ generalization gap        = E_test − E_train
 
 The diagnostic table is short enough to memorize, and it is the first thing to compute whenever a model disappoints:
 
-| `E_train` | `E_test` | Diagnosis | What to do |
+| $E_{train}$ | $E_{test}$ | Diagnosis | What to do |
 |-----------|----------|-----------|------------|
 | high | high (similar) | **Underfitting** (high bias) | more complexity: more features, bigger model, train longer, less regularization |
 | low | high (much bigger) | **Overfitting** (high variance) | less complexity: more data, more regularization, smaller model, early stopping |
@@ -55,15 +55,15 @@ E[(y₀ − f̂(x₀))²]  =  Bias[f̂(x₀)]²  +  Var[f̂(x₀)]  +  σ²
 
 with each term meaning:
 
-- **Bias** `= E[f̂(x₀)] − f(x₀)`: how far the *average* prediction over all possible training sets lands from the truth. This is systematic error — the part your model type cannot represent no matter how much data you give it. A straight line fitting a curve has bias everywhere.
-- **Variance** `= E[(f̂(x₀) − E[f̂(x₀)])²]`: how much the prediction bounces around its own average as the training set changes. This is sensitivity to the particular sample you happened to draw.
+- **Bias** $= \mathbf{E}[f̂(x₀)] - f(x₀)$: how far the *average* prediction over all possible training sets lands from the truth. This is systematic error — the part your model type cannot represent no matter how much data you give it. A straight line fitting a curve has bias everywhere.
+- **Variance** $= \mathbf{E}[(f̂(x₀) - \mathbf{E}[f̂(x₀)])²]$: how much the prediction bounces around its own average as the training set changes. This is sensitivity to the particular sample you happened to draw.
 - **σ² (irreducible error / Bayes error)**: the variance of the noise in `y` itself. If two identical inputs can have different labels — two houses with identical listed features sell for different prices — no model can be right about both. This term is a floor. No amount of data, model capacity, or cleverness removes it, and a model claiming to beat it is leaking.
 
-Both `Bias²` and `Var` are non-negative, so `E_test ≥ σ²` always. The expectation `E[·]` here is over training sets, in the sense of [Probability and Statistics](../01-math-foundations/03-probability-and-statistics.md).
+Both `Bias²` and `Var` are non-negative, so $E_{test} \geq  \sigma ²$ always. The expectation $\mathbf{E}[\cdot ]$ here is over training sets, in the sense of [Probability and Statistics](../01-math-foundations/03-probability-and-statistics.md).
 
 **The tradeoff.** As model complexity rises, bias falls (a more flexible family can get closer to the truth on average) and variance rises (a more flexible family reacts more to the particular sample). Their sum is typically U-shaped, and **the minimum of the sum is generally not where either term alone is smallest.** That is why "make the model as accurate as possible on the training data" is the wrong objective, and it is the single most important idea in this chapter.
 
-**Worked numeric illustration.** Suppose the true value at a test point `x₀` is `f(x₀) = 9`, and the noise has variance `σ² = 1`. We train three models — simple, medium, and complex — each on three different training sets drawn from the same source, and record the prediction at `x₀`:
+**Worked numeric illustration.** Suppose the true value at a test point `x₀` is $f(x₀) = 9$, and the noise has variance $\sigma ² = 1$. We train three models — simple, medium, and complex — each on three different training sets drawn from the same source, and record the prediction at `x₀`:
 
 | Model | Predictions across the 3 training sets | Average prediction |
 |-------|---------------------------------------|--------------------|
@@ -71,23 +71,23 @@ Both `Bias²` and `Var` are non-negative, so `E_test ≥ σ²` always. The expec
 | Medium (degree 4) | 8.0, 9.0, 8.5 | 8.5 |
 | Complex (degree 15) | 12.0, 6.0, 9.0 | 9.0 |
 
-**Step 1: Bias of the simple model.** Average prediction minus truth: `5.0 − 9 = −4.0`. So `Bias² = (−4.0)² = 16.0`. This model is systematically 4 units low, every single time — that is what "systematic" means.
+**Step 1: Bias of the simple model.** Average prediction minus truth: $5.0 - 9 = -4.0$. So $Bias² = (-4.0)² = 16.0$. This model is systematically 4 units low, every single time — that is what "systematic" means.
 
-**Step 2: Variance of the simple model.** Deviations from its own average 5.0: `+0.2, −0.2, 0.0`. Squares: `0.04, 0.04, 0.00`, summing to `0.08`. Variance `= 0.08/3 ≈ 0.0267`. Barely moves.
+**Step 2: Variance of the simple model.** Deviations from its own average 5.0: $+0.2, -0.2, 0.0$. Squares: `0.04, 0.04, 0.00`, summing to `0.08`. Variance $= 0.08/3 \approx  0.0267$. Barely moves.
 
-**Step 3: Expected test error of the simple model.** `16.0 + 0.0267 + 1 = 17.0267`. Dominated entirely by bias — this is textbook underfitting.
+**Step 3: Expected test error of the simple model.** $16.0 + 0.0267 + 1 = 17.0267$. Dominated entirely by bias — this is textbook underfitting.
 
-**Step 4: Bias of the complex model.** `9.0 − 9 = 0`, so `Bias² = 0`. On average it is exactly right. This is genuinely appealing and genuinely misleading.
+**Step 4: Bias of the complex model.** $9.0 - 9 = 0$, so $Bias² = 0$. On average it is exactly right. This is genuinely appealing and genuinely misleading.
 
-**Step 5: Variance of the complex model.** Deviations from 9.0: `+3, −3, 0`. Squares: `9, 9, 0`, summing to `18`. Variance `= 18/3 = 6.0`. Enormous.
+**Step 5: Variance of the complex model.** Deviations from 9.0: $+3, -3, 0$. Squares: `9, 9, 0`, summing to `18`. Variance $= 18/3 = 6.0$. Enormous.
 
-**Step 6: Expected test error of the complex model.** `0 + 6.0 + 1 = 7.0`. Better than the simple model, but its error is almost entirely variance — textbook overfitting. Notice you would never see this from any single run: on the training set that produced the prediction 9.0 the model looks perfect.
+**Step 6: Expected test error of the complex model.** $0 + 6.0 + 1 = 7.0$. Better than the simple model, but its error is almost entirely variance — textbook overfitting. Notice you would never see this from any single run: on the training set that produced the prediction 9.0 the model looks perfect.
 
-**Step 7: Bias of the medium model.** `8.5 − 9 = −0.5`, so `Bias² = 0.25`. Slightly low.
+**Step 7: Bias of the medium model.** $8.5 - 9 = -0.5$, so $Bias² = 0.25$. Slightly low.
 
-**Step 8: Variance of the medium model.** Deviations from 8.5: `−0.5, +0.5, 0.0`. Squares: `0.25, 0.25, 0.00`, summing to `0.5`. Variance `= 0.5/3 ≈ 0.1667`.
+**Step 8: Variance of the medium model.** Deviations from 8.5: $-0.5, +0.5, 0.0$. Squares: `0.25, 0.25, 0.00`, summing to `0.5`. Variance $= 0.5/3 \approx  0.1667$.
 
-**Step 9: Expected test error of the medium model.** `0.25 + 0.1667 + 1 = 1.4167`. **The winner by a wide margin**, and it is the model with neither the smallest bias nor the smallest variance.
+**Step 9: Expected test error of the medium model.** $0.25 + 0.1667 + 1 = 1.4167$. **The winner by a wide margin**, and it is the model with neither the smallest bias nor the smallest variance.
 
 **Step 10: Read the table.**
 
@@ -107,11 +107,11 @@ A polynomial of degree `d` fits the model
 f̂(x) = w₀ + w₁x + w₂x² + ... + w_d x^d
 ```
 
-which has `d + 1` parameters. Degree is a clean complexity dial: degree 1 is a straight line, degree 15 has 16 free parameters and can wiggle through almost anything.
+which has $d + 1$ parameters. Degree is a clean complexity dial: degree 1 is a straight line, degree 15 has 16 free parameters and can wiggle through almost anything.
 
 **Why high degree overfits, step by step.**
 
-**Step 1:** A polynomial of degree `d` can pass exactly through any `d + 1` points in general position. This is a fact about polynomial interpolation, and it means that with 20 training points, a degree-19 polynomial can achieve *exactly zero* training error.
+**Step 1:** A polynomial of degree `d` can pass exactly through any $d + 1$ points in general position. This is a fact about polynomial interpolation, and it means that with 20 training points, a degree-19 polynomial can achieve *exactly zero* training error.
 
 **Step 2:** Zero training error means the curve passes through every noisy observation — including the noise. The noise is, by definition, not reproducible; a different sample of the same process gives different noise.
 
@@ -119,7 +119,7 @@ which has `d + 1` parameters. Degree is a clean complexity dial: degree 1 is a s
 
 **Step 4:** Therefore the prediction between training points — which is all a test point ever is — is wild. Training error goes to zero while test error explodes. **Large coefficients are the fingerprint of overfitting**, and that observation is precisely what regularization exploits.
 
-**Worked numeric example.** Twenty training points sampled from `y = sin(1.5πx) + noise` with noise standard deviation 0.3, `x` uniform on `[0, 1]`; 100 test points from the same process. Fitting polynomials of increasing degree by least squares gives:
+**Worked numeric example.** Twenty training points sampled from $\mathbf{y} = sin(1.5\pi \mathbf{x}) + noise$ with noise standard deviation 0.3, `x` uniform on `[0, 1]`; 100 test points from the same process. Fitting polynomials of increasing degree by least squares gives:
 
 | Degree | Params | Train MSE | Test MSE | Test/Train | Verdict |
 |--------|--------|-----------|----------|-----------|---------|
@@ -134,15 +134,15 @@ which has `d + 1` parameters. Degree is a clean complexity dial: degree 1 is a s
 | 12 | 13 | 0.0111 | 0.6745 | 61.0 | badly overfitting |
 | 15 | 16 | **0.0032** | **73.4877** | 22851 | catastrophic |
 
-**Step 1: Read the training column.** It decreases monotonically, from 0.3487 down to 0.0032. It always will — a degree-`d` polynomial family contains every degree-`(d−1)` polynomial as a special case, so the best degree-`d` fit can never be worse on the training data than the best degree-`(d−1)` fit. **Training error therefore contains no information about which degree to pick.**
+**Step 1: Read the training column.** It decreases monotonically, from 0.3487 down to 0.0032. It always will — a degree-`d` polynomial family contains every degree-$(d-1)$ polynomial as a special case, so the best degree-`d` fit can never be worse on the training data than the best degree-$(d-1)$ fit. **Training error therefore contains no information about which degree to pick.**
 
 **Step 2: Read the test column.** It falls from 0.6251 to a minimum of 0.1247 at degree 2, then rises, gently at first and then explosively. That is the U-shape of the bias-variance sum, measured rather than asserted.
 
 **Step 3: Locate the regimes.** Degrees 0-1 are the bias-dominated left arm; both errors are high and close together. Degree 2 is the sweet spot. Degrees 5 and up are the variance-dominated right arm; training error keeps falling while test error climbs.
 
-**Step 4: Quantify the gap.** At degree 1 the test error is 1.8× the training error. At degree 15 it is 22,851×. The ratio `E_test/E_train` is a serviceable overfitting meter.
+**Step 4: Quantify the gap.** At degree 1 the test error is 1.8× the training error. At degree 15 it is 22,851×. The ratio $E_{test}/E_{train}$ is a serviceable overfitting meter.
 
-**Step 5: Note the floor.** The noise standard deviation is 0.3, so `σ² = 0.09`. The best achievable test MSE is about 0.09, and the best model reached 0.1247 — within about 0.035 of the floor. This tells you the remaining headroom is small, which is exactly the kind of thing you want to know before spending three weeks on a better model.
+**Step 5: Note the floor.** The noise standard deviation is 0.3, so $\sigma ² = 0.09$. The best achievable test MSE is about 0.09, and the best model reached 0.1247 — within about 0.035 of the floor. This tells you the remaining headroom is small, which is exactly the kind of thing you want to know before spending three weeks on a better model.
 
 **Step 6: A numerical footnote worth knowing.** The degree-15 test error of 73.5 comes from `numpy.polyfit`. Fitting the same degree-15 model through scikit-learn's `PolynomialFeatures` + `LinearRegression` gives a train MSE of 0.0149 and a test MSE of 1.4797 — same qualitative story, wildly different magnitude. Neither is wrong: with 20 points and 16 parameters the design matrix is so ill-conditioned that the answer depends on the solver's internals. **Severe overfitting and severe numerical instability arrive together**, and a model whose fitted coefficients change by orders of magnitude when you switch libraries is telling you something about itself.
 
@@ -154,68 +154,68 @@ which has `d + 1` parameters. Degree is a clean complexity dial: degree 1 is a s
 L_regularized(w) = L_data(w) + λ · penalty(w)
 ```
 
-`λ ≥ 0` is the **regularization strength**, a hyperparameter you tune on the validation set. At `λ = 0` you recover the unregularized model. As `λ → ∞` all weights are driven to zero and the model predicts a constant.
+$\lambda  \geq  0$ is the **regularization strength**, a hyperparameter you tune on the validation set. At $\lambda  = 0$ you recover the unregularized model. As $\lambda  \rightarrow  ∞$ all weights are driven to zero and the model predicts a constant.
 
 The two standard penalties, using the norms from [Linear Algebra](../01-math-foundations/01-linear-algebra.md):
 
-- **L2 / ridge:** `penalty = ||w||₂² = Σ wⱼ²`. Shrinks all weights smoothly toward zero; none reach zero exactly.
-- **L1 / lasso:** `penalty = ||w||₁ = Σ |wⱼ|`. Drives some weights to *exactly* zero, so it performs feature selection as a side effect.
+- **L2 / ridge:** $penalty = ||\mathbf{w}||₂² = \sum  wⱼ²$. Shrinks all weights smoothly toward zero; none reach zero exactly.
+- **L1 / lasso:** $penalty = ||\mathbf{w}||₁ = \sum  |wⱼ|$. Drives some weights to *exactly* zero, so it performs feature selection as a side effect.
 
 Both are implemented in Part 3 (ridge and lasso regression) and reappear as weight decay in Part 4.
 
 **Derivation: ridge regression on a one-parameter model.**
 
-Model `ŷ = wx`, with squared-error loss plus an L2 penalty:
+Model $ŷ = wx$, with squared-error loss plus an L2 penalty:
 
-**Step 1: Write the objective.** `L(w) = Σᵢ (yᵢ − w xᵢ)² + λw²`.
+**Step 1: Write the objective.** $\mathbf{L}(\mathbf{w}) = \sum ᵢ (yᵢ - \mathbf{w} xᵢ)² + \lambda w²$.
 
-**Step 2: Differentiate.** By the chain rule from [Calculus](../01-math-foundations/02-calculus.md), the derivative of `(yᵢ − w xᵢ)²` with respect to `w` is `2(yᵢ − w xᵢ)·(−xᵢ)`. The derivative of `λw²` is `2λw`. So
-`L'(w) = −2 Σᵢ xᵢ(yᵢ − w xᵢ) + 2λw`.
+**Step 2: Differentiate.** By the chain rule from [Calculus](../01-math-foundations/02-calculus.md), the derivative of $(yᵢ - \mathbf{w} xᵢ)²$ with respect to `w` is $2(yᵢ - \mathbf{w} xᵢ)\cdot (-xᵢ)$. The derivative of $\lambda w²$ is $2\lambda \mathbf{w}$. So
+$\mathbf{L}'(\mathbf{w}) = -2 \sum ᵢ xᵢ(yᵢ - \mathbf{w} xᵢ) + 2\lambda \mathbf{w}$.
 
-**Step 3: Expand the sum.** `L'(w) = −2 Σ xᵢyᵢ + 2w Σ xᵢ² + 2λw`.
+**Step 3: Expand the sum.** $\mathbf{L}'(\mathbf{w}) = -2 \sum  xᵢyᵢ + 2w \sum  xᵢ² + 2\lambda \mathbf{w}$.
 
 **Step 4: Set the derivative to zero** (the flat-point condition from Part 1) and divide by 2:
-`−Σ xᵢyᵢ + w Σ xᵢ² + λw = 0`.
+$-\sum  xᵢyᵢ + \mathbf{w} \sum  xᵢ² + \lambda \mathbf{w} = 0$.
 
-**Step 5: Solve for `w`.** `w(Σ xᵢ² + λ) = Σ xᵢyᵢ`, so
+**Step 5: Solve for `w`.** $\mathbf{w}(\sum  xᵢ² + \lambda ) = \sum  xᵢyᵢ$, so
 
 ```
 w_ridge = (Σ xᵢyᵢ) / (Σ xᵢ² + λ)
 ```
 
-**Step 6: Interpret.** The unregularized solution is the `λ = 0` case, `w_OLS = Σxy / Σx²`. Regularization adds `λ` to the denominator, so
+**Step 6: Interpret.** The unregularized solution is the $\lambda  = 0$ case, $w_{OLS} = \sum xy / \sum x²$. Regularization adds $\lambda $ to the denominator, so
 
 ```
 w_ridge = w_OLS · ( Σxᵢ² / (Σxᵢ² + λ) )
 ```
 
-— the OLS answer multiplied by a **shrinkage factor** strictly between 0 and 1. The weight is always pulled toward zero, never past it, and never all the way there for finite `λ`. Note also that `λ` competes against `Σxᵢ²`, which grows with the number of data points: with lots of data the same `λ` regularizes less. That is the formal version of "more data reduces overfitting."
+— the OLS answer multiplied by a **shrinkage factor** strictly between 0 and 1. The weight is always pulled toward zero, never past it, and never all the way there for finite $\lambda $. Note also that $\lambda $ competes against $\sum xᵢ²$, which grows with the number of data points: with lots of data the same $\lambda $ regularizes less. That is the formal version of "more data reduces overfitting."
 
-**Worked numeric example.** Data: `x = [1, 2, 3]`, `y = [2, 4, 6]` (so the true relationship is exactly `y = 2x`, with no noise).
+**Worked numeric example.** Data: $\mathbf{x} = [1, 2, 3]$, $\mathbf{y} = [2, 4, 6]$ (so the true relationship is exactly $\mathbf{y} = 2x$, with no noise).
 
-**Step 1: Compute `Σ xᵢyᵢ`.** `1(2) + 2(4) + 3(6) = 2 + 8 + 18 = 28`.
+**Step 1: Compute $\sum  xᵢyᵢ$.** $1(2) + 2(4) + 3(6) = 2 + 8 + 18 = 28$.
 
-**Step 2: Compute `Σ xᵢ²`.** `1 + 4 + 9 = 14`.
+**Step 2: Compute $\sum  xᵢ²$.** $1 + 4 + 9 = 14$.
 
-**Step 3: `λ = 0`.** `w = 28/(14 + 0) = 28/14 = 2.000`. The exact truth, as expected with noiseless data.
+**Step 3: $\lambda  = 0$.** $\mathbf{w} = 28/(14 + 0) = 28/14 = 2.000$. The exact truth, as expected with noiseless data.
 
-**Step 4: `λ = 7`.** `w = 28/(14 + 7) = 28/21 ≈ 1.333`. Shrinkage factor `14/21 ≈ 0.667`.
+**Step 4: $\lambda  = 7$.** $\mathbf{w} = 28/(14 + 7) = 28/21 \approx  1.333$. Shrinkage factor $14/21 \approx  0.667$.
 
-**Step 5: `λ = 14`.** `w = 28/(14 + 14) = 28/28 = 1.000` — exactly half the true value. Shrinkage factor `14/28 = 0.5`. The rule of thumb falls out: **`λ` equal to `Σxᵢ²` halves the weight.**
+**Step 5: $\lambda  = 14$.** $\mathbf{w} = 28/(14 + 14) = 28/28 = 1.000$ — exactly half the true value. Shrinkage factor $14/28 = 0.5$. The rule of thumb falls out: **$\lambda $ equal to $\sum xᵢ²$ halves the weight.**
 
-**Step 6: `λ = 126`.** `w = 28/140 = 0.200`. Shrinkage factor `14/140 = 0.1`.
+**Step 6: $\lambda  = 126$.** $\mathbf{w} = 28/140 = 0.200$. Shrinkage factor $14/140 = 0.1$.
 
-**Step 7: The tradeoff, made numeric.** With `λ = 14` the fitted model is `ŷ = x`, which predicts `1, 2, 3` against true values `2, 4, 6`. Training MSE `= ((2−1)² + (4−2)² + (6−3)²)/3 = (1 + 4 + 9)/3 = 14/3 ≈ 4.667`, versus 0 at `λ = 0`. **Regularization always makes training error worse.** Here, with noiseless data, that is pure loss — there was no noise to protect against, so the correct `λ` is 0. On noisy data the same shrinkage that costs you 4.667 in training error can buy back far more in test error, and only the validation set can tell you which situation you are in.
+**Step 7: The tradeoff, made numeric.** With $\lambda  = 14$ the fitted model is $ŷ = \mathbf{x}$, which predicts `1, 2, 3` against true values `2, 4, 6`. Training MSE $= ((2-1)² + (4-2)² + (6-3)²)/3 = (1 + 4 + 9)/3 = 14/3 \approx  4.667$, versus 0 at $\lambda  = 0$. **Regularization always makes training error worse.** Here, with noiseless data, that is pure loss — there was no noise to protect against, so the correct $\lambda $ is 0. On noisy data the same shrinkage that costs you 4.667 in training error can buy back far more in test error, and only the validation set can tell you which situation you are in.
 
-**Derivation: why L1 produces exact zeros.** Replace the penalty with `λ|w|` and repeat.
+**Derivation: why L1 produces exact zeros.** Replace the penalty with $\lambda |\mathbf{w}|$ and repeat.
 
-**Step 1:** `L(w) = Σ (yᵢ − w xᵢ)² + λ|w|`. The absolute value is not differentiable at `w = 0`, which is precisely why the behavior differs.
+**Step 1:** $\mathbf{L}(\mathbf{w}) = \sum  (yᵢ - \mathbf{w} xᵢ)² + \lambda |\mathbf{w}|$. The absolute value is not differentiable at `w = 0`, which is precisely why the behavior differs.
 
-**Step 2:** For `w > 0`, `d|w|/dw = 1`, so `L'(w) = −2Σxy + 2wΣx² + λ`. Setting it to zero gives `w = (Σxy − λ/2)/Σx²`, valid only while that expression stays positive.
+**Step 2:** For `w > 0`, $d|\mathbf{w}|/dw = 1$, so $\mathbf{L}'(\mathbf{w}) = -2\sum xy + 2w\sum x² + \lambda $. Setting it to zero gives $\mathbf{w} = (\sum xy - \lambda /2)/\sum x²$, valid only while that expression stays positive.
 
-**Step 3:** The L2 penalty's derivative was `2λw`, which *vanishes* as `w → 0` — the pull toward zero weakens as you approach zero, so you never arrive. The L1 penalty's derivative is the *constant* `λ`, which does not weaken. That constant pull is what pushes weights the last stretch to exactly zero.
+**Step 3:** The L2 penalty's derivative was $2\lambda \mathbf{w}$, which *vanishes* as $\mathbf{w} \rightarrow  0$ — the pull toward zero weakens as you approach zero, so you never arrive. The L1 penalty's derivative is the *constant* $\lambda $, which does not weaken. That constant pull is what pushes weights the last stretch to exactly zero.
 
-**Step 4: Numerically, with `Σxy = 28` and `Σx² = 14`.** At `λ = 20`: `w = (28 − 10)/14 = 18/14 ≈ 1.286`. At `λ = 40`: `w = (28 − 20)/14 = 8/14 ≈ 0.571`. At `λ = 56`: `w = (28 − 28)/14 = 0` — **exactly zero**, and for every `λ > 56` it stays exactly zero. Compare L2, which at `λ = 56` gives `28/70 = 0.4`, still nonzero, and which never reaches zero for any finite `λ`.
+**Step 4: Numerically, with $\sum xy = 28$ and $\sum x² = 14$.** At $\lambda  = 20$: $\mathbf{w} = (28 - 10)/14 = 18/14 \approx  1.286$. At $\lambda  = 40$: $\mathbf{w} = (28 - 20)/14 = 8/14 \approx  0.571$. At $\lambda  = 56$: $\mathbf{w} = (28 - 28)/14 = 0$ — **exactly zero**, and for every $\lambda  > 56$ it stays exactly zero. Compare L2, which at $\lambda  = 56$ gives $28/70 = 0.4$, still nonzero, and which never reaches zero for any finite $\lambda $.
 
 **Step 5: The practical consequence.** L1 on a 10,000-feature model typically returns a few hundred nonzero weights and a **sparse, interpretable** model. L2 returns 10,000 small weights and usually slightly better predictions. Elastic Net uses both penalties at once. Note the prerequisite from Chapter 2: penalties compare weights across features, so **features must be scaled first**, or you penalize a dollars-denominated feature differently from the same feature in thousands of dollars.
 
@@ -233,7 +233,7 @@ A **learning curve** plots training and validation error against the *number of 
 - **High variance / overfitting:** training error stays low, validation error stays much higher, and a wide gap persists but is still visibly narrowing at the right-hand edge. **More data will help**, and the slope of the validation curve tells you roughly how much.
 - **Good fit:** both curves converge to a low error with a small gap, and the validation curve has flattened.
 
-**Step 4: The decision this actually drives.** "Should we spend $200k labeling more data?" is answered by whether the validation curve is still descending at your current `n`. If it flattened at `n = 5,000` and you have 50,000 examples, more data is wasted money and the problem is model capacity or feature quality.
+**Step 4: The decision this actually drives.** "Should we spend $200k labeling more data?" is answered by whether the validation curve is still descending at your current `n`. If it flattened at $n = 5,000$ and you have 50,000 examples, more data is wasted money and the problem is model capacity or feature quality.
 
 **Step 5: A related but distinct curve.** Plotting training and validation error against *training epochs* for a neural network gives the same shape in time: validation error falls, bottoms out, then rises as the model begins memorizing. Stopping at the bottom is **early stopping**, the cheapest regularizer there is, and it is used in essentially every deep learning run in Parts 4-6.
 
@@ -241,7 +241,7 @@ A **learning curve** plots training and validation error against the *number of 
 
 **The train/test gap is the first diagnostic in every project.** Before tuning anything, print both numbers. The four-row table above tells you which half of the possible fixes to ignore, and it routinely saves days — adding regularization to an underfitting model makes it worse, and people do this constantly.
 
-**Every classical model in Part 3 has an explicit complexity dial**, and tuning it is tuning bias against variance: polynomial degree, `k` in k-nearest-neighbors (small `k` = high variance; `k = n` = maximal bias), tree depth and minimum-samples-per-leaf, the number of trees and learning rate in gradient boosting, `C` in an SVM (which is an inverse regularization strength).
+**Every classical model in Part 3 has an explicit complexity dial**, and tuning it is tuning bias against variance: polynomial degree, `k` in k-nearest-neighbors (small `k` = high variance; $k = n$ = maximal bias), tree depth and minimum-samples-per-leaf, the number of trees and learning rate in gradient boosting, `C` in an SVM (which is an inverse regularization strength).
 
 **Ensembles are a direct exploitation of the decomposition.** Averaging many high-variance, low-bias models reduces variance without touching bias — that is precisely what **bagging** and **random forests** do (Part 3). **Boosting** attacks the other term, combining many high-bias weak learners to reduce bias. Knowing which term a method targets tells you when to reach for it.
 
@@ -424,7 +424,7 @@ degree 15 coefficients:
   3.1e+09 -7.6e+08  1.3e+08 -1.4e+07  9.1e+05 -2.8e+04  3.6e+02 -8.1e-01]
 ```
 
-Read the last column. As the degree grows the largest coefficient goes from 0.03 to 28.9 *billion*. That number *is* the overfitting, and the degree-15 coefficient list shows the mechanism explicitly: the terms alternate in sign and reach `2.9 × 10¹⁰`, so at any training point a `+2.9 × 10¹⁰` contribution is cancelled almost exactly by a `−2.7 × 10¹⁰` one. Move a hairsbreadth off a training point and the cancellation fails, because `x¹⁵` changes far faster than `x²`, and the prediction detonates. Compare degree 2, whose three coefficients are `−4.399, 2.732, 0.240` — all small, all doing honest work. Everything called "regularization" in this book is some way of preventing that last column from growing.
+Read the last column. As the degree grows the largest coefficient goes from 0.03 to 28.9 *billion*. That number *is* the overfitting, and the degree-15 coefficient list shows the mechanism explicitly: the terms alternate in sign and reach $2.9 \times  10¹⁰$, so at any training point a $+2.9 \times  10¹⁰$ contribution is cancelled almost exactly by a $-2.7 \times  10¹⁰$ one. Move a hairsbreadth off a training point and the cancellation fails, because `x¹⁵` changes far faster than `x²`, and the prediction detonates. Compare degree 2, whose three coefficients are $-4.399, 2.732, 0.240$ — all small, all doing honest work. Everything called "regularization" in this book is some way of preventing that last column from growing.
 
 ## Library Implementation
 
@@ -527,38 +527,38 @@ nonzero coefficients out of 16:
      240 |    0.0805 |         0.0852 |   0.0047
 ```
 
-This is the chapter's thesis in eight numbers. The degree-15 model is hopeless unregularized: test MSE 1.4797, over eleven times worse than the degree-2 model. Adding an L2 penalty of `α = 0.001` cuts test error to 0.2214 — a 6.7× improvement — at the cost of *raising* training error from 0.0149 to 0.0269. **You paid in training error and were repaid many times over in test error.** That is regularization, and it is why "minimize training error" is never the objective.
+This is the chapter's thesis in eight numbers. The degree-15 model is hopeless unregularized: test MSE 1.4797, over eleven times worse than the degree-2 model. Adding an L2 penalty of $\alpha  = 0.001$ cuts test error to 0.2214 — a 6.7× improvement — at the cost of *raising* training error from 0.0149 to 0.0269. **You paid in training error and were repaid many times over in test error.** That is regularization, and it is why "minimize training error" is never the objective.
 
-Note also that `α = 1.0` is starting to over-regularize: training error has climbed to 0.1104, worse than the unregularized degree-2 model, and test error has stopped improving meaningfully. `α` is itself a bias-variance dial and has its own U-shape, which is what `validation_curve` in step 4 is for.
+Note also that $\alpha  = 1.0$ is starting to over-regularize: training error has climbed to 0.1104, worse than the unregularized degree-2 model, and test error has stopped improving meaningfully. $\alpha $ is itself a bias-variance dial and has its own U-shape, which is what $validation_{curve}$ in step 4 is for.
 
 The L1-versus-L2 comparison shows the sparsity difference directly: on the same 16 polynomial features, ridge keeps 15 nonzero coefficients while lasso keeps 3. Lasso did not merely shrink the other 13 — it set them to exactly zero and removed those features from the model.
 
-Finally, read the learning curve. Training error *rises* (0.0410 → 0.0805) as more examples must be fit at once, validation error *falls* (0.2620 → 0.0852), and the gap collapses from 0.2210 to 0.0047. Both curves have converged to roughly 0.08, just above the noise floor of `σ² = 0.09` — so this model at `n = 240` is neither overfitting nor underfitting, and **collecting a 400th example would be wasted money.** That is a decision the error numbers alone could never have supported.
+Finally, read the learning curve. Training error *rises* (0.0410 → 0.0805) as more examples must be fit at once, validation error *falls* (0.2620 → 0.0852), and the gap collapses from 0.2210 to 0.0047. Both curves have converged to roughly 0.08, just above the noise floor of $\sigma ² = 0.09$ — so this model at `n = 240` is neither overfitting nor underfitting, and **collecting a 400th example would be wasted money.** That is a decision the error numbers alone could never have supported.
 
 ## Exercises
 
-1. **Diagnose each model.** For each train/test error pair, classify as underfitting, overfitting, well-fit, or broken, and give the single highest-value next action. Assume the irreducible error floor is `σ² = 0.05` and errors are MSE.
+1. **Diagnose each model.** For each train/test error pair, classify as underfitting, overfitting, well-fit, or broken, and give the single highest-value next action. Assume the irreducible error floor is $\sigma ² = 0.05$ and errors are MSE.
    (a) train 0.42, test 0.45 &nbsp; (b) train 0.004, test 0.61 &nbsp; (c) train 0.06, test 0.08 &nbsp; (d) train 0.31, test 0.09 &nbsp; (e) train 0.02, test 0.24, and the validation learning curve is still descending steeply at the current 800 examples &nbsp; (f) train 0.02, test 0.24, and the validation learning curve flattened at 2,000 examples (you have 50,000).
 
    **Answer.**
    (a) **Underfitting.** Both errors are high (roughly 8× the noise floor) and nearly equal, so the gap is negligible and the model is at its representational ceiling. **Action: add capacity** — higher-degree features, a deeper model, better features, or less regularization. Do *not* collect more data; a model that cannot represent the pattern will not represent it better with more examples.
-   (b) **Overfitting, severely.** Training error is below the noise floor of 0.05, which is the definitive tell: the model is fitting noise, since no honest model can beat `σ²`. The ratio is 152×. **Action: reduce capacity** — regularize, shrink the model, get more data.
+   (b) **Overfitting, severely.** Training error is below the noise floor of 0.05, which is the definitive tell: the model is fitting noise, since no honest model can beat $\sigma ²$. The ratio is 152×. **Action: reduce capacity** — regularize, shrink the model, get more data.
    (c) **Well-fit.** Test error 0.08 against a floor of 0.05 leaves only 0.03 of reducible error, and the gap is 0.02. There is little headroom left; further modeling effort has poor expected return. **Action: ship it**, and if you need better, attack the floor itself with better features or cleaner labels.
    (d) **Broken.** Test error should not be dramatically *below* training error. Likely causes, in order of frequency: dropout or data augmentation active during training but not evaluation (which inflates measured training error and is benign); a test set that is easier than the training set because the split was not random; or an outright bug such as evaluating on the wrong array. **Action: audit the pipeline before interpreting any number.**
    (e) **Overfitting, and more data is the right fix.** The still-descending validation curve is direct evidence that the model is data-limited. **Action: collect or augment data**, which reduces variance without giving up any capacity — strictly better than regularizing if you can afford it.
    (f) **Overfitting, and more data is the wrong fix.** Identical errors to (e), opposite action: the curve flattened at 2,000 examples, so examples 2,001 through 50,000 are already contributing nothing. **Action: regularize, shrink the model, or select features.** This pair is the point of the exercise — the error numbers alone cannot distinguish (e) from (f); only the learning curve can.
 
-2. **Ridge arithmetic and the shrinkage factor.** Data `x = [2, 4, 6, 8]`, `y = [5, 9, 14, 18]`, model `ŷ = wx`. (a) Compute `Σxy` and `Σx²`. (b) Find `w` for `λ = 0, 30, 120`. (c) State the shrinkage factor in each case. (d) What `λ` reduces `w` to one quarter of the OLS value? (e) You now have 400 data points instead of 4, drawn from the same process. What happens to the effect of `λ = 30`, and what does that say about the relationship between data volume and regularization?
+2. **Ridge arithmetic and the shrinkage factor.** Data $\mathbf{x} = [2, 4, 6, 8]$, $\mathbf{y} = [5, 9, 14, 18]$, model $ŷ = wx$. (a) Compute $\sum xy$ and $\sum x²$. (b) Find `w` for $\lambda  = 0, 30, 120$. (c) State the shrinkage factor in each case. (d) What $\lambda $ reduces `w` to one quarter of the OLS value? (e) You now have 400 data points instead of 4, drawn from the same process. What happens to the effect of $\lambda  = 30$, and what does that say about the relationship between data volume and regularization?
 
    **Answer.**
-   **Step 1: (a) `Σxy`.** `2(5) + 4(9) + 6(14) + 8(18) = 10 + 36 + 84 + 144` = **274**.
-   **Step 2: `Σx²`.** `4 + 16 + 36 + 64` = **120**.
-   **Step 3: (b) `λ = 0`.** `w = 274/120` = **2.2833** — the OLS solution.
-   **Step 4: `λ = 30`.** `w = 274/(120 + 30) = 274/150` = **1.8267**.
-   **Step 5: `λ = 120`.** `w = 274/(120 + 120) = 274/240` = **1.1417**, exactly half of 2.2833 ✓ — confirming the rule that `λ = Σx²` halves the weight.
-   **Step 6: (c) Shrinkage factors.** `Σx²/(Σx² + λ)`: at `λ = 0` it is `120/120` = **1.000** (no shrinkage); at `λ = 30`, `120/150` = **0.800**; at `λ = 120`, `120/240` = **0.500**. Check: `2.2833 × 0.8 = 1.8267` ✓ and `2.2833 × 0.5 = 1.1417` ✓.
-   **Step 7: (d)** We need `120/(120 + λ) = 0.25`, so `120 + λ = 480`, giving `λ` = **360**. Verify: `274/480 = 0.5708`, and `2.2833/4 = 0.5708` ✓. The general rule: to keep a fraction `c` of the OLS weight, set `λ = Σx²(1 − c)/c`.
-   **Step 8: (e)** With 100× as many points from the same process, `Σx²` grows roughly 100-fold to about 12,000. The shrinkage factor becomes `12000/12030` ≈ **0.9975** — `λ = 30` now shrinks the weight by a quarter of one percent instead of 20%, essentially no regularization at all. **The data term scales with `n` while the penalty term does not**, so the same `λ` regularizes progressively less as data accumulates. Two consequences: `λ` must be re-tuned whenever the dataset size changes materially, and "more data" and "more regularization" are genuinely interchangeable defenses against variance — which is why libraries often normalize the loss by `n` so that `λ` retains a stable meaning.
+   **Step 1: (a) $\sum xy$.** $2(5) + 4(9) + 6(14) + 8(18) = 10 + 36 + 84 + 144$ = **274**.
+   **Step 2: $\sum x²$.** $4 + 16 + 36 + 64$ = **120**.
+   **Step 3: (b) $\lambda  = 0$.** $\mathbf{w} = 274/120$ = **2.2833** — the OLS solution.
+   **Step 4: $\lambda  = 30$.** $\mathbf{w} = 274/(120 + 30) = 274/150$ = **1.8267**.
+   **Step 5: $\lambda  = 120$.** $\mathbf{w} = 274/(120 + 120) = 274/240$ = **1.1417**, exactly half of 2.2833 ✓ — confirming the rule that $\lambda  = \sum x²$ halves the weight.
+   **Step 6: (c) Shrinkage factors.** $\sum x²/(\sum x² + \lambda )$: at $\lambda  = 0$ it is `120/120` = **1.000** (no shrinkage); at $\lambda  = 30$, `120/150` = **0.800**; at $\lambda  = 120$, `120/240` = **0.500**. Check: $2.2833 \times  0.8 = 1.8267$ ✓ and $2.2833 \times  0.5 = 1.1417$ ✓.
+   **Step 7: (d)** We need $120/(120 + \lambda ) = 0.25$, so $120 + \lambda  = 480$, giving $\lambda $ = **360**. Verify: $274/480 = 0.5708$, and $2.2833/4 = 0.5708$ ✓. The general rule: to keep a fraction `c` of the OLS weight, set $\lambda  = \sum x²(1 - c)/c$.
+   **Step 8: (e)** With 100× as many points from the same process, $\sum x²$ grows roughly 100-fold to about 12,000. The shrinkage factor becomes `12000/12030` ≈ **0.9975** — $\lambda  = 30$ now shrinks the weight by a quarter of one percent instead of 20%, essentially no regularization at all. **The data term scales with `n` while the penalty term does not**, so the same $\lambda $ regularizes progressively less as data accumulates. Two consequences: $\lambda $ must be re-tuned whenever the dataset size changes materially, and "more data" and "more regularization" are genuinely interchangeable defenses against variance — which is why libraries often normalize the loss by `n` so that $\lambda $ retains a stable meaning.
 
 3. **Read three learning curves.** For each, say whether the problem is bias or variance, whether more data helps, and what you would do next.
    (a) Training error rises from 0.02 to 0.31 and validation falls from 0.36 to 0.33 as `n` goes 50 → 5,000; the two curves are 0.02 apart at the end and flat.
@@ -567,18 +567,18 @@ Finally, read the learning curve. Training error *rises* (0.0410 → 0.0805) as 
 
    **Answer.**
    (a) **High bias / underfitting.** The signature is convergence of the two curves to a *high* common value, with no gap left to close. **More data will not help** — the model has already extracted everything it can represent, and adding examples to a saturated model changes nothing. **Next:** increase capacity (more features, higher-degree terms, a bigger model), reduce regularization, or engineer better features. Note the training error *rising* to 0.31 is not a failure: it is the model correctly refusing to fit 5,000 points it cannot represent.
-   (b) **High variance / overfitting.** Near-zero training error, a persistent 0.27 gap, and — the decisive detail — a validation curve still falling at `n = 5,000`. **More data will help**, and the residual slope estimates how much: extrapolating the trend suggests another few thousand examples buys real improvement. **Next:** get more data or augment it, since that reduces variance at no cost in capacity. If data is unavailable, regularize, shrink the model, or ensemble.
+   (b) **High variance / overfitting.** Near-zero training error, a persistent 0.27 gap, and — the decisive detail — a validation curve still falling at $n = 5,000$. **More data will help**, and the residual slope estimates how much: extrapolating the trend suggests another few thousand examples buys real improvement. **Next:** get more data or augment it, since that reduces variance at no cost in capacity. If data is unavailable, regularize, shrink the model, or ensemble.
    (c) **Neither — you are done.** Validation error 0.07 against a floor of 0.05 leaves 0.02 of reducible error; the gap is 0.01. Both curves have flattened, so neither more data nor more capacity has anything left to give. **Next:** stop modeling. Any further improvement has to come from attacking the floor itself — better features, more precise measurements, cleaner labels — or from accepting the performance and shipping. Recognizing this state is worth as much as any modeling skill: it is the difference between a project that ends and one that consumes a quarter for a 0.3% gain.
 
-4. **Why does regularization work, mechanically?** (a) In the polynomial example, degree 15's largest coefficient was about 28.9 billion while degree 2's was 4.4. Explain why huge coefficients and overfitting arrive together. (b) Explain why the L2 penalty never sets a weight exactly to zero but the L1 penalty does, in terms of the two penalties' derivatives. (c) Why must features be scaled before applying either penalty? (d) Give a value of `λ` that is too large, and describe what you would observe.
+4. **Why does regularization work, mechanically?** (a) In the polynomial example, degree 15's largest coefficient was about 28.9 billion while degree 2's was 4.4. Explain why huge coefficients and overfitting arrive together. (b) Explain why the L2 penalty never sets a weight exactly to zero but the L1 penalty does, in terms of the two penalties' derivatives. (c) Why must features be scaled before applying either penalty? (d) Give a value of $\lambda $ that is too large, and describe what you would observe.
 
    **Answer.**
    (a) A degree-15 polynomial fit to 20 noisy points must pass very near each one, which means the curve has to reverse direction repeatedly over a short interval. Producing that many turns requires the high-power terms to be large enough to dominate locally. At the training points those enormous positive and negative terms very nearly cancel; a small step away from a training point destroys the cancellation, because `x¹⁵` changes much faster than `x²`, and the prediction flies off. So huge coefficients are not a symptom that accompanies overfitting — they are the *mechanism* of it. Penalizing coefficient magnitude therefore attacks the cause directly.
-   (b) The L2 penalty `λw²` has derivative `2λw`, which is proportional to `w` and therefore **vanishes as `w → 0`**. The restoring force weakens exactly as the weight approaches zero, so the weight approaches zero asymptotically and never arrives — an infinitesimal amount of data evidence is enough to keep it slightly nonzero. The L1 penalty `λ|w|` has derivative `±λ`, a **constant** that does not weaken near zero. Whenever the data's pull `|Σxy|` is smaller than that constant pull `λ/2`, the optimum is exactly `w = 0`. In the worked example this happened at `λ ≥ 56`, and the coefficient stayed at exactly 0 for every larger `λ`.
+   (b) The L2 penalty $\lambda w²$ has derivative $2\lambda \mathbf{w}$, which is proportional to `w` and therefore **vanishes as $\mathbf{w} \rightarrow  0$**. The restoring force weakens exactly as the weight approaches zero, so the weight approaches zero asymptotically and never arrives — an infinitesimal amount of data evidence is enough to keep it slightly nonzero. The L1 penalty $\lambda |\mathbf{w}|$ has derivative $±\lambda $, a **constant** that does not weaken near zero. Whenever the data's pull $|\sum xy|$ is smaller than that constant pull $\lambda /2$, the optimum is exactly `w = 0`. In the worked example this happened at $\lambda  \geq  56$, and the coefficient stayed at exactly 0 for every larger $\lambda $.
    (c) Both penalties sum functions of the raw weight values, so they treat all weights as if they were on the same scale. But if feature A is measured in dollars and feature B in millions of dollars, the weight needed to express the same relationship differs by a factor of a million — and the penalty would crush A's weight while barely touching B's. The penalty would then be selecting features by their unit of measurement rather than their usefulness. Standardizing every feature to mean 0 and standard deviation 1 (Chapter 2) makes the weights comparable and the penalty meaningful. Note that the intercept is conventionally left unpenalized, since shrinking it would bias predictions toward zero for no reason.
-   (d) Any `λ` large enough that the shrinkage factor approaches 0 — in the worked example, `λ = 10,000` gives `w = 28/10014 ≈ 0.0028`, essentially zero. **What you would observe: training error and validation error both high and nearly equal**, rising together as `λ` increases — the classic underfitting signature, produced deliberately. This is why `λ` is tuned on a validation set over a logarithmic grid (`1e-4, 1e-3, ..., 1e2`) and why the resulting validation curve is itself U-shaped: too little regularization gives variance, too much gives bias, and you want the bottom.
+   (d) Any $\lambda $ large enough that the shrinkage factor approaches 0 — in the worked example, $\lambda  = 10,000$ gives $\mathbf{w} = 28/10014 \approx  0.0028$, essentially zero. **What you would observe: training error and validation error both high and nearly equal**, rising together as $\lambda $ increases — the classic underfitting signature, produced deliberately. This is why $\lambda $ is tuned on a validation set over a logarithmic grid ($1e-4, 1e-3, ..., 1e2$) and why the resulting validation curve is itself U-shaped: too little regularization gives variance, too much gives bias, and you want the bottom.
 
-5. **Coding exercise.** Implement `bias_variance_experiment(degree, n_trials, n_train)` that empirically estimates squared bias, variance, and total error at a fixed test point by (i) drawing `n_trials` fresh training sets, (ii) fitting a degree-`degree` polynomial model on each, (iii) recording the prediction at the test point, and (iv) computing the decomposition. Run it for polynomial degrees 1, 3, and 12 and examine how bias and variance move as degree increases.
+5. **Coding exercise.** Implement $bias_{variance}_experiment(degree, n_{trials}, n_{train})$ that empirically estimates squared bias, variance, and total error at a fixed test point by (i) drawing $n_{trials}$ fresh training sets, (ii) fitting a degree-`degree` polynomial model on each, (iii) recording the prediction at the test point, and (iv) computing the decomposition. Run it for polynomial degrees 1, 3, and 12 and examine how bias and variance move as degree increases.
 
    **Answer.**
 
@@ -643,27 +643,27 @@ Finally, read the learning curve. Training error *rises* (0.0410 → 0.0805) as 
      12     1.0606    0.0041     5.8808   0.0900    5.9748
    ```
 
-   **What to read from it.** The degree-1 model's average prediction is 0.5134 against a true value of 0.9969 — it is systematically about 0.48 too low, every time, giving `Bias² = (0.5134 − 0.9969)² = 0.2338`. Bias² then collapses by more than a thousandfold to 0.0001 at degree 3, because a cubic can bend to follow a sine curve. Variance moves the other way: `0.0269 → 0.0179 → 5.8808`. At degree 12 the variance is 219× the degree-1 value, because a 13-parameter polynomial fit to 20 points reacts violently to whichever 20 points it happened to receive. Their sum is U-shaped and minimized at degree 3 (total 0.1080) — 55× better than degree 12 — and the `noise` column never moves: `σ² = 0.09` is a floor no degree can cross, and degree 3's total of 0.1080 is only 0.018 above it.
-   Two honest caveats. First, degree 12's bias² of 0.0041 is *larger* than degree 3's 0.0001, so bias is not perfectly monotone here. That is estimation noise, not a real effect: with variance of 5.88 spread over only 400 trials, the standard error of the mean prediction is about `√(5.88/400) ≈ 0.12`, so a bias² estimate of 0.0041 (a bias of 0.064) is statistically indistinguishable from zero. Reading small bias differences off a high-variance model requires far more trials. Second, the whole experiment is **impossible in real life** — it requires drawing 400 independent training sets and knowing the true function. That is exactly why you use a held-out test set, which estimates the *sum* of the three terms without needing to separate them.
+   **What to read from it.** The degree-1 model's average prediction is 0.5134 against a true value of 0.9969 — it is systematically about 0.48 too low, every time, giving $Bias² = (0.5134 - 0.9969)² = 0.2338$. Bias² then collapses by more than a thousandfold to 0.0001 at degree 3, because a cubic can bend to follow a sine curve. Variance moves the other way: $0.0269 \rightarrow  0.0179 \rightarrow  5.8808$. At degree 12 the variance is 219× the degree-1 value, because a 13-parameter polynomial fit to 20 points reacts violently to whichever 20 points it happened to receive. Their sum is U-shaped and minimized at degree 3 (total 0.1080) — 55× better than degree 12 — and the `noise` column never moves: $\sigma ² = 0.09$ is a floor no degree can cross, and degree 3's total of 0.1080 is only 0.018 above it.
+   Two honest caveats. First, degree 12's bias² of 0.0041 is *larger* than degree 3's 0.0001, so bias is not perfectly monotone here. That is estimation noise, not a real effect: with variance of 5.88 spread over only 400 trials, the standard error of the mean prediction is about $\\sqrt {5.88/400}  \approx  0.12$, so a bias² estimate of 0.0041 (a bias of 0.064) is statistically indistinguishable from zero. Reading small bias differences off a high-variance model requires far more trials. Second, the whole experiment is **impossible in real life** — it requires drawing 400 independent training sets and knowing the true function. That is exactly why you use a held-out test set, which estimates the *sum* of the three terms without needing to separate them.
 
 ## Key Takeaways
 
 - **Underfitting** = high training error *and* high test error; the model is too simple to represent the pattern. **Overfitting** = low training error and much higher test error; the model fit the noise. Only a held-out set distinguishes them, because overfitting is invisible from training data by definition.
 - The diagnostic table is the first thing to compute on any disappointing model: both high → add capacity; big gap → remove capacity; both low → done; test below train → your pipeline is broken.
-- The **bias-variance decomposition** (a named classical result, stated without proof here) splits expected squared error into `Bias² + Variance + σ²`. Bias is systematic error from an inadequate model family; variance is sensitivity to which training sample you drew; `σ²` is irreducible noise that no model can beat.
-- **The best model is generally neither the lowest-bias nor the lowest-variance one.** In the worked example, models with `Bias² = 16.0 / 0.25 / 0.00` and `Var = 0.03 / 0.17 / 6.00` gave total errors of 17.03, **1.42**, and 7.00 — the middle model wins despite having nonzero bias.
+- The **bias-variance decomposition** (a named classical result, stated without proof here) splits expected squared error into $Bias² + Variance + \sigma ²$. Bias is systematic error from an inadequate model family; variance is sensitivity to which training sample you drew; $\sigma ²$ is irreducible noise that no model can beat.
+- **The best model is generally neither the lowest-bias nor the lowest-variance one.** In the worked example, models with $Bias² = 16.0 / 0.25 / 0.00$ and $Var = 0.03 / 0.17 / 6.00$ gave total errors of 17.03, **1.42**, and 7.00 — the middle model wins despite having nonzero bias.
 - **Training error decreases monotonically with model complexity and can never be used to choose it.** In the polynomial experiment, degree 15 had the best training MSE (0.0032) and a test MSE of 73.5; degree 2 had the best test MSE (0.1247).
 - Overfitting's mechanism is **enormous coefficients**: in the same experiment the largest fitted coefficient grew from 0.03 at degree 0 to 2.9 x 10^10 at degree 15. Regularization attacks that mechanism directly.
-- **Regularization** adds `λ · penalty(w)` to the loss. **L2/ridge** gives `w = Σxy/(Σx² + λ)` — the OLS weight times a shrinkage factor `Σx²/(Σx² + λ)` strictly between 0 and 1, so weights shrink but never reach zero. **L1/lasso** has a constant-magnitude derivative and therefore sets weights to *exactly* zero, doing feature selection for free.
-- Regularization **always makes training error worse** and is worth it only because it makes test error better. In the library example, `α = 0.001` on the degree-15 model raised training MSE from 0.0149 to 0.0269 and cut test MSE from 1.4797 to 0.2214.
-- Because `Σx²` grows with `n` while `λ` does not, the same `λ` regularizes less as you collect more data — the formal statement of "more data reduces overfitting." Features must be scaled before any penalty, or the penalty selects features by their units.
+- **Regularization** adds $\lambda  \cdot  penalty(\mathbf{w})$ to the loss. **L2/ridge** gives $\mathbf{w} = \sum xy/(\sum x² + \lambda )$ — the OLS weight times a shrinkage factor $\sum x²/(\sum x² + \lambda )$ strictly between 0 and 1, so weights shrink but never reach zero. **L1/lasso** has a constant-magnitude derivative and therefore sets weights to *exactly* zero, doing feature selection for free.
+- Regularization **always makes training error worse** and is worth it only because it makes test error better. In the library example, $\alpha  = 0.001$ on the degree-15 model raised training MSE from 0.0149 to 0.0269 and cut test MSE from 1.4797 to 0.2214.
+- Because $\sum x²$ grows with `n` while $\lambda $ does not, the same $\lambda $ regularizes less as you collect more data — the formal statement of "more data reduces overfitting." Features must be scaled before any penalty, or the penalty selects features by their units.
 - **Learning curves** (error versus training-set size) answer the question more data cannot answer any other way: if the validation curve is still descending, collect more data; if it has flattened, do not — fix capacity or features instead.
 - The classical U-shape is the right default but not a law. Very large modern networks exhibit **double descent**, and models trained for a single pass over enormous corpora (Part 6) barely overfit at all.
 
 ## Further Reading
 
 - **Hastie, Tibshirani, and Friedman, *The Elements of Statistical Learning*, Chapter 7 ("Model Assessment and Selection")** — the formal derivation of the bias-variance decomposition this chapter only names, plus AIC, BIC, and the effective-degrees-of-freedom view of regularization. Free online.
-- **James, Witten, Hastie, and Tibshirani, *An Introduction to Statistical Learning*, Chapters 2 and 6** — the same material at roughly this book's level, with excellent plots of the U-shaped test-error curve and of ridge/lasso coefficient paths as `λ` varies. Free online, and the natural next read.
+- **James, Witten, Hastie, and Tibshirani, *An Introduction to Statistical Learning*, Chapters 2 and 6** — the same material at roughly this book's level, with excellent plots of the U-shaped test-error curve and of ridge/lasso coefficient paths as $\lambda $ varies. Free online, and the natural next read.
 - **Andrew Ng, *Machine Learning Yearning*, Parts II-III** — the practical decision procedure for bias-versus-variance diagnosis on real projects, including how to compare against human-level performance to estimate the irreducible floor. No math; pure judgment.
 - **Belkin, Hsu, Ma, and Mandal, "Reconciling Modern Machine Learning Practice and the Bias-Variance Trade-off" (PNAS, 2019)** — the double-descent paper, showing test error falling again past the interpolation threshold. Read it after this chapter so you know where the classical picture stops applying.
 - **Trevor Hastie et al., "Statistical Learning with Sparsity"** — book-length treatment of the L1 penalty, why it produces exact zeros, and the geometry behind it. Free online; go here if the L1-versus-L2 distinction still feels like a rule rather than a consequence.

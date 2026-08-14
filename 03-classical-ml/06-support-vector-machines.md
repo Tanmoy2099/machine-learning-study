@@ -19,7 +19,7 @@ Vladimir Vapnik's own metaphor is a street. The decision boundary is the centre 
 
 Sketch these on paper. The positives sit up and to the right, the negatives down and to the left, and any line running north-west to south-east separates them. Now ask the SVM question: which separating line has the most clearance?
 
-Look only at the points nearest the gap. On the positive side the closest point to the negatives is **A = (2,2)** — B and C are further out. On the negative side, **E = (1,0)** and **F = (0,1)** are tied for closest, and D = (0,0) is behind them. Everything else is irrelevant. The widest street runs between A on one kerb and the E–F pair on the other, and the centre line is `x₁ + x₂ = 2.5`.
+Look only at the points nearest the gap. On the positive side the closest point to the negatives is **A = (2,2)** — B and C are further out. On the negative side, **E = (1,0)** and **F = (0,1)** are tied for closest, and D = (0,0) is behind them. Everything else is irrelevant. The widest street runs between A on one kerb and the E–F pair on the other, and the centre line is $x₁ + x₂ = 2.5$.
 
 These three points — **A, E and F** — are the **support vectors**. Delete B, C and D from the dataset and refit: you get the identical model. Move B from (3,3) to (10,10) and the model does not budge. Move A by one step and the model moves with it. This is the property that makes SVMs distinctive: **the solution depends on a handful of boundary cases and ignores the rest of the data entirely.** A logistic regression fit shifts a little when *any* point moves, because every point contributes to its loss. An SVM's fit shifts only when a support vector moves.
 
@@ -29,46 +29,46 @@ These three points — **A, E and F** — are the **support vectors**. Delete B,
 
 ### Deriving the Margin
 
-**Step 1: write the boundary.** A hyperplane in `d` dimensions is the set of points satisfying `w·x + b = 0`, where `w` is a `d`-vector of weights and `b` a scalar offset. In 2D this is a line; in 3D a plane. The dot product `w·x = w₁x₁ + w₂x₂ + ... + w_d x_d` is the one from [Linear Algebra](../01-math-foundations/01-linear-algebra.md), and the classifier is `f(x) = sign(w·x + b)`.
+**Step 1: write the boundary.** A hyperplane in `d` dimensions is the set of points satisfying $\mathbf{w}\cdot \mathbf{x} + b = 0$, where `w` is a `d`-vector of weights and `b` a scalar offset. In 2D this is a line; in 3D a plane. The dot product $\mathbf{w}\cdot \mathbf{x} = w₁x₁ + w₂x₂ + ... + w_d x_d$ is the one from [Linear Algebra](../01-math-foundations/01-linear-algebra.md), and the classifier is $f(\mathbf{x}) = sign(\mathbf{w}\cdot \mathbf{x} + b)$.
 
-**Step 2: `w` points perpendicular to the boundary.** Take any two points `x_a` and `x_b` on the hyperplane. Both satisfy `w·x + b = 0`, so subtracting gives `w·(x_a − x_b) = 0`. The vector `x_a − x_b` lies *along* the hyperplane, and its dot product with `w` is zero, so **`w` is orthogonal to every direction inside the hyperplane** — it is the normal vector. This is why `w` is the direction "across the street".
+**Step 2: `w` points perpendicular to the boundary.** Take any two points $x_a$ and $x_b$ on the hyperplane. Both satisfy $\mathbf{w}\cdot \mathbf{x} + b = 0$, so subtracting gives $\mathbf{w}\cdot (x_a - x_b) = 0$. The vector $x_a - x_b$ lies *along* the hyperplane, and its dot product with `w` is zero, so **`w` is orthogonal to every direction inside the hyperplane** — it is the normal vector. This is why `w` is the direction "across the street".
 
-**Step 3: measure distance to the boundary.** The perpendicular distance from any point `x` to the hyperplane is `|w·x + b| / ||w||`, where `||w|| = √(w·w)`. The numerator says how far `x` is from satisfying the equation; dividing by `||w||` converts that into units of actual Euclidean distance, because `w/||w||` is the unit normal.
+**Step 3: measure distance to the boundary.** The perpendicular distance from any point `x` to the hyperplane is $|\mathbf{w}\cdot \mathbf{x} + b| / ||\mathbf{w}||$, where $||\mathbf{w}|| = \\sqrt {\mathbf{w}\cdot \mathbf{w}} $. The numerator says how far `x` is from satisfying the equation; dividing by `||w||` converts that into units of actual Euclidean distance, because `w/||w||` is the unit normal.
 
-**Step 4: kill the scale ambiguity.** Here is the subtlety. The hyperplanes `w·x + b = 0` and `2w·x + 2b = 0` are *the same set of points*, so `(w, b)` is only defined up to a positive multiple. We use that freedom to fix a convention: **rescale `(w, b)` so that the closest points on each side satisfy `|w·x + b| = 1` exactly.** This is called the **canonical form**, and it is a normalization, not an assumption — it costs nothing.
+**Step 4: kill the scale ambiguity.** Here is the subtlety. The hyperplanes $\mathbf{w}\cdot \mathbf{x} + b = 0$ and $2w\cdot \mathbf{x} + 2b = 0$ are *the same set of points*, so `(w, b)` is only defined up to a positive multiple. We use that freedom to fix a convention: **rescale `(w, b)` so that the closest points on each side satisfy $|\mathbf{w}\cdot \mathbf{x} + b| = 1$ exactly.** This is called the **canonical form**, and it is a normalization, not an assumption — it costs nothing.
 
-**Step 5: read off the margin.** Under that convention, the closest point on each side is at distance `|±1| / ||w|| = 1/||w||` from the boundary. The street has two kerbs, one on each side, so the full width is
+**Step 5: read off the margin.** Under that convention, the closest point on each side is at distance $|±1| / ||\mathbf{w}|| = 1/||\mathbf{w}||$ from the boundary. The street has two kerbs, one on each side, so the full width is
 
 ```
 margin = 2 / ||w||
 ```
 
-**Step 6: turn it into an optimization.** Maximizing `2/||w||` means minimizing `||w||`, and minimizing `||w||` is the same as minimizing `½||w||²` (squaring is monotone on non-negative numbers; the `½` and the square make the derivative clean and the problem convex). Every point must stay off the street and on its own side, which the canonical form expresses as `yᵢ(w·xᵢ + b) ≥ 1` for every `i`, using labels `y ∈ {−1, +1}`. The **hard-margin SVM** is therefore:
+**Step 6: turn it into an optimization.** Maximizing `2/||w||` means minimizing `||w||`, and minimizing `||w||` is the same as minimizing `½||w||²` (squaring is monotone on non-negative numbers; the `½` and the square make the derivative clean and the problem convex). Every point must stay off the street and on its own side, which the canonical form expresses as $yᵢ(\mathbf{w}\cdot xᵢ + b) \geq  1$ for every `i`, using labels $\mathbf{y} ∈ {-1, +1}$. The **hard-margin SVM** is therefore:
 
 ```
 minimize   ½ ||w||²        over w, b
 subject to yᵢ (w · xᵢ + b) ≥ 1   for every training point i
 ```
 
-Note what the constraint says: `yᵢ(w·xᵢ + b) ≥ 1` is not just "classify correctly" (which would be `> 0`); it is "classify correctly **with at least one unit of confidence**". That extra demand is the whole difference between an SVM and a perceptron. The quantity `yᵢ(w·xᵢ + b)` appears constantly and has a name — the **functional margin** of point `i`.
+Note what the constraint says: $yᵢ(\mathbf{w}\cdot xᵢ + b) \geq  1$ is not just "classify correctly" (which would be `> 0`); it is "classify correctly **with at least one unit of confidence**". That extra demand is the whole difference between an SVM and a perceptron. The quantity $yᵢ(\mathbf{w}\cdot xᵢ + b)$ appears constantly and has a name — the **functional margin** of point `i`.
 
 **Worked example on the six points.** Let us solve the miniature from the Intuition by hand.
 
-**Step 1:** From the sketch, the support vectors are A = (2,2) with `y = +1`, and E = (1,0), F = (0,1) with `y = −1`. By the symmetry of E and F about the line `x₁ = x₂`, the normal vector must be `w = (c, c)` for some `c > 0`.
+**Step 1:** From the sketch, the support vectors are A = (2,2) with $\mathbf{y} = +1$, and E = (1,0), F = (0,1) with $\mathbf{y} = -1$. By the symmetry of E and F about the line $x₁ = x₂$, the normal vector must be $\mathbf{w} = (c, c)$ for some `c > 0`.
 
 **Step 2:** Impose the canonical form on the support vectors. Each must have functional margin exactly 1:
-- Point A: `+1 · (2c + 2c + b) = 1`, i.e. `4c + b = 1`.
-- Point E: `−1 · (1c + 0c + b) = 1`, i.e. `c + b = −1`.
+- Point A: $+1 \cdot  (2c + 2c + b) = 1$, i.e. $4c + b = 1$.
+- Point E: $-1 \cdot  (1c + 0c + b) = 1$, i.e. $c + b = -1$.
 
-**Step 3:** Subtract the second from the first: `3c = 2`, so `c = 2/3 = 0.6667`. Substituting back, `b = −1 − 2/3 = −5/3 = −1.6667`.
+**Step 3:** Subtract the second from the first: $3c = 2$, so $c = 2/3 = 0.6667$. Substituting back, $b = -1 - 2/3 = -5/3 = -1.6667$.
 
-**Step 4:** So `w = (0.6667, 0.6667)` and `b = −1.6667`. The boundary `(2/3)(x₁ + x₂) = 5/3` simplifies to `x₁ + x₂ = 2.5`, exactly as claimed.
+**Step 4:** So $\mathbf{w} = (0.6667, 0.6667)$ and $b = -1.6667$. The boundary $(2/3)(x₁ + x₂) = 5/3$ simplifies to $x₁ + x₂ = 2.5$, exactly as claimed.
 
-**Step 5:** Compute `||w|| = √((2/3)² + (2/3)²) = (2/3)√2 = 0.942809`. The margin is `2/0.942809 = 2.121320`, which is `3/√2` — sensible, since the two kerbs are `x₁ + x₂ = 1` and `x₁ + x₂ = 4`, three units apart along a diagonal.
+**Step 5:** Compute $||\mathbf{w}|| = \\sqrt {(2/3} ² + (2/3)²) = (2/3)\\sqrt {2}  = 0.942809$. The margin is $2/0.942809 = 2.121320$, which is $3/\\sqrt {2} $ — sensible, since the two kerbs are $x₁ + x₂ = 1$ and $x₁ + x₂ = 4$, three units apart along a diagonal.
 
-**Step 6:** Verify the constraints for all six points. Compute `f(x) = (2/3)(x₁ + x₂) − 5/3` and then `y·f(x)`:
+**Step 6:** Verify the constraints for all six points. Compute $f(\mathbf{x}) = (2/3)(x₁ + x₂) - 5/3$ and then $\mathbf{y}\cdot f(\mathbf{x})$:
 
-| point | class | `x₁+x₂` | `f(x)` | `y·f(x)` | distance to boundary | support vector? |
+| point | class | $x₁+x₂$ | `f(x)` | $\mathbf{y}\cdot f(\mathbf{x})$ | distance to boundary | support vector? |
 |---|---|---|---|---|---|---|
 | A (2,2) | +1 | 4 | +1.0000 | **1.0000** | 1.0607 | **YES** |
 | B (3,3) | +1 | 6 | +2.3333 | 2.3333 | 2.4749 | no |
@@ -77,35 +77,35 @@ Note what the constraint says: `yᵢ(w·xᵢ + b) ≥ 1` is not just "classify c
 | E (1,0) | −1 | 1 | −1.0000 | **1.0000** | 1.0607 | **YES** |
 | F (0,1) | −1 | 1 | −1.0000 | **1.0000** | 1.0607 | **YES** |
 
-Every `y·f(x) ≥ 1` ✓, so the solution is feasible. Exactly three points achieve equality, and those are the support vectors. Note that all three sit at distance `1.0607 = 1/||w||` from the boundary — half the margin — which is the geometric meaning of the canonical form.
+Every $\mathbf{y}\cdot f(\mathbf{x}) \geq  1$ ✓, so the solution is feasible. Exactly three points achieve equality, and those are the support vectors. Note that all three sit at distance $1.0607 = 1/||\mathbf{w}||$ from the boundary — half the margin — which is the geometric meaning of the canonical form.
 
-**Step 7:** The objective value is `½||w||² = ½ · (8/9) = 4/9 = 0.4444`. Any other separating line has a larger `½||w||²`, i.e. a narrower street.
+**Step 7:** The objective value is $½||\mathbf{w}||² = ½ \cdot  (8/9) = 4/9 = 0.4444$. Any other separating line has a larger `½||w||²`, i.e. a narrower street.
 
 ### The Dual and Why Only Support Vectors Matter
 
-The problem above has inequality constraints, so it is solved with **Lagrange multipliers**: attach a multiplier `αᵢ ≥ 0` to each constraint and convert to an equivalent problem in the `α`s alone, called the **dual**. Two named results govern this — the **Karush-Kuhn-Tucker (KKT) conditions** and **strong duality for convex problems**. We will state what they give us and not prove them (see Further Reading).
+The problem above has inequality constraints, so it is solved with **Lagrange multipliers**: attach a multiplier $\alpha ᵢ \geq  0$ to each constraint and convert to an equivalent problem in the $\alpha $s alone, called the **dual**. Two named results govern this — the **Karush-Kuhn-Tucker (KKT) conditions** and **strong duality for convex problems**. We will state what they give us and not prove them (see Further Reading).
 
 The dual solution has three properties worth memorizing:
 
-**1. `w` is a weighted sum of the training points.** `w = Σᵢ αᵢ yᵢ xᵢ`. The model is literally built out of the data.
+**1. `w` is a weighted sum of the training points.** $\mathbf{w} = \sum ᵢ \alpha ᵢ yᵢ xᵢ$. The model is literally built out of the data.
 
-**2. `αᵢ = 0` for every non-support-vector.** This is KKT **complementary slackness**: either the constraint is tight (`yᵢf(xᵢ) = 1`, the point is on the kerb) or its multiplier is zero. Points strictly outside the margin contribute *nothing*. **This is the formal statement of "only the boundary cases matter".**
+**2. $\alpha ᵢ = 0$ for every non-support-vector.** This is KKT **complementary slackness**: either the constraint is tight ($yᵢf(xᵢ) = 1$, the point is on the kerb) or its multiplier is zero. Points strictly outside the margin contribute *nothing*. **This is the formal statement of "only the boundary cases matter".**
 
-**3. The multipliers balance:** `Σᵢ αᵢ yᵢ = 0`. Positive and negative support vectors carry equal total weight.
+**3. The multipliers balance:** $\sum ᵢ \alpha ᵢ yᵢ = 0$. Positive and negative support vectors carry equal total weight.
 
-**Worked example, continued.** For our six points the solver returns `α_A = 4/9 = 0.4444`, `α_E = α_F = 2/9 = 0.2222`, and `α_B = α_C = α_D = 0`. Check the three properties:
+**Worked example, continued.** For our six points the solver returns $\alpha _A = 4/9 = 0.4444$, $\alpha _E = \alpha _F = 2/9 = 0.2222$, and $\alpha _B = \alpha _C = \alpha _D = 0$. Check the three properties:
 
-- **Property 1:** `w = (4/9)(2,2) − (2/9)(1,0) − (2/9)(0,1) = (8/9 − 2/9, 8/9 − 2/9) = (6/9, 6/9) = (2/3, 2/3)` ✓ — exactly the `w` derived geometrically.
-- **Property 2:** B, C and D have `α = 0`, so deleting them changes nothing ✓.
-- **Property 3:** `Σαᵢyᵢ = 0.4444 − 0.2222 − 0.2222 = 0` ✓. The single positive support vector carries as much weight as the two negative ones combined, which is why the boundary sits where it does.
+- **Property 1:** $\mathbf{w} = (4/9)(2,2) - (2/9)(1,0) - (2/9)(0,1) = (8/9 - 2/9, 8/9 - 2/9) = (6/9, 6/9) = (2/3, 2/3)$ ✓ — exactly the `w` derived geometrically.
+- **Property 2:** B, C and D have $\alpha  = 0$, so deleting them changes nothing ✓.
+- **Property 3:** $\sum \alpha ᵢyᵢ = 0.4444 - 0.2222 - 0.2222 = 0$ ✓. The single positive support vector carries as much weight as the two negative ones combined, which is why the boundary sits where it does.
 
-The dual has one more consequence, and it is the one that makes kernels possible: **the dual objective and the prediction rule involve the training points only through dot products `xᵢ · xⱼ`.** Prediction becomes `f(x) = Σᵢ αᵢ yᵢ (xᵢ · x) + b`. Nothing in the algorithm ever needs a coordinate — only pairwise similarities. Hold that thought.
+The dual has one more consequence, and it is the one that makes kernels possible: **the dual objective and the prediction rule involve the training points only through dot products $xᵢ \cdot  xⱼ$.** Prediction becomes $f(\mathbf{x}) = \sum ᵢ \alpha ᵢ yᵢ (xᵢ \cdot  \mathbf{x}) + b$. Nothing in the algorithm ever needs a coordinate — only pairwise similarities. Hold that thought.
 
 ### Hinge Loss and the Soft Margin
 
 Real data overlaps, and when it does the hard-margin problem has **no feasible solution at all** — there is no `(w, b)` satisfying every constraint, and the optimizer simply fails. The fix is to allow violations at a price.
 
-**Step 1: introduce slack.** Give each point a slack variable `ξᵢ ≥ 0` and relax its constraint to `yᵢ(w·xᵢ + b) ≥ 1 − ξᵢ`. Now a point may sit inside the street (`0 < ξᵢ ≤ 1`) or on the wrong side entirely (`ξᵢ > 1`).
+**Step 1: introduce slack.** Give each point a slack variable $\xi ᵢ \geq  0$ and relax its constraint to $yᵢ(\mathbf{w}\cdot xᵢ + b) \geq  1 - \xi ᵢ$. Now a point may sit inside the street ($0 < \xi ᵢ \leq  1$) or on the wrong side entirely (`ξᵢ > 1`).
 
 **Step 2: charge for slack.** Add the total slack to the objective, scaled by a constant `C > 0`:
 
@@ -114,7 +114,7 @@ minimize   ½ ||w||²  +  C · Σᵢ ξᵢ
 subject to yᵢ (w · xᵢ + b) ≥ 1 − ξᵢ   and   ξᵢ ≥ 0
 ```
 
-**Step 3: eliminate the slack variables.** At the optimum each `ξᵢ` is as small as its constraints allow. Rearranging gives `ξᵢ ≥ 1 − yᵢ(w·xᵢ + b)` and `ξᵢ ≥ 0`, so the smallest legal value is
+**Step 3: eliminate the slack variables.** At the optimum each `ξᵢ` is as small as its constraints allow. Rearranging gives $\xi ᵢ \geq  1 - yᵢ(\mathbf{w}\cdot xᵢ + b)$ and $\xi ᵢ \geq  0$, so the smallest legal value is
 
 ```
 ξᵢ = max(0, 1 − yᵢ (w · xᵢ + b))
@@ -126,59 +126,59 @@ subject to yᵢ (w · xᵢ + b) ≥ 1 − ξᵢ   and   ξᵢ ≥ 0
 J(w, b) = ½ ||w||²  +  C · Σᵢ max(0, 1 − yᵢ f(xᵢ))
 ```
 
-which is exactly the "regularizer + loss" shape of [Logistic Regression](02-logistic-regression.md) with L2 penalty — the *only* difference is the loss function. Logistic regression uses `log(1 + e^{−y f})`, which is positive everywhere and so keeps nudging even points it already classifies confidently; hinge loss is **exactly zero** once `y f(x) ≥ 1` and so stops caring. That flat region is the mathematical source of sparsity in the support vectors.
+which is exactly the "regularizer + loss" shape of [Logistic Regression](02-logistic-regression.md) with L2 penalty — the *only* difference is the loss function. Logistic regression uses $\log (1 + e^{-\mathbf{y} f})$, which is positive everywhere and so keeps nudging even points it already classifies confidently; hinge loss is **exactly zero** once $\mathbf{y} f(\mathbf{x}) \geq  1$ and so stops caring. That flat region is the mathematical source of sparsity in the support vectors.
 
 **Reading the hinge, region by region.**
 
 | condition | meaning | hinge value |
 |---|---|---|
-| `y f(x) ≥ 1` | correct, at or beyond the kerb | **0** |
+| $\mathbf{y} f(\mathbf{x}) \geq  1$ | correct, at or beyond the kerb | **0** |
 | `0 < y f(x) < 1` | correct, but inside the street | between 0 and 1 |
-| `y f(x) = 0` | exactly on the boundary | 1 |
+| $\mathbf{y} f(\mathbf{x}) = 0$ | exactly on the boundary | 1 |
 | `y f(x) < 0` | **misclassified** | greater than 1, growing linearly |
 
-**Worked example: hinge loss on seven points.** Keep `w = (2/3, 2/3)` and `b = −5/3` from before, so `f(x) = (2/3)(x₁ + x₂) − 5/3`, and evaluate the hinge for the six original points plus a new one.
+**Worked example: hinge loss on seven points.** Keep $\mathbf{w} = (2/3, 2/3)$ and $b = -5/3$ from before, so $f(\mathbf{x}) = (2/3)(x₁ + x₂) - 5/3$, and evaluate the hinge for the six original points plus a new one.
 
-**Step 1:** Point A (2,2), `y = +1`. `f = (2/3)(4) − 5/3 = 8/3 − 5/3 = 1`. Then `y f = 1`, so `hinge = max(0, 1 − 1) = 0`. On the kerb, free.
+**Step 1:** Point A (2,2), $\mathbf{y} = +1$. $f = (2/3)(4) - 5/3 = 8/3 - 5/3 = 1$. Then $\mathbf{y} f = 1$, so $hinge = max(0, 1 - 1) = 0$. On the kerb, free.
 
-**Step 2:** Point B (3,3), `y = +1`. `f = (2/3)(6) − 5/3 = 4 − 5/3 = 7/3 = 2.3333`. `y f = 2.3333`, `hinge = max(0, 1 − 2.3333) = max(0, −1.3333) = 0`. Beyond the kerb, still free — and note that pushing B further out earns **nothing**. Confidence past the margin is not rewarded.
+**Step 2:** Point B (3,3), $\mathbf{y} = +1$. $f = (2/3)(6) - 5/3 = 4 - 5/3 = 7/3 = 2.3333$. $\mathbf{y} f = 2.3333$, $hinge = max(0, 1 - 2.3333) = max(0, -1.3333) = 0$. Beyond the kerb, still free — and note that pushing B further out earns **nothing**. Confidence past the margin is not rewarded.
 
-**Step 3:** Point D (0,0), `y = −1`. `f = 0 − 5/3 = −1.6667`. `y f = (−1)(−1.6667) = 1.6667`, `hinge = 0`. Correct with room to spare.
+**Step 3:** Point D (0,0), $\mathbf{y} = -1$. $f = 0 - 5/3 = -1.6667$. $\mathbf{y} f = (-1)(-1.6667) = 1.6667$, `hinge = 0`. Correct with room to spare.
 
-**Step 4:** A new point G = (1.5, 1.5) labelled `+1`. `f = (2/3)(3) − 5/3 = 2 − 5/3 = 1/3 = 0.3333`. `y f = 0.3333`, which is positive (correct side) but below 1, so `hinge = 1 − 0.3333 = 0.6667`. **A margin violator: classified correctly, but standing in the street, and it pays.**
+**Step 4:** A new point G = (1.5, 1.5) labelled $+1$. $f = (2/3)(3) - 5/3 = 2 - 5/3 = 1/3 = 0.3333$. $\mathbf{y} f = 0.3333$, which is positive (correct side) but below 1, so $hinge = 1 - 0.3333 = 0.6667$. **A margin violator: classified correctly, but standing in the street, and it pays.**
 
-**Step 5:** A new point H = (1, 1) labelled `+1`. `f = (2/3)(2) − 5/3 = 4/3 − 5/3 = −1/3 = −0.3333`. `y f = −0.3333`, negative, so H is **misclassified**. `hinge = 1 − (−0.3333) = 1.3333` — above 1, as the table predicts.
+**Step 5:** A new point H = (1, 1) labelled $+1$. $f = (2/3)(2) - 5/3 = 4/3 - 5/3 = -1/3 = -0.3333$. $\mathbf{y} f = -0.3333$, negative, so H is **misclassified**. $hinge = 1 - (-0.3333) = 1.3333$ — above 1, as the table predicts.
 
-**Step 6:** Total hinge over `{A, B, C, D, E, F, G, H}` is `0 + 0 + 0 + 0 + 0 + 0 + 0.6667 + 1.3333 = 2.0000`, so the objective at `C = 1` is `J = 0.4444 + 1(2.0000) = 2.4444`. Whether that is the *best* achievable `J` depends on `C`, which is the next question.
+**Step 6:** Total hinge over `{A, B, C, D, E, F, G, H}` is $0 + 0 + 0 + 0 + 0 + 0 + 0.6667 + 1.3333 = 2.0000$, so the objective at `C = 1` is $\mathbf{J} = 0.4444 + 1(2.0000) = 2.4444$. Whether that is the *best* achievable `J` depends on `C`, which is the next question.
 
 ### The `C` Parameter
 
 `C` is the exchange rate between margin width and training errors, and it is the single most important hyperparameter of an SVM.
 
-- **Small `C`** — slack is cheap. The optimizer buys a wide margin and pays for the violations. Many support vectors, a smooth simple boundary, **high bias, low variance.** `C → 0` degenerates to `w → 0`: an infinitely wide margin that classifies nothing.
-- **Large `C`** — slack is expensive. The optimizer contorts the boundary to eliminate violations. Few support vectors, a wiggly boundary, **low bias, high variance.** `C → ∞` recovers the hard-margin SVM, which fails outright if the data is not separable.
+- **Small `C`** — slack is cheap. The optimizer buys a wide margin and pays for the violations. Many support vectors, a smooth simple boundary, **high bias, low variance.** $\mathbf{C} \rightarrow  0$ degenerates to $\mathbf{w} \rightarrow  0$: an infinitely wide margin that classifies nothing.
+- **Large `C`** — slack is expensive. The optimizer contorts the boundary to eliminate violations. Few support vectors, a wiggly boundary, **low bias, high variance.** $\mathbf{C} \rightarrow  ∞$ recovers the hard-margin SVM, which fails outright if the data is not separable.
 
-This is the [bias-variance tradeoff](../02-ml-foundations/03-bias-variance-overfitting.md) with an unusual sign convention worth committing to memory: **`C` is an *inverse* regularization strength.** Large `C` means *less* regularization. It behaves like `1/λ` in ridge regression, and interview candidates get this backwards constantly.
+This is the [bias-variance tradeoff](../02-ml-foundations/03-bias-variance-overfitting.md) with an unusual sign convention worth committing to memory: **`C` is an *inverse* regularization strength.** Large `C` means *less* regularization. It behaves like $1/\lambda $ in ridge regression, and interview candidates get this backwards constantly.
 
-**Worked example: computing the crossover `C` by hand.** Take the six points and add one **outlier**: I = (1.4, 0.6) labelled `+1`, which sits deep in negative territory. Two candidate hyperplanes:
+**Worked example: computing the crossover `C` by hand.** Take the six points and add one **outlier**: I = (1.4, 0.6) labelled $+1$, which sits deep in negative territory. Two candidate hyperplanes:
 
-**Candidate 1 — "ignore the outlier".** Keep `w = (2/3, 2/3)`, `b = −5/3`.
+**Candidate 1 — "ignore the outlier".** Keep $\mathbf{w} = (2/3, 2/3)$, $b = -5/3$.
 
-**Step 1:** All six original points still have hinge 0. For the outlier, `x₁ + x₂ = 2.0`, so `f = (2/3)(2) − 5/3 = 4/3 − 5/3 = −1/3`. With `y = +1`, `y f = −0.3333`, so `hinge = 1.3333`. The outlier is misclassified.
+**Step 1:** All six original points still have hinge 0. For the outlier, $x₁ + x₂ = 2.0$, so $f = (2/3)(2) - 5/3 = 4/3 - 5/3 = -1/3$. With $\mathbf{y} = +1$, $\mathbf{y} f = -0.3333$, so `hinge = 1.3333`. The outlier is misclassified.
 
-**Step 2:** `½||w||² = 4/9 = 0.4444`. So `J₁ = 0.4444 + C(1.3333)`.
+**Step 2:** $½||\mathbf{w}||² = 4/9 = 0.4444$. So $J₁ = 0.4444 + \mathbf{C}(1.3333)$.
 
-**Candidate 2 — "accommodate the outlier".** Squeeze the boundary down to `x₁ + x₂ = 1.5` by taking `w = (2, 2)`, `b = −3`.
+**Candidate 2 — "accommodate the outlier".** Squeeze the boundary down to $x₁ + x₂ = 1.5$ by taking $\mathbf{w} = (2, 2)$, $b = -3$.
 
-**Step 3:** Check the functional margins. `f(1,0) = 2 − 3 = −1` so `y f = 1` ✓ (on the kerb). `f(0,1) = −1`, `y f = 1` ✓. `f(1.4, 0.6) = 2(2.0) − 3 = +1`, `y f = 1` ✓ (on the other kerb). `f(2,2) = 8 − 3 = 5`, `y f = 5` ✓. `f(0,0) = −3`, `y f = 3` ✓. **Every point satisfies the constraint, so the total hinge is exactly 0.**
+**Step 3:** Check the functional margins. $f(1,0) = 2 - 3 = -1$ so $\mathbf{y} f = 1$ ✓ (on the kerb). $f(0,1) = -1$, $\mathbf{y} f = 1$ ✓. $f(1.4, 0.6) = 2(2.0) - 3 = +1$, $\mathbf{y} f = 1$ ✓ (on the other kerb). $f(2,2) = 8 - 3 = 5$, $\mathbf{y} f = 5$ ✓. $f(0,0) = -3$, $\mathbf{y} f = 3$ ✓. **Every point satisfies the constraint, so the total hinge is exactly 0.**
 
-**Step 4:** `||w|| = 2√2 = 2.8284`, so the margin is `2/2.8284 = 0.7071` — barely a third of Candidate 1's 2.1213. And `½||w||² = ½(8) = 4.0`. So `J₂ = 4.0 + C(0) = 4.0`, independent of `C`.
+**Step 4:** $||\mathbf{w}|| = 2\\sqrt {2}  = 2.8284$, so the margin is $2/2.8284 = 0.7071$ — barely a third of Candidate 1's 2.1213. And $½||\mathbf{w}||² = ½(8) = 4.0$. So $J₂ = 4.0 + \mathbf{C}(0) = 4.0$, independent of `C`.
 
-**Step 5:** Find where the two are equal: `0.4444 + 1.3333C = 4.0` gives `C = 3.5556/1.3333 = 8/3 = 2.6667`.
+**Step 5:** Find where the two are equal: $0.4444 + 1.3333C = 4.0$ gives $\mathbf{C} = 3.5556/1.3333 = 8/3 = 2.6667$.
 
-**Step 6:** Read the answer. For `C < 8/3` the wide margin wins and the SVM **deliberately misclassifies the outlier**. For `C > 8/3` the narrow margin wins and the SVM **contorts itself to get every point right**. Sanity check the endpoints: at `C = 1`, `J₁ = 1.7778` versus `J₂ = 4.0000` — wide wins. At `C = 10`, `J₁ = 13.7778` versus `J₂ = 4.0000` — narrow wins. ✓
+**Step 6:** Read the answer. For `C < 8/3` the wide margin wins and the SVM **deliberately misclassifies the outlier**. For `C > 8/3` the narrow margin wins and the SVM **contorts itself to get every point right**. Sanity check the endpoints: at `C = 1`, $J₁ = 1.7778$ versus $J₂ = 4.0000$ — wide wins. At `C = 10`, $J₁ = 13.7778$ versus $J₂ = 4.0000$ — narrow wins. ✓
 
-A real solver is not restricted to two candidates and interpolates smoothly between them. Fitting `sklearn.svm.SVC(kernel="linear")` on these seven points confirms the picture:
+A real solver is not restricted to two candidates and interpolates smoothly between them. Fitting $sklearn.svm.SVC(kernel="linear")$ on these seven points confirms the picture:
 
 | `C` | `w` | `b` | margin `2/‖w‖` | total hinge | `½‖w‖²` | objective `J` | # SV |
 |---|---|---|---|---|---|---|---|
@@ -190,17 +190,17 @@ A real solver is not restricted to two candidates and interpolates smoothly betw
 | 10 | (2.0004, 2.0004) | −3.0005 | **0.7070** | 0.0000 | 4.0016 | 4.0016 | 3 |
 | 1000 | (2.0004, 2.0004) | −3.0005 | 0.7070 | 0.0000 | 4.0016 | 4.0016 | 3 |
 
-At `C = 0.01` the margin is a preposterous 31.4 units wide and half the points are misclassified. At `C = 1` the solver reproduces the hand-derived wide solution exactly (`w = (0.667, 0.666)`, `b = −1.666`). By `C = 10` it has locked onto the narrow solution `w = (2,2)`, `b = −3` with zero hinge, and further increases change nothing because there is nothing left to buy. **Note also the support-vector count: 6 at `C = 0.01`, 3 at `C = 10`.** Low `C` widens the street, which sweeps more points into it, and every point inside the street is a support vector.
+At `C = 0.01` the margin is a preposterous 31.4 units wide and half the points are misclassified. At `C = 1` the solver reproduces the hand-derived wide solution exactly ($\mathbf{w} = (0.667, 0.666)$, $b = -1.666$). By `C = 10` it has locked onto the narrow solution $\mathbf{w} = (2,2)$, $b = -3$ with zero hinge, and further increases change nothing because there is nothing left to buy. **Note also the support-vector count: 6 at `C = 0.01`, 3 at `C = 10`.** Low `C` widens the street, which sweeps more points into it, and every point inside the street is a support vector.
 
 ### The Kernel Trick
 
-Some datasets have no linear boundary in any coordinate system you would think to write down. The canonical example is **XOR**: four points, `(1,1)` and `(−1,−1)` positive, `(1,−1)` and `(−1,1)` negative. Try to separate them with a straight line and you will fail, because you always fail — the classes alternate around the origin.
+Some datasets have no linear boundary in any coordinate system you would think to write down. The canonical example is **XOR**: four points, `(1,1)` and $(-1,-1)$ positive, $(1,-1)$ and $(-1,1)$ negative. Try to separate them with a straight line and you will fail, because you always fail — the classes alternate around the origin.
 
-**Step 1: the fix in principle.** Map each point into a higher-dimensional space with a function `φ(x)`, and look for a linear boundary *there*. A hyperplane in the big space corresponds to a curved boundary back in the original one. For XOR, add a single coordinate `x₁x₂`: it equals `+1` for both positives and `−1` for both negatives, and now a plane at `x₁x₂ = 0` separates them trivially.
+**Step 1: the fix in principle.** Map each point into a higher-dimensional space with a function `φ(x)`, and look for a linear boundary *there*. A hyperplane in the big space corresponds to a curved boundary back in the original one. For XOR, add a single coordinate `x₁x₂`: it equals $+1$ for both positives and $-1$ for both negatives, and now a plane at $x₁x₂ = 0$ separates them trivially.
 
 **Step 2: the problem with doing that literally.** Useful maps blow up fast. The degree-2 polynomial map on `d` features produces `O(d²)` features; degree 3 produces `O(d³)`. On 1,000 features, a degree-3 map is roughly 167 million dimensions. Computing `φ(x)` explicitly for every point is hopeless, and storing `w` in that space is worse.
 
-**Step 3: the trick.** Recall the dual: the algorithm touches the data **only through dot products**. So in the mapped space it needs only `φ(xᵢ) · φ(xⱼ)`. If there is a cheap function `K` with
+**Step 3: the trick.** Recall the dual: the algorithm touches the data **only through dot products**. So in the mapped space it needs only $\phi (xᵢ) \cdot  \phi (xⱼ)$. If there is a cheap function `K` with
 
 ```
 K(a, b) = φ(a) · φ(b)
@@ -212,59 +212,59 @@ then we can compute every quantity the algorithm needs **without ever evaluating
 f(x) = Σᵢ αᵢ yᵢ K(xᵢ, x) + b
 ```
 
-summed only over the support vectors, since every other `αᵢ` is zero.
+summed only over the support vectors, since every other $\alpha ᵢ$ is zero.
 
-**Step 4: which functions are valid kernels?** Exactly those whose kernel matrix `Kᵢⱼ = K(xᵢ, xⱼ)` is symmetric positive semi-definite for every finite set of inputs. That criterion is **Mercer's condition**, and it guarantees a corresponding feature map `φ` exists. We take it on faith (see Further Reading); in practice you use one of the standard kernels, which are all known to satisfy it.
+**Step 4: which functions are valid kernels?** Exactly those whose kernel matrix $Kᵢⱼ = \mathbf{K}(xᵢ, xⱼ)$ is symmetric positive semi-definite for every finite set of inputs. That criterion is **Mercer's condition**, and it guarantees a corresponding feature map `φ` exists. We take it on faith (see Further Reading); in practice you use one of the standard kernels, which are all known to satisfy it.
 
-**Worked example: the polynomial kernel, both ways.** Take `K(a, b) = (a·b + 1)²` on 2-D inputs, with `a = (1, 2)` and `b = (3, 1)`.
+**Worked example: the polynomial kernel, both ways.** Take $\mathbf{K}(a, b) = (a\cdot b + 1)²$ on 2-D inputs, with $a = (1, 2)$ and $b = (3, 1)$.
 
-**Step 1 — the cheap route.** `a·b = (1)(3) + (2)(1) = 3 + 2 = 5`. Then `K(a,b) = (5 + 1)² = 6² = 36`. That is **two multiplications and one squaring, entirely in 2-D.**
+**Step 1 — the cheap route.** $a\cdot b = (1)(3) + (2)(1) = 3 + 2 = 5$. Then $\mathbf{K}(a,b) = (5 + 1)² = 6² = 36$. That is **two multiplications and one squaring, entirely in 2-D.**
 
-**Step 2 — the expensive route, to see what it corresponds to.** Expanding `(a₁b₁ + a₂b₂ + 1)²` and matching terms shows the implied feature map is 6-dimensional:
+**Step 2 — the expensive route, to see what it corresponds to.** Expanding $(a₁b₁ + a₂b₂ + 1)²$ and matching terms shows the implied feature map is 6-dimensional:
 
 ```
 φ(x) = ( 1,  √2·x₁,  √2·x₂,  x₁²,  x₂²,  √2·x₁x₂ )
 ```
 
 **Step 3 — map both points.**
-- `φ(a) = (1, √2·1, √2·2, 1², 2², √2·1·2) = (1, 1.4142, 2.8284, 1, 4, 2.8284)`
-- `φ(b) = (1, √2·3, √2·1, 3², 1², √2·3·1) = (1, 4.2426, 1.4142, 9, 1, 4.2426)`
+- $\phi (a) = (1, \\sqrt {2} \cdot 1, \\sqrt {2} \cdot 2, 1², 2², \\sqrt {2} \cdot 1\cdot 2) = (1, 1.4142, 2.8284, 1, 4, 2.8284)$
+- $\phi (b) = (1, \\sqrt {2} \cdot 3, \\sqrt {2} \cdot 1, 3², 1², \\sqrt {2} \cdot 3\cdot 1) = (1, 4.2426, 1.4142, 9, 1, 4.2426)$
 
 **Step 4 — take the 6-D dot product, term by term.**
 
 | coordinate | `φ(a)ᵢ` | `φ(b)ᵢ` | product |
 |---|---|---|---|
 | `1` | 1.0000 | 1.0000 | 1 |
-| `√2 x₁` | 1.4142 | 4.2426 | 6 |
-| `√2 x₂` | 2.8284 | 1.4142 | 4 |
+| $\\sqrt {2}  x₁$ | 1.4142 | 4.2426 | 6 |
+| $\\sqrt {2}  x₂$ | 2.8284 | 1.4142 | 4 |
 | `x₁²` | 1.0000 | 9.0000 | 9 |
 | `x₂²` | 4.0000 | 1.0000 | 4 |
-| `√2 x₁x₂` | 2.8284 | 4.2426 | 12 |
+| $\\sqrt {2}  x₁x₂$ | 2.8284 | 4.2426 | 12 |
 | | | **sum** | **36** |
 
 **Step 5 — compare.** Both routes give **36**. The kernel got there with three arithmetic operations in 2-D; the explicit map needed six multiplications in 6-D plus the cost of constructing `φ`. On 1,000 features at degree 3 the same identity saves a factor of roughly 100,000. **That is the trick: the same answer, at the cost of the original dimension.**
 
-**Worked example: XOR solved by that kernel.** Apply the map above to the four XOR points and look only at the last coordinate, `√2 x₁x₂`:
+**Worked example: XOR solved by that kernel.** Apply the map above to the four XOR points and look only at the last coordinate, $\\sqrt {2}  x₁x₂$:
 
-| point | class | `x₁x₂` | `√2 x₁x₂` |
+| point | class | `x₁x₂` | $\\sqrt {2}  x₁x₂$ |
 |---|---|---|---|
 | (1, 1) | **+1** | +1 | **+1.4142** |
 | (−1, −1) | **+1** | +1 | **+1.4142** |
 | (1, −1) | **−1** | −1 | **−1.4142** |
 | (−1, 1) | **−1** | −1 | **−1.4142** |
 
-In that one coordinate the classes are perfectly separated by the threshold 0. Setting `w` to have a single non-zero entry `1/√2` in that slot and `b = 0` gives every point a functional margin of exactly `(1/√2)(1.4142) = 1`, so `||w|| = 1/√2 = 0.7071` and the margin in feature space is `2/0.7071 = 2.8284`. A perfectly comfortable linear separation — in a space we never built. Back in the original plane, that hyperplane is the curve `x₁x₂ = 0`, i.e. the two coordinate axes: a genuinely non-linear boundary.
+In that one coordinate the classes are perfectly separated by the threshold 0. Setting `w` to have a single non-zero entry $1/\\sqrt {2} $ in that slot and `b = 0` gives every point a functional margin of exactly $(1/\\sqrt {2} )(1.4142) = 1$, so $||\mathbf{w}|| = 1/\\sqrt {2}  = 0.7071$ and the margin in feature space is $2/0.7071 = 2.8284$. A perfectly comfortable linear separation — in a space we never built. Back in the original plane, that hyperplane is the curve $x₁x₂ = 0$, i.e. the two coordinate axes: a genuinely non-linear boundary.
 
 ### The Standard Kernels
 
 | kernel | formula | hyperparameters | shape of the boundary |
 |---|---|---|---|
-| **linear** | `K(a,b) = a·b` | — | a hyperplane |
-| **polynomial** | `K(a,b) = (γ a·b + r)^d` | `d`, `γ`, `r` (`coef0`) | polynomial surfaces of degree `d` |
-| **RBF / Gaussian** | `K(a,b) = exp(−γ ||a − b||²)` | `γ` | arbitrarily flexible, locally smooth |
-| **sigmoid** | `K(a,b) = tanh(γ a·b + r)` | `γ`, `r` | rarely useful; not always PSD |
+| **linear** | $\mathbf{K}(a,b) = a\cdot b$ | — | a hyperplane |
+| **polynomial** | $\mathbf{K}(a,b) = (\gamma  a\cdot b + r)^d$ | `d`, `γ`, `r` (`coef0`) | polynomial surfaces of degree `d` |
+| **RBF / Gaussian** | $\mathbf{K}(a,b) = \exp (-\gamma  ||a - b||²)$ | `γ` | arbitrarily flexible, locally smooth |
+| **sigmoid** | $\mathbf{K}(a,b) = \tanh (\gamma  a\cdot b + r)$ | `γ`, `r` | rarely useful; not always PSD |
 
-The **RBF kernel** is the default and deserves its own reading. It is a *similarity* measure: it equals 1 when `a = b` and decays toward 0 as the points separate. With `γ = 0.5`, two points at squared distance 5 have `K = e^{−2.5} = 0.0821`, and at squared distance 25, `K = e^{−12.5} = 0.0000037` — effectively invisible to each other. So `f(x) = Σ αᵢ yᵢ K(xᵢ, x) + b` is a vote among the support vectors, weighted by how close each is to `x`. **This makes an RBF-SVM a close cousin of [k-nearest neighbours](03-k-nearest-neighbors.md)** — a distance-weighted vote — except that the "neighbours" are a learned, sparse subset and the weights are optimized rather than uniform.
+The **RBF kernel** is the default and deserves its own reading. It is a *similarity* measure: it equals 1 when $a = b$ and decays toward 0 as the points separate. With $\gamma  = 0.5$, two points at squared distance 5 have $\mathbf{K} = e^{-2.5} = 0.0821$, and at squared distance 25, $\mathbf{K} = e^{-12.5} = 0.0000037$ — effectively invisible to each other. So $f(\mathbf{x}) = \sum  \alpha ᵢ yᵢ \mathbf{K}(xᵢ, \mathbf{x}) + b$ is a vote among the support vectors, weighted by how close each is to `x`. **This makes an RBF-SVM a close cousin of [k-nearest neighbours](03-k-nearest-neighbors.md)** — a distance-weighted vote — except that the "neighbours" are a learned, sparse subset and the weights are optimized rather than uniform.
 
 `γ` controls the reach of each support vector:
 
@@ -283,9 +283,9 @@ The RBF map is *infinite-dimensional* (its Taylor expansion never terminates), w
 
 **One-class SVM for anomaly detection.** A variant learns a boundary around the *normal* data with no negative examples at all, and flags anything outside it. `sklearn.svm.OneClassSVM` is a standard baseline for novelty detection, though isolation forests now often beat it.
 
-**Support vector regression (SVR).** The same machinery with an **ε-insensitive loss** — zero error inside a tube of width `ε` around the prediction, linear penalty outside. It inherits the sparsity (only points outside the tube are support vectors) and the kernels, and it is genuinely useful for small, smooth, non-linear regression problems.
+**Support vector regression (SVR).** The same machinery with an **ε-insensitive loss** — zero error inside a tube of width $\epsilon $ around the prediction, linear penalty outside. It inherits the sparsity (only points outside the tube are support vectors) and the kernels, and it is genuinely useful for small, smooth, non-linear regression problems.
 
-**Where SVMs are the wrong choice.** Training is roughly `O(n²)` to `O(n³)` in the number of examples for kernel SVMs, so beyond about 100,000 rows they become impractical — this is the single biggest reason they lost ground. They produce no calibrated probabilities natively (`probability=True` runs an expensive internal cross-validated Platt scaling, and its output can even disagree with `predict`). They require careful feature scaling. They are multi-class only by one-vs-one or one-vs-rest wrappers. And on large tabular datasets, [gradient-boosted trees](05-ensemble-methods.md) beat them on accuracy while training far faster and needing no scaling. On tabular data of any size, try trees first.
+**Where SVMs are the wrong choice.** Training is roughly `O(n²)` to `O(n³)` in the number of examples for kernel SVMs, so beyond about 100,000 rows they become impractical — this is the single biggest reason they lost ground. They produce no calibrated probabilities natively ($probability=True$ runs an expensive internal cross-validated Platt scaling, and its output can even disagree with `predict`). They require careful feature scaling. They are multi-class only by one-vs-one or one-vs-rest wrappers. And on large tabular datasets, [gradient-boosted trees](05-ensemble-methods.md) beat them on accuracy while training far faster and needing no scaling. On tabular data of any size, try trees first.
 
 **The idea outlived the model, though.** Hinge loss and margin maximization are alive and well: multi-class hinge loss was the default in early deep-learning courses, "large-margin" losses (ArcFace, CosFace) dominate face recognition, and the phrase "maximize the margin" is still the cleanest one-line explanation of why a classifier generalizes.
 
@@ -338,7 +338,7 @@ flowchart TD
 
 ## From-Scratch Implementation
 
-A soft-margin linear SVM trained by **subgradient descent** on `J(w,b) = ½||w||² + C·Σ max(0, 1 − yᵢf(xᵢ))`. Hinge loss has a kink at `y f = 1` where the derivative does not exist, so we take a *subgradient*: the term contributes `−C yᵢ xᵢ` when the point is violating and nothing when it is not. A decaying step size is what turns an oscillating subgradient method into a converging one — the same lesson as in [Optimization Basics](../01-math-foundations/04-optimization-basics.md).
+A soft-margin linear SVM trained by **subgradient descent** on $\mathbf{J}(\mathbf{w},b) = ½||\mathbf{w}||² + \mathbf{C}\cdot \sum  max(0, 1 - yᵢf(xᵢ))$. Hinge loss has a kink at $\mathbf{y} f = 1$ where the derivative does not exist, so we take a *subgradient*: the term contributes $-\mathbf{C} yᵢ xᵢ$ when the point is violating and nothing when it is not. A decaying step size is what turns an oscillating subgradient method into a converging one — the same lesson as in [Optimization Basics](../01-math-foundations/04-optimization-basics.md).
 
 ```python
 import numpy as np
@@ -488,17 +488,17 @@ overlapping Gaussian blobs, 280 train / 120 test:
 
 **Reading the output.** Three blocks, three lessons.
 
-**1. Subgradient descent reproduces the hand derivation.** After 20,000 epochs the solver reports `w = [0.6670, 0.6669]` against the hand-derived `[0.6667, 0.6667]`, and `b = −1.6676` against `−1.6667` — agreement to three decimal places. The margin is 2.1205 against the exact 2.1213. Watch the trajectory to see *how* it gets there: at epoch 1 the objective is 36.6 with total hinge 3.65 and a nonsensically wide margin of 4.34; by epoch 100 the hinge has already hit **zero** (all six points are correctly classified with room to spare) and from there the only remaining work is shrinking `||w||` to widen the street, which is why the margin creeps 1.9667 → 2.1046 → 2.1205 while `J` falls 0.5171 → 0.4515 → 0.4448 toward the exact `4/9 = 0.4444`. **Once the hinge is zero, the SVM is doing nothing but maximizing the margin** — the two halves of the objective visibly take turns.
+**1. Subgradient descent reproduces the hand derivation.** After 20,000 epochs the solver reports $\mathbf{w} = [0.6670, 0.6669]$ against the hand-derived `[0.6667, 0.6667]`, and $b = -1.6676$ against $-1.6667$ — agreement to three decimal places. The margin is 2.1205 against the exact 2.1213. Watch the trajectory to see *how* it gets there: at epoch 1 the objective is 36.6 with total hinge 3.65 and a nonsensically wide margin of 4.34; by epoch 100 the hinge has already hit **zero** (all six points are correctly classified with room to spare) and from there the only remaining work is shrinking `||w||` to widen the street, which is why the margin creeps 1.9667 → 2.1046 → 2.1205 while `J` falls 0.5171 → 0.4515 → 0.4448 toward the exact $4/9 = 0.4444$. **Once the hinge is zero, the SVM is doing nothing but maximizing the margin** — the two halves of the objective visibly take turns.
 
-The per-point table then reproduces Step 6 of the worked example exactly: `(2,2)`, `(1,0)` and `(0,1)` land on `y·f(x) = 1.0001, 1.0006, 1.0007` — the kerb, to within solver tolerance — while `(3,3)`, `(2,3)` and `(0,0)` sit at 2.3340, 1.6670 and 1.6676. **Three support vectors, three passengers.**
+The per-point table then reproduces Step 6 of the worked example exactly: `(2,2)`, `(1,0)` and `(0,1)` land on $\mathbf{y}\cdot f(\mathbf{x}) = 1.0001, 1.0006, 1.0007$ — the kerb, to within solver tolerance — while `(3,3)`, `(2,3)` and `(0,0)` sit at 2.3340, 1.6670 and 1.6676. **Three support vectors, three passengers.**
 
-**2. `C` behaves exactly as the theory says, and the crossover is where it was predicted.** As `C` runs from 0.01 to 100, the margin collapses from **21.42 to 0.71**, the total hinge falls from 5.99 to 0.00, the support-vector count drops from 7 to 3, and the training errors go from 3 to 0. The transition happens between `C = 1` and `C = 10`, straddling the hand-computed crossover at `C = 8/3 = 2.6667`. At `C = 10` the solver has found `w = (2.0003, 2.0001)`, `b = −3.0002` — the exact narrow candidate `w = (2,2)`, `b = −3` from the worked example — and at `C = 100` it barely moves, because once the hinge is zero there is nothing more that raising `C` can buy. One caveat: at `C = 1` the subgradient solution `(0.7600, 0.4801)` is slightly off the true optimum `(0.667, 0.666)` that a proper QP solver finds. The objective is nearly flat there, so the last fraction of a percent is slow to converge — a real reason to use a quadratic-programming solver rather than gradient descent when you can.
+**2. `C` behaves exactly as the theory says, and the crossover is where it was predicted.** As `C` runs from 0.01 to 100, the margin collapses from **21.42 to 0.71**, the total hinge falls from 5.99 to 0.00, the support-vector count drops from 7 to 3, and the training errors go from 3 to 0. The transition happens between `C = 1` and `C = 10`, straddling the hand-computed crossover at $\mathbf{C} = 8/3 = 2.6667$. At `C = 10` the solver has found $\mathbf{w} = (2.0003, 2.0001)$, $b = -3.0002$ — the exact narrow candidate $\mathbf{w} = (2,2)$, $b = -3$ from the worked example — and at `C = 100` it barely moves, because once the hinge is zero there is nothing more that raising `C` can buy. One caveat: at `C = 1` the subgradient solution `(0.7600, 0.4801)` is slightly off the true optimum `(0.667, 0.666)` that a proper QP solver finds. The objective is nearly flat there, so the last fraction of a percent is slow to converge — a real reason to use a quadratic-programming solver rather than gradient descent when you can.
 
 **3. On noisy data, the best `C` is not the extreme one.** At `C = 0.001` the margin is 9.49 wide and **96.4% of the training points are support vectors** — the street is so wide it swallows almost the whole dataset — and test accuracy is the worst in the table at 0.9083. Raising `C` narrows the street, sharpens the fit, and test accuracy climbs to 0.9667 by `C = 0.1`, then plateaus. Note that train accuracy is pinned at 0.9536 from `C = 0.01` onward: **the classes genuinely overlap, so the remaining 4.6% of training errors are irreducible and no `C` can remove them.** Note too the sparsity: at `C = 1`, just **34 of 280 points (12.1%)** define the model. Prediction touches only those.
 
 ## Library Implementation
 
-`sklearn.svm.SVC` on the `make_moons` dataset — two interleaving crescents with noise, chosen because it is *almost* linearly separable, so linear and RBF kernels can be compared fairly rather than trivially.
+`sklearn.svm.SVC` on the $make_{moons}$ dataset — two interleaving crescents with noise, chosen because it is *almost* linearly separable, so linear and RBF kernels can be compared fairly rather than trivially.
 
 ```python
 import time
@@ -637,15 +637,15 @@ fit time vs training-set size (kernel SVMs are super-linear in n):
 
 **The RBF kernel beats the linear one, but not by a landslide.** Linear `C=1` scores 0.8500 on held-out data; RBF `C=100` scores **0.8833**. That is a real 3.3-point gain from allowing a curved boundary, and it is exactly the size of gain you should expect on data that is *nearly* linearly separable. The polynomial kernel lands in between at 0.8667. **The lesson is to always fit the linear kernel first**: it is faster, it has one hyperparameter instead of two, and if it is within a point of the RBF you should ship it.
 
-**Overfitting is visible and is caused by `gamma`, not `C`.** The bottom row, `rbf C=1, gamma=100`, reaches **train 0.9861 and test 0.8000** — the largest train-test gap in the table and the worst test score. With `γ = 100`, each support vector's influence dies within a radius of about `1/√100 = 0.1`, so the model builds a tiny island around nearly every training point and generalizes to nothing outside them. The tell is the support-vector count: **332 of 360 training points, 92.2%.** When an SVM keeps more than about half the data as support vectors, `gamma` is too high, `C` is too low, or the problem is not learnable — and here it is diagnostic before you ever look at a test score.
+**Overfitting is visible and is caused by `gamma`, not `C`.** The bottom row, $rbf \mathbf{C}=1, gamma=100$, reaches **train 0.9861 and test 0.8000** — the largest train-test gap in the table and the worst test score. With $\gamma  = 100$, each support vector's influence dies within a radius of about $1/\\sqrt {100}  = 0.1$, so the model builds a tiny island around nearly every training point and generalizes to nothing outside them. The tell is the support-vector count: **332 of 360 training points, 92.2%.** When an SVM keeps more than about half the data as support vectors, `gamma` is too high, `C` is too low, or the problem is not learnable — and here it is diagnostic before you ever look at a test score.
 
-**The `(C, γ)` grid shows a diagonal ridge, which is why they must be tuned jointly.** Read across each row and the optimum shifts: at `C = 0.1` the best `γ` is 10 (0.8917); at `C = 1000` the best `γ` is 1.0 (0.9000). The good cells run along a diagonal — **higher `C` prefers lower `γ`** — because both parameters increase effective capacity and the model needs a fixed total amount of it. Tuning them one at a time walks along a row or column and misses the ridge. Note also the far-right column: `γ = 100` is bad at *every* `C`, from 0.7625 to 0.8042. Some regions of the grid are hopeless regardless of the other knob.
+**The `(C, γ)` grid shows a diagonal ridge, which is why they must be tuned jointly.** Read across each row and the optimum shifts: at `C = 0.1` the best `γ` is 10 (0.8917); at `C = 1000` the best `γ` is 1.0 (0.9000). The good cells run along a diagonal — **higher `C` prefers lower `γ`** — because both parameters increase effective capacity and the model needs a fixed total amount of it. Tuning them one at a time walks along a row or column and misses the ridge. Note also the far-right column: $\gamma  = 100$ is bad at *every* `C`, from 0.7625 to 0.8042. Some regions of the grid are hopeless regardless of the other knob.
 
-**5-fold cross-validation picks a good but not optimal cell,** landing on `C = 10, γ = 1` for a CV score of 0.9222 and a test score of 0.8833, whereas the best test cell in the grid is 0.9000 at `C = 1000, γ = 1`. That difference is noise on a 240-point test set (one point is 0.0042), and the CV choice is the *honest* one — the grid table above is effectively peeking at the test set, which you must never do when selecting hyperparameters ([Evaluating Models](../02-ml-foundations/04-evaluating-models.md)).
+**5-fold cross-validation picks a good but not optimal cell,** landing on $\mathbf{C} = 10, \gamma  = 1$ for a CV score of 0.9222 and a test score of 0.8833, whereas the best test cell in the grid is 0.9000 at $\mathbf{C} = 1000, \gamma  = 1$. That difference is noise on a 240-point test set (one point is 0.0042), and the CV choice is the *honest* one — the grid table above is effectively peeking at the test set, which you must never do when selecting hyperparameters ([Evaluating Models](../02-ml-foundations/04-evaluating-models.md)).
 
 **The scaling wall is real and arrives early.** Going from 500 to 8,000 rows — 16× the data — takes `SVC` from 0.0011s to **0.1493s, a factor of about 136**, consistent with the roughly `O(n²)` behaviour of kernel SVMs. `LinearSVC` over the same range goes from 0.0015s to 0.0013s, i.e. it does not care. Extrapolate the RBF curve to a million rows and you are looking at hours. **This one table explains most of why SVMs lost the industry to gradient boosting and neural networks**, and why the practical rule is: linear kernel (or `LinearSVC`) for large `n`, RBF kernel for `n` in the thousands.
 
-Two API notes. `SVC(kernel="linear")` and `LinearSVC` are *different implementations* — the latter uses `liblinear`, scales far better, and defaults to squared hinge loss and a penalized intercept, so their answers differ slightly. And `gamma="scale"`, the default, sets `γ = 1/(d · Var(X))`, which is a sane starting point precisely *because* it adapts to the data's spread — another reason to put `StandardScaler` in the pipeline, as done above and discussed in [Data, Features and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md).
+Two API notes. $SVC(kernel="linear")$ and `LinearSVC` are *different implementations* — the latter uses `liblinear`, scales far better, and defaults to squared hinge loss and a penalized intercept, so their answers differ slightly. And $gamma="scale"$, the default, sets $\gamma  = 1/(d \cdot  Var(\mathbf{X}))$, which is a sane starting point precisely *because* it adapts to the data's spread — another reason to put `StandardScaler` in the pipeline, as done above and discussed in [Data, Features and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md).
 
 ## Exercises
 
@@ -664,20 +664,20 @@ Two API notes. `SVC(kernel="linear")` and `LinearSVC` are *different implementat
 
    **Answer.**
 
-   *(a) By inspection — tentatively.* The positives sit above the negatives. Scanning down from the positive cluster, **Q = (2,4)** looks like the point closest to the negatives — P is further left and R is further up-right. Scanning up from the negatives, **S = (1,1)** and **T = (2,2)** both look close, with U = (0,3) looking further away. But this is exactly the unreliable step the exercise is testing: "looks close" is a judgment about position, not about the actual signed distance `y·f(x)`, and eyeballing a 2-D scatter plot is a poor substitute for computing it. Treat **P, Q, R, S, T, U** all as candidates until verified below — do not commit to an answer before Step (b)'s numbers are checked in Step (c)'s table.
+   *(a) By inspection — tentatively.* The positives sit above the negatives. Scanning down from the positive cluster, **Q = (2,4)** looks like the point closest to the negatives — P is further left and R is further up-right. Scanning up from the negatives, **S = (1,1)** and **T = (2,2)** both look close, with U = (0,3) looking further away. But this is exactly the unreliable step the exercise is testing: "looks close" is a judgment about position, not about the actual signed distance $\mathbf{y}\cdot f(\mathbf{x})$, and eyeballing a 2-D scatter plot is a poor substitute for computing it. Treat **P, Q, R, S, T, U** all as candidates until verified below — do not commit to an answer before Step (b)'s numbers are checked in Step (c)'s table.
 
-   *(b) Solving for `w` and `b`.* Do not assume `w = (c, c)` by symmetry — nothing here guarantees the two classes are mirror images, and assuming it is exactly the mistake that produces a wrong answer. Instead, take three candidates that plausibly bound the street — **Q** from the positive side and **T, U** from the negative side — and impose functional margin exactly 1 on all three, solving for `w = (w₁, w₂)` and `b`:
-   - Q(2,4), class +1: `2w₁ + 4w₂ + b = 1`
-   - T(2,2), class −1: `−(2w₁ + 2w₂ + b) = 1`, i.e. `2w₁ + 2w₂ + b = −1`
-   - U(0,3), class −1: `−(3w₂ + b) = 1`, i.e. `3w₂ + b = −1`
+   *(b) Solving for `w` and `b`.* Do not assume $\mathbf{w} = (c, c)$ by symmetry — nothing here guarantees the two classes are mirror images, and assuming it is exactly the mistake that produces a wrong answer. Instead, take three candidates that plausibly bound the street — **Q** from the positive side and **T, U** from the negative side — and impose functional margin exactly 1 on all three, solving for $\mathbf{w} = (w₁, w₂)$ and `b`:
+   - Q(2,4), class +1: $2w₁ + 4w₂ + b = 1$
+   - T(2,2), class −1: $-(2w₁ + 2w₂ + b) = 1$, i.e. $2w₁ + 2w₂ + b = -1$
+   - U(0,3), class −1: $-(3w₂ + b) = 1$, i.e. $3w₂ + b = -1$
 
-   Subtracting the T equation from the U equation: `(2w₁ + 2w₂ + b) − (3w₂ + b) = -1 - (-1) = 0`, so `2w₁ − w₂ = 0`, i.e. `w₂ = 2w₁`. Subtracting the T equation from the Q equation: `2w₂ = 2`, so `w₂ = 1` and hence `w₁ = 0.5`. From the U equation, `b = −1 − 3(1) = −4`. So **`w = (0.5, 1)`, `b = −4`**, and the boundary is `0.5x₁ + x₂ = 4`, i.e. `x₁ + 2x₂ = 8`.
+   Subtracting the T equation from the U equation: $(2w₁ + 2w₂ + b) - (3w₂ + b) = -1 - (-1) = 0$, so $2w₁ - w₂ = 0$, i.e. $w₂ = 2w₁$. Subtracting the T equation from the Q equation: $2w₂ = 2$, so $w₂ = 1$ and hence $w₁ = 0.5$. From the U equation, $b = -1 - 3(1) = -4$. So **$\mathbf{w} = (0.5, 1)$, $b = -4$**, and the boundary is $0.5x₁ + x₂ = 4$, i.e. $x₁ + 2x₂ = 8$.
 
-   *(c) Margin.* `||w|| = √(0.5² + 1²) = √1.25 = 1.1180`, so the margin is `2/1.1180` = **1.7889**.
+   *(c) Margin.* $||\mathbf{w}|| = \\sqrt {0.5² + 1²}  = \\sqrt {1} .25 = 1.1180$, so the margin is `2/1.1180` = **1.7889**.
 
-   *Verification of all six points* with `f(x) = 0.5x₁ + x₂ − 4`, confirmed against `sklearn.svm.SVC(kernel="linear", C=1e6)` fit on the same six points:
+   *Verification of all six points* with $f(\mathbf{x}) = 0.5x₁ + x₂ - 4$, confirmed against $sklearn.svm.SVC(kernel="linear", \mathbf{C}=1e6)$ fit on the same six points:
 
-   | point | class | `f(x)` | `y·f(x)` | SV? |
+   | point | class | `f(x)` | $\mathbf{y}\cdot f(\mathbf{x})$ | SV? |
    |---|---|---|---|---|
    | P (1,5) | +1 | 1.5 | 1.5 | no |
    | Q (2,4) | +1 | 1.0 | **1** | **YES** |
@@ -686,11 +686,11 @@ Two API notes. `SVC(kernel="linear")` and `LinearSVC` are *different implementat
    | T (2,2) | −1 | −1.0 | **1** | **YES** |
    | U (0,3) | −1 | −1.0 | **1** | **YES** |
 
-   **The point of the exercise.** S looked like a close negative point by eye — it is not; at `y·f(x) = 2.5` it sits well outside the margin. And T and U are *not* symmetric: `T` has `x₁ + x₂ = 4` while `U` has `x₁ + x₂ = 3` — the two negative-side kerb points are not mirror images of each other, which is exactly why assuming `w = (c, c)` fails here. There are **three support vectors: Q, T and U.** Always verify inspection by computing `y·f(x)`; the eye judges the wrong distance, and it is easy to be wrong in either direction — including a point (S) instead of excluding one, or excluding a point that should be included.
+   **The point of the exercise.** S looked like a close negative point by eye — it is not; at $\mathbf{y}\cdot f(\mathbf{x}) = 2.5$ it sits well outside the margin. And T and U are *not* symmetric: `T` has $x₁ + x₂ = 4$ while `U` has $x₁ + x₂ = 3$ — the two negative-side kerb points are not mirror images of each other, which is exactly why assuming $\mathbf{w} = (c, c)$ fails here. There are **three support vectors: Q, T and U.** Always verify inspection by computing $\mathbf{y}\cdot f(\mathbf{x})$; the eye judges the wrong distance, and it is easy to be wrong in either direction — including a point (S) instead of excluding one, or excluding a point that should be included.
 
-   *(d) Deletion and movement.* **P, R and S** all have `y·f(x) > 1`, so those three can be deleted with no effect whatsoever — the model is fully determined by the three support vectors Q, T and U. Moving R from (4,6) to (40,60) gives `f = 0.5(40) + 60 − 4 = 76`, still far outside the margin, so **the model does not change at all** — an SVM is completely insensitive to a point moving *away* from the boundary. Move Q instead and everything shifts, because Q is a support vector.
+   *(d) Deletion and movement.* **P, R and S** all have $\mathbf{y}\cdot f(\mathbf{x}) > 1$, so those three can be deleted with no effect whatsoever — the model is fully determined by the three support vectors Q, T and U. Moving R from (4,6) to (40,60) gives $f = 0.5(40) + 60 - 4 = 76$, still far outside the margin, so **the model does not change at all** — an SVM is completely insensitive to a point moving *away* from the boundary. Move Q instead and everything shifts, because Q is a support vector.
 
-2. **Hinge loss and the meaning of `C`.** A linear SVM has learned `w = (1, 1)` and `b = −5` (a different, simpler model than Exercise 1's — do not mix the two up). Compute the hinge loss for these four new points, classify each into one of the four regions from the chapter's table, and then compute the objective `J = ½||w||² + C·Σξ` at `C = 0.5` and at `C = 5`. Finally: if the model could shrink to `w = (0.5, 0.5)`, `b = −2.5` at the cost of raising the total hinge to 4.5, at which `C` would it prefer to?
+2. **Hinge loss and the meaning of `C`.** A linear SVM has learned $\mathbf{w} = (1, 1)$ and $b = -5$ (a different, simpler model than Exercise 1's — do not mix the two up). Compute the hinge loss for these four new points, classify each into one of the four regions from the chapter's table, and then compute the objective $\mathbf{J} = ½||\mathbf{w}||² + \mathbf{C}\cdot \sum \xi $ at `C = 0.5` and at `C = 5`. Finally: if the model could shrink to $\mathbf{w} = (0.5, 0.5)$, $b = -2.5$ at the cost of raising the total hinge to 4.5, at which `C` would it prefer to?
 
    | point | `x₁` | `x₂` | true class |
    |---|---|---|---|
@@ -701,27 +701,27 @@ Two API notes. `SVC(kernel="linear")` and `LinearSVC` are *different implementat
 
    **Answer.**
 
-   *Step 1 — compute `f(x) = x₁ + x₂ − 5` and `y·f(x)`.*
-   - V: `f = 6 − 5 = +1`, `y f = +1`. **On the kerb.** `hinge = max(0, 1 − 1) = 0`.
-   - W: `f = 5 − 5 = 0`, `y f = 0`. **Exactly on the boundary.** `hinge = max(0, 1 − 0) = 1`.
-   - Y: `f = 3 − 5 = −2`, `y f = −2`. **Misclassified.** `hinge = max(0, 1 + 2) = 3`.
-   - Z: `f = 8 − 5 = +3`, `y f = (−1)(3) = −3`. **Misclassified.** `hinge = max(0, 1 + 3) = 4`.
+   *Step 1 — compute $f(\mathbf{x}) = x₁ + x₂ - 5$ and $\mathbf{y}\cdot f(\mathbf{x})$.*
+   - V: $f = 6 - 5 = +1$, $\mathbf{y} f = +1$. **On the kerb.** $hinge = max(0, 1 - 1) = 0$.
+   - W: $f = 5 - 5 = 0$, $\mathbf{y} f = 0$. **Exactly on the boundary.** $hinge = max(0, 1 - 0) = 1$.
+   - Y: $f = 3 - 5 = -2$, $\mathbf{y} f = -2$. **Misclassified.** $hinge = max(0, 1 + 2) = 3$.
+   - Z: $f = 8 - 5 = +3$, $\mathbf{y} f = (-1)(3) = -3$. **Misclassified.** $hinge = max(0, 1 + 3) = 4$.
 
-   *Step 2 — total slack.* `Σξ = 0 + 1 + 3 + 4 = 8`.
+   *Step 2 — total slack.* $\sum \xi  = 0 + 1 + 3 + 4 = 8$.
 
-   *Step 3 — the regularizer.* `½||w||² = ½(1² + 1²) = 1`.
+   *Step 3 — the regularizer.* $½||\mathbf{w}||² = ½(1² + 1²) = 1$.
 
    *Step 4 — objective at each `C`.*
-   - `C = 0.5`: `J = 1 + 0.5(8) = 1 + 4` = **5**.
-   - `C = 5`: `J = 1 + 5(8) = 1 + 40` = **41**.
+   - `C = 0.5`: $\mathbf{J} = 1 + 0.5(8) = 1 + 4$ = **5**.
+   - `C = 5`: $\mathbf{J} = 1 + 5(8) = 1 + 40$ = **41**.
 
    Note that only the second term changed; `C` scales how loudly the errors shout.
 
-   *Step 5 — compare the shrunken alternative.* `w = (0.5, 0.5)` gives `½||w||² = ½(0.25 + 0.25) = 0.25`, with total hinge 4.5. So `J' = 0.25 + 4.5C`, against `J = 1 + 8C`.
+   *Step 5 — compare the shrunken alternative.* $\mathbf{w} = (0.5, 0.5)$ gives $½||\mathbf{w}||² = ½(0.25 + 0.25) = 0.25$, with total hinge 4.5. So $\mathbf{J}' = 0.25 + 4.5C$, against $\mathbf{J} = 1 + 8C$.
 
-   *Step 6 — solve.* `J' < J` when `0.25 + 4.5C < 1 + 8C`, i.e. `−0.75 < 3.5C`, i.e. `C > −0.214`. Since `C` is required positive, **the shrunken model is better at every legal `C`** — it has both a smaller norm *and* a smaller hinge, so it dominates outright. The instructive version of this question is when the two terms conflict; here they do not, which is itself the lesson: **check whether a candidate is dominated before you start reasoning about tradeoffs.** (Substitute a hinge of 9.5 instead of 4.5 and the crossover becomes `0.25 + 9.5C = 1 + 8C`, i.e. `C = 0.5`: below that, prefer the wide margin; above it, prefer the low hinge.)
+   *Step 6 — solve.* `J' < J` when $0.25 + 4.5C < 1 + 8C$, i.e. $-0.75 < 3.5C$, i.e. $\mathbf{C} > -0.214$. Since `C` is required positive, **the shrunken model is better at every legal `C`** — it has both a smaller norm *and* a smaller hinge, so it dominates outright. The instructive version of this question is when the two terms conflict; here they do not, which is itself the lesson: **check whether a candidate is dominated before you start reasoning about tradeoffs.** (Substitute a hinge of 9.5 instead of 4.5 and the crossover becomes $0.25 + 9.5C = 1 + 8C$, i.e. `C = 0.5`: below that, prefer the wide margin; above it, prefer the low hinge.)
 
-3. **Kernels, conceptually.** (a) Show by direct expansion that `K(a,b) = (a·b)²` on 2-D inputs corresponds to the map `φ(x) = (x₁², x₂², √2 x₁x₂)`, and verify numerically on `a = (1,2)`, `b = (3,1)`. (b) Why is the RBF kernel described as having an infinite-dimensional feature space, and why does that not make it infinitely expensive? (c) You have 200,000 training rows and 30 features. Which kernel should you use, and why is the answer not "whichever cross-validates best"?
+3. **Kernels, conceptually.** (a) Show by direct expansion that $\mathbf{K}(a,b) = (a\cdot b)²$ on 2-D inputs corresponds to the map $\phi (\mathbf{x}) = (x₁², x₂², \\sqrt {2}  x₁x₂)$, and verify numerically on $a = (1,2)$, $b = (3,1)$. (b) Why is the RBF kernel described as having an infinite-dimensional feature space, and why does that not make it infinitely expensive? (c) You have 200,000 training rows and 30 features. Which kernel should you use, and why is the answer not "whichever cross-validates best"?
 
    **Answer.**
 
@@ -733,13 +733,13 @@ Two API notes. `SVC(kernel="linear")` and `LinearSVC` are *different implementat
           = (a₁²)(b₁²) + (√2 a₁a₂)(√2 b₁b₂) + (a₂²)(b₂²)
    ```
 
-   Each of the three terms is a product of a function of `a` alone and the *same* function of `b`, which is exactly a 3-D dot product with `φ(x) = (x₁², x₂², √2 x₁x₂)`. The `√2` appears because the cross-term shows up with a coefficient of 2, and `2 = √2 · √2` distributes it evenly between the two factors.
+   Each of the three terms is a product of a function of `a` alone and the *same* function of `b`, which is exactly a 3-D dot product with $\phi (\mathbf{x}) = (x₁², x₂², \\sqrt {2}  x₁x₂)$. The $\\sqrt {2} $ appears because the cross-term shows up with a coefficient of 2, and $2 = \\sqrt {2}  \cdot  \\sqrt {2} $ distributes it evenly between the two factors.
 
-   *Numerically:* `a·b = 3 + 2 = 5`, so `K = 25`. And `φ(a) = (1, 4, 2√2) = (1, 4, 2.8284)`, `φ(b) = (9, 1, 3√2) = (9, 1, 4.2426)`. Their dot product is `9 + 4 + 12 = 25` ✓. (Note this kernel has no `+1`, so it lacks the constant and linear features of `(a·b + 1)²` — it produces only *homogeneous* degree-2 terms, which is why `coef0` exists in `sklearn`'s polynomial kernel.)
+   *Numerically:* $a\cdot b = 3 + 2 = 5$, so `K = 25`. And $\phi (a) = (1, 4, 2\\sqrt {2} ) = (1, 4, 2.8284)$, $\phi (b) = (9, 1, 3\\sqrt {2} ) = (9, 1, 4.2426)$. Their dot product is $9 + 4 + 12 = 25$ ✓. (Note this kernel has no $+1$, so it lacks the constant and linear features of $(a\cdot b + 1)²$ — it produces only *homogeneous* degree-2 terms, which is why `coef0` exists in `sklearn`'s polynomial kernel.)
 
-   *(b)* `exp(−γ||a−b||²)` factors into `exp(−γ||a||²)·exp(−γ||b||²)·exp(2γ a·b)`, and the last factor's Taylor series `Σ_k (2γ a·b)^k / k!` never terminates. Each power `k` contributes the degree-`k` polynomial features, so the implied `φ` contains polynomial terms of *every* degree — an infinite-dimensional space. It is not infinitely expensive because **nothing ever evaluates `φ`**: training needs only the `n × n` matrix of pairwise kernel values, and prediction needs only `K(xᵢ, x)` for each support vector. Both cost the *original* dimension per evaluation. What is genuinely expensive is the `n²` in that matrix — the price of kernel SVMs is paid in the number of *examples*, never in the dimension of the feature space.
+   *(b)* $\exp (-\gamma ||a-b||²)$ factors into $\exp (-\gamma ||a||²)\cdot \exp (-\gamma ||b||²)\cdot \exp (2\gamma  a\cdot b)$, and the last factor's Taylor series $\sum _k (2\gamma  a\cdot b)^k / k!$ never terminates. Each power `k` contributes the degree-`k` polynomial features, so the implied `φ` contains polynomial terms of *every* degree — an infinite-dimensional space. It is not infinitely expensive because **nothing ever evaluates `φ`**: training needs only the $n \times  n$ matrix of pairwise kernel values, and prediction needs only `K(xᵢ, x)` for each support vector. Both cost the *original* dimension per evaluation. What is genuinely expensive is the `n²` in that matrix — the price of kernel SVMs is paid in the number of *examples*, never in the dimension of the feature space.
 
-   *(c)* Use the **linear kernel**, via `LinearSVC` or `SGDClassifier(loss="hinge")`. The reason is not accuracy but tractability: at `n = 200,000` a kernel SVM must handle a kernel matrix with `4 × 10¹⁰` entries, which is roughly 320 GB in float64 — it cannot be stored, and even chunked solvers take hours. "Whichever cross-validates best" is the wrong frame because **cross-validating an RBF-SVM over a `(C, γ)` grid at this scale is itself the thing you cannot afford** — 25 grid cells × 5 folds = 125 fits of a model that takes hours each. If you need non-linearity at this scale, either approximate the kernel explicitly (`Nystroem` or `RBFSampler`, which build a few hundred approximate `φ` features and then fit a linear model) or use gradient-boosted trees, which handle 200,000 × 30 in seconds.
+   *(c)* Use the **linear kernel**, via `LinearSVC` or $SGDClassifier(loss="hinge")$. The reason is not accuracy but tractability: at $n = 200,000$ a kernel SVM must handle a kernel matrix with $4 \times  10¹⁰$ entries, which is roughly 320 GB in float64 — it cannot be stored, and even chunked solvers take hours. "Whichever cross-validates best" is the wrong frame because **cross-validating an RBF-SVM over a `(C, γ)` grid at this scale is itself the thing you cannot afford** — 25 grid cells × 5 folds = 125 fits of a model that takes hours each. If you need non-linearity at this scale, either approximate the kernel explicitly (`Nystroem` or `RBFSampler`, which build a few hundred approximate `φ` features and then fit a linear model) or use gradient-boosted trees, which handle 200,000 × 30 in seconds.
 
 4. **Coding exercise: the effect of `gamma` on an RBF-SVM, and the support-vector diagnostic.** Fit RBF-SVMs across a wide `gamma` range on noisy concentric circles. For each, report train and test accuracy, the number of support vectors, and the train-test gap. Confirm that the support-vector fraction predicts overfitting *before* you look at the test set. Then check what a linear kernel does on the same data, and what a polynomial kernel of the right degree does.
 
@@ -799,49 +799,49 @@ Two API notes. `SVC(kernel="linear")` and `LinearSVC` are *different implementat
 
    **What to read from it.**
 
-   *The two failure modes sit at opposite ends of the `γ` range, and both show a very high support-vector count — but the story in between is not as tidy as a single sentence would like.* At `γ = 0.001` the kernel is nearly constant — every point looks almost equally similar to every other — and the model badly underfits: **0.6333 train, 0.5833 test**, all 360 points retained as support vectors. This is *not* the majority-class rate (the classes are an exactly balanced 180/180 split, so chance is 0.50): the model has learned a weak, biased signal — it predicts one class for 252 of the 360 training rows despite the balanced labels — but nowhere near the true circular boundary. At `γ = 1000` the model scores **1.0000 on train and 0.7125 on test**: it has memorized almost every point as its own island (359 of 360 support vectors) and generalizes far worse than the underfit end, though — notably — not down to chance. The support-vector *count* alone does not distinguish the two failure modes; the train score does: 0.6333 signals underfitting, 1.0000 signals memorizing.
+   *The two failure modes sit at opposite ends of the `γ` range, and both show a very high support-vector count — but the story in between is not as tidy as a single sentence would like.* At $\gamma  = 0.001$ the kernel is nearly constant — every point looks almost equally similar to every other — and the model badly underfits: **0.6333 train, 0.5833 test**, all 360 points retained as support vectors. This is *not* the majority-class rate (the classes are an exactly balanced 180/180 split, so chance is 0.50): the model has learned a weak, biased signal — it predicts one class for 252 of the 360 training rows despite the balanced labels — but nowhere near the true circular boundary. At $\gamma  = 1000$ the model scores **1.0000 on train and 0.7125 on test**: it has memorized almost every point as its own island (359 of 360 support vectors) and generalizes far worse than the underfit end, though — notably — not down to chance. The support-vector *count* alone does not distinguish the two failure modes; the train score does: 0.6333 signals underfitting, 1.0000 signals memorizing.
 
-   *The support-vector fraction is a real but noisy predictor of the gap, not a clean one.* Ordered by SV%: 17.5% → gap 0.0125, 35.3% → gap 0.0278, 46.4% → gap 0.0208, 91.4% → gap **0.0417**, 99.7% → gap **0.2875**, 100% (`γ=0.01`) → gap 0.0417, 100% (`γ=0.001`) → gap 0.0500. The broad pattern holds — the smallest gaps cluster at low-to-moderate SV% and the worst gap (0.2875) sits at the highest SV% — but it is not monotonic: going from 35.3% to 46.4% support vectors the gap actually *shrinks* (0.0278 → 0.0208), and the two 100%-SV rows (the two underfitting `γ` values) have smaller gaps than the 99.7%-SV memorizing row. That is because "nearly every point is a support vector" has two different causes here — a kernel too flat to separate anything, or a kernel so sharp it walls off every point — and they do not produce the same size of train-test gap. **The honest reading: a support-vector fraction above roughly 90% is a reliable red flag worth checking before you touch the test set, but the fraction is not a precise dial on the size of the gap.**
+   *The support-vector fraction is a real but noisy predictor of the gap, not a clean one.* Ordered by SV%: 17.5% → gap 0.0125, 35.3% → gap 0.0278, 46.4% → gap 0.0208, 91.4% → gap **0.0417**, 99.7% → gap **0.2875**, 100% ($\gamma =0.01$) → gap 0.0417, 100% ($\gamma =0.001$) → gap 0.0500. The broad pattern holds — the smallest gaps cluster at low-to-moderate SV% and the worst gap (0.2875) sits at the highest SV% — but it is not monotonic: going from 35.3% to 46.4% support vectors the gap actually *shrinks* (0.0278 → 0.0208), and the two 100%-SV rows (the two underfitting `γ` values) have smaller gaps than the 99.7%-SV memorizing row. That is because "nearly every point is a support vector" has two different causes here — a kernel too flat to separate anything, or a kernel so sharp it walls off every point — and they do not produce the same size of train-test gap. **The honest reading: a support-vector fraction above roughly 90% is a reliable red flag worth checking before you touch the test set, but the fraction is not a precise dial on the size of the gap.**
 
-   *The best `γ` is a tie between 1.0 and 10.0 on test accuracy (both 0.9708), and the tie-break matters.* `γ = 1.0` reaches that score with the smaller gap (0.0125) and far fewer support vectors (17.5% vs. 46.4%) — the safer model of the two, sitting further from the edge. `gamma="scale"` lands nearby, at test 0.9667 with 17.8% support vectors, which is why it is a sane default: it does not find the single best cell, but it reliably lands in the safe region.
+   *The best `γ` is a tie between 1.0 and 10.0 on test accuracy (both 0.9708), and the tie-break matters.* $\gamma  = 1.0$ reaches that score with the smaller gap (0.0125) and far fewer support vectors (17.5% vs. 46.4%) — the safer model of the two, sitting further from the edge. $gamma="scale"$ lands nearby, at test 0.9667 with 17.8% support vectors, which is why it is a sane default: it does not find the single best cell, but it reliably lands in the safe region.
 
-   *The kernel choice matters more than fine-tuning `γ` here, but the linear kernel is not exactly at chance.* The **linear kernel scores 0.5458 on test** (chance is 0.50) — close to useless, because concentric circles are the textbook case with no linear boundary: the classes differ by radius, not by any direction, so a straight line can do only marginally better than guessing on this particular split. A **degree-2 polynomial kernel reaches 0.9667**, essentially matching the best RBF result (0.9708), and that is not a coincidence: the boundary is a circle, `x₁² + x₂² = r²`, which is exactly a degree-2 polynomial, so the degree-2 feature space contains the true boundary. **When you know the shape of the boundary, a matched polynomial kernel is as good as an RBF and easier to reason about.** Degree 3 does no better (0.9667 also) and uses fewer support vectors (32 vs. 45) — extra degree with nothing further to spend it on here.
+   *The kernel choice matters more than fine-tuning `γ` here, but the linear kernel is not exactly at chance.* The **linear kernel scores 0.5458 on test** (chance is 0.50) — close to useless, because concentric circles are the textbook case with no linear boundary: the classes differ by radius, not by any direction, so a straight line can do only marginally better than guessing on this particular split. A **degree-2 polynomial kernel reaches 0.9667**, essentially matching the best RBF result (0.9708), and that is not a coincidence: the boundary is a circle, $x₁² + x₂² = r²$, which is exactly a degree-2 polynomial, so the degree-2 feature space contains the true boundary. **When you know the shape of the boundary, a matched polynomial kernel is as good as an RBF and easier to reason about.** Degree 3 does no better (0.9667 also) and uses fewer support vectors (32 vs. 45) — extra degree with nothing further to spend it on here.
 
 5. **Compare SVM to logistic regression, precisely.** Both minimize "regularizer + loss on a linear score". (a) Write both objectives and name the only difference. (b) Which points influence each fit? (c) Which gives usable probabilities? (d) You need a binary classifier on 3,000 documents with 40,000 TF-IDF features, and downstream you must threshold at an expected-cost-optimal point. Which do you pick?
 
    **Answer.**
 
-   *(a) The objectives.* With `f(x) = w·x + b` and `y ∈ {−1, +1}`:
+   *(a) The objectives.* With $f(\mathbf{x}) = \mathbf{w}\cdot \mathbf{x} + b$ and $\mathbf{y} ∈ {-1, +1}$:
 
    | model | objective |
    |---|---|
-   | **L2 logistic regression** | `½‖w‖² + C · Σᵢ log(1 + e^{−yᵢ f(xᵢ)})` |
-   | **Linear SVM** | `½‖w‖² + C · Σᵢ max(0, 1 − yᵢ f(xᵢ))` |
+   | **L2 logistic regression** | $½‖\mathbf{w}‖² + \mathbf{C} \cdot  \sum ᵢ \log (1 + e^{-yᵢ f(xᵢ)})$ |
+   | **Linear SVM** | $½‖\mathbf{w}‖² + \mathbf{C} \cdot  \sum ᵢ max(0, 1 - yᵢ f(xᵢ))$ |
 
    Identical apart from the loss: **log loss versus hinge loss.** Both are convex, both are upper bounds on the 0/1 error, both use the same L2 regularizer, and `sklearn` even uses the same inverse-strength `C` convention for both.
 
-   *(b) Influence.* Hinge loss is **exactly zero** for `y f(x) ≥ 1`, so points comfortably outside the margin contribute nothing to the gradient and get `α = 0` — the SVM fit is determined by support vectors alone. Log loss is **strictly positive everywhere**: a point at `y f = 10` still contributes `log(1 + e^{−10}) = 0.0000454`, small but non-zero, so *every* training point tugs on the logistic fit forever. Practical consequence: **the SVM is more robust to far-away points and more sensitive to points near the boundary.** Adding 10,000 easy examples changes an SVM barely at all and shifts a logistic regression measurably.
+   *(b) Influence.* Hinge loss is **exactly zero** for $\mathbf{y} f(\mathbf{x}) \geq  1$, so points comfortably outside the margin contribute nothing to the gradient and get $\alpha  = 0$ — the SVM fit is determined by support vectors alone. Log loss is **strictly positive everywhere**: a point at $\mathbf{y} f = 10$ still contributes $\log (1 + e^{-10}) = 0.0000454$, small but non-zero, so *every* training point tugs on the logistic fit forever. Practical consequence: **the SVM is more robust to far-away points and more sensitive to points near the boundary.** Adding 10,000 easy examples changes an SVM barely at all and shifts a logistic regression measurably.
 
-   *(c) Probabilities.* Logistic regression, decisively. Its output `σ(f(x))` is a calibrated probability by construction — that is what maximizing the likelihood *means*. An SVM's `f(x)` is a signed distance with no probabilistic interpretation; `SVC(probability=True)` fits a sigmoid to it post hoc (**Platt scaling**) using internal 5-fold cross-validation, which is slow, adds variance, and can produce probabilities that disagree with `predict`. If you need probabilities, do not start with an SVM.
+   *(c) Probabilities.* Logistic regression, decisively. Its output $\sigma (f(\mathbf{x}))$ is a calibrated probability by construction — that is what maximizing the likelihood *means*. An SVM's `f(x)` is a signed distance with no probabilistic interpretation; $SVC(probability=True)$ fits a sigmoid to it post hoc (**Platt scaling**) using internal 5-fold cross-validation, which is slow, adds variance, and can produce probabilities that disagree with `predict`. If you need probabilities, do not start with an SVM.
 
-   *(d) The choice: logistic regression** — specifically `LogisticRegression` with L2 and a tuned `C`. The feature space (40,000 features, 3,000 rows) suits either model equally well and both will score similarly. The deciding requirement is the *threshold at an expected-cost-optimal point*, which requires calibrated probabilities to be meaningful: the optimal threshold for a cost matrix is a statement about `P(y=1|x)`, and only the logistic model gives you that natively ([Evaluating Models](../02-ml-foundations/04-evaluating-models.md)). Had the requirement been "maximize accuracy and ship it", `LinearSVC` would be at least as good and typically faster to fit. **Let the downstream decision, not the accuracy table, pick the model.**
+   *(d) The choice: logistic regression** — specifically `LogisticRegression` with L2 and a tuned `C`. The feature space (40,000 features, 3,000 rows) suits either model equally well and both will score similarly. The deciding requirement is the *threshold at an expected-cost-optimal point*, which requires calibrated probabilities to be meaningful: the optimal threshold for a cost matrix is a statement about $\mathbf{P}(\mathbf{y}=1|\mathbf{x})$, and only the logistic model gives you that natively ([Evaluating Models](../02-ml-foundations/04-evaluating-models.md)). Had the requirement been "maximize accuracy and ship it", `LinearSVC` would be at least as good and typically faster to fit. **Let the downstream decision, not the accuracy table, pick the model.**
 
 ## Key Takeaways
 
-- **An SVM picks the separating boundary with the widest margin**, not merely one that classifies correctly. In the six-point worked example the max-margin solution is `w = (2/3, 2/3)`, `b = −5/3`, boundary `x₁ + x₂ = 2.5`, and margin `2/‖w‖ = 2.1213`.
-- **Margin `= 2/‖w‖`, derived in six plain steps:** `w` is normal to the hyperplane; the distance from a point to it is `|w·x + b|/‖w‖`; rescaling `(w,b)` so the closest points have `|w·x + b| = 1` (the *canonical form*) puts each kerb at `1/‖w‖`; so maximizing the margin means minimizing `½‖w‖²` subject to `yᵢ(w·xᵢ + b) ≥ 1`.
-- **Only the support vectors matter.** In the worked example three of six points had `y·f(x) = 1` exactly and non-zero dual multipliers (`4/9`, `2/9`, `2/9`, summing to zero against their labels); the other three had `α = 0` and could be deleted, or moved to (10,10), with **no change to the model whatsoever.**
-- **Hinge loss `max(0, 1 − y f(x))` is what makes that happen.** It is exactly zero once a point clears the margin, so confidence beyond the kerb earns nothing. Worked numerically: a point on the kerb scores 0, one at `y f = 2.3333` scores 0, one inside the street at `y f = 0.3333` scores 0.6667, and a misclassified one at `y f = −0.3333` scores 1.3333.
-- **The soft-margin objective is `½‖w‖² + C·Σ max(0, 1 − yᵢ f(xᵢ))`** — the same "regularizer + loss" shape as L2 logistic regression, with hinge substituted for log loss. That single substitution is the entire difference between the two models.
-- **`C` is an *inverse* regularization strength — large `C` means less regularization.** Getting this backwards is the most common SVM interview error. In the seven-point outlier example, `C = 0.01` gave a margin of **31.42** with 3 training errors, and `C = 10` gave a margin of **0.7070** with 0 errors; the exact crossover between the wide (`w = (2/3,2/3)`, hinge 1.3333) and narrow (`w = (2,2)`, hinge 0) candidates is at `C = 8/3 = 2.6667`.
-- **The kernel trick replaces every dot product `xᵢ·xⱼ` with `K(xᵢ,xⱼ) = φ(xᵢ)·φ(xⱼ)`, computing the model in a high-dimensional space without ever constructing it.** Verified: for `a = (1,2)`, `b = (3,1)` and `K = (a·b + 1)²`, the explicit 6-D map sums `1 + 6 + 4 + 9 + 4 + 12 = 36`, and the kernel gets 36 from `(5+1)²` in 2-D. Valid kernels are those satisfying **Mercer's condition** (positive semi-definite kernel matrix).
-- **Kernels turn inseparable problems separable.** A linear SVM scores 0.50 on XOR — pure chance — while degree-2 polynomial and RBF kernels both score 1.00. On concentric circles the linear kernel scores **0.5458 (near chance)** and a degree-2 polynomial kernel scores **0.9667**, essentially matching the best RBF result, because the true boundary `x₁² + x₂² = r²` lives in the degree-2 feature space.
-- **`gamma` controls RBF flexibility and is the usual cause of SVM overfitting.** Measured on noisy circles at `C = 1`: `γ = 0.001` underfits to 0.6333/0.5833, `γ = 1` gives 0.9833/0.9708, and `γ = 1000` gives **1.0000 train / 0.7125 test.** `C` and `γ` interact along a diagonal ridge and must be tuned **jointly** on a log grid.
+- **An SVM picks the separating boundary with the widest margin**, not merely one that classifies correctly. In the six-point worked example the max-margin solution is $\mathbf{w} = (2/3, 2/3)$, $b = -5/3$, boundary $x₁ + x₂ = 2.5$, and margin $2/‖\mathbf{w}‖ = 2.1213$.
+- **Margin $= 2/‖\mathbf{w}‖$, derived in six plain steps:** `w` is normal to the hyperplane; the distance from a point to it is $|\mathbf{w}\cdot \mathbf{x} + b|/‖\mathbf{w}‖$; rescaling `(w,b)` so the closest points have $|\mathbf{w}\cdot \mathbf{x} + b| = 1$ (the *canonical form*) puts each kerb at `1/‖w‖`; so maximizing the margin means minimizing `½‖w‖²` subject to $yᵢ(\mathbf{w}\cdot xᵢ + b) \geq  1$.
+- **Only the support vectors matter.** In the worked example three of six points had $\mathbf{y}\cdot f(\mathbf{x}) = 1$ exactly and non-zero dual multipliers (`4/9`, `2/9`, `2/9`, summing to zero against their labels); the other three had $\alpha  = 0$ and could be deleted, or moved to (10,10), with **no change to the model whatsoever.**
+- **Hinge loss $max(0, 1 - \mathbf{y} f(\mathbf{x}))$ is what makes that happen.** It is exactly zero once a point clears the margin, so confidence beyond the kerb earns nothing. Worked numerically: a point on the kerb scores 0, one at $\mathbf{y} f = 2.3333$ scores 0, one inside the street at $\mathbf{y} f = 0.3333$ scores 0.6667, and a misclassified one at $\mathbf{y} f = -0.3333$ scores 1.3333.
+- **The soft-margin objective is $½‖\mathbf{w}‖² + \mathbf{C}\cdot \sum  max(0, 1 - yᵢ f(xᵢ))$** — the same "regularizer + loss" shape as L2 logistic regression, with hinge substituted for log loss. That single substitution is the entire difference between the two models.
+- **`C` is an *inverse* regularization strength — large `C` means less regularization.** Getting this backwards is the most common SVM interview error. In the seven-point outlier example, `C = 0.01` gave a margin of **31.42** with 3 training errors, and `C = 10` gave a margin of **0.7070** with 0 errors; the exact crossover between the wide ($\mathbf{w} = (2/3,2/3)$, hinge 1.3333) and narrow ($\mathbf{w} = (2,2)$, hinge 0) candidates is at $\mathbf{C} = 8/3 = 2.6667$.
+- **The kernel trick replaces every dot product $xᵢ\cdot xⱼ$ with $\mathbf{K}(xᵢ,xⱼ) = \phi (xᵢ)\cdot \phi (xⱼ)$, computing the model in a high-dimensional space without ever constructing it.** Verified: for $a = (1,2)$, $b = (3,1)$ and $\mathbf{K} = (a\cdot b + 1)²$, the explicit 6-D map sums $1 + 6 + 4 + 9 + 4 + 12 = 36$, and the kernel gets 36 from $(5+1)²$ in 2-D. Valid kernels are those satisfying **Mercer's condition** (positive semi-definite kernel matrix).
+- **Kernels turn inseparable problems separable.** A linear SVM scores 0.50 on XOR — pure chance — while degree-2 polynomial and RBF kernels both score 1.00. On concentric circles the linear kernel scores **0.5458 (near chance)** and a degree-2 polynomial kernel scores **0.9667**, essentially matching the best RBF result, because the true boundary $x₁² + x₂² = r²$ lives in the degree-2 feature space.
+- **`gamma` controls RBF flexibility and is the usual cause of SVM overfitting.** Measured on noisy circles at `C = 1`: $\gamma  = 0.001$ underfits to 0.6333/0.5833, $\gamma  = 1$ gives 0.9833/0.9708, and $\gamma  = 1000$ gives **1.0000 train / 0.7125 test.** `C` and `γ` interact along a diagonal ridge and must be tuned **jointly** on a log grid.
 - **The support-vector fraction is a useful but imprecise overfitting diagnostic, computable without a test set.** At 17.5% of training points retained the gap was 1.3 points; at 91.4% it was 4.2 points and at 99.7% it was 28.8 points. Above roughly 90% it is a reliable red flag, but the fraction does not shrink or grow the gap in a clean, monotonic way — two very different failure modes (underfitting and memorizing) can both push the fraction toward 100%.
 - **Kernel SVMs scale roughly `O(n²)` in the number of examples.** Measured: `SVC(rbf)` went from 0.0011s at n=500 to **0.1493s at n=8,000** (16× data, 136× time) while `LinearSVC` stayed flat at ~0.001s. This is why SVMs lost the industry, and why the rule is **linear kernel for large `n`, RBF for `n` in the thousands.**
 - **Always scale features before an SVM.** The margin is a Euclidean distance, so an unscaled large-range feature dominates `‖w‖` and the kernel. Put `StandardScaler` in the pipeline, always.
 - **Fit the linear kernel first.** On noisy moons, linear reached 0.8500 and the best RBF 0.8833 — a real but modest 3.3-point gain for two extra hyperparameters and a super-linear fit cost. If linear is within a point, ship linear.
-- **SVMs do not give calibrated probabilities.** `probability=True` fits Platt scaling by internal cross-validation: slow, noisy, and occasionally inconsistent with `predict`. When the downstream decision needs `P(y=1|x)`, use logistic regression.
+- **SVMs do not give calibrated probabilities.** $probability=True$ fits Platt scaling by internal cross-validation: slow, noisy, and occasionally inconsistent with `predict`. When the downstream decision needs $\mathbf{P}(\mathbf{y}=1|\mathbf{x})$, use logistic regression.
 
 ## Further Reading
 
@@ -850,5 +850,5 @@ Two API notes. `SVC(kernel="linear")` and `LinearSVC` are *different implementat
 - **Hastie, Tibshirani and Friedman, *The Elements of Statistical Learning*, Chapter 12** — SVMs presented as regularized function fitting in a reproducing-kernel Hilbert space, which is the modern framing and makes the connection to ridge regression, splines and Gaussian processes obvious. Free online. Section 12.3.2 on the "SVM as a penalization method" is the single most clarifying page on hinge loss versus log loss.
 - **Schölkopf and Smola, *Learning with Kernels* (MIT Press, 2002)** — the book on kernels themselves: Mercer's condition, how to construct valid kernels, string and graph kernels, one-class SVMs and kernel PCA. Read it if you want to use kernels on objects that are not vectors.
 - **Chang and Lin, "LIBSVM: A Library for Support Vector Machines" (2011), and the companion "A Practical Guide to Support Vector Classification"** — LIBSVM is the solver underneath `sklearn.svm.SVC`, and the practical guide is a genuinely useful four-page checklist: scale your features, try RBF first, grid-search `(C, γ)` on a log scale. Fan et al., "LIBLINEAR" (JMLR 2008) covers the large-`n` linear solver behind `LinearSVC`.
-- **The scikit-learn User Guide, section 1.4 ("Support Vector Machines")** — the practical reference for `SVC`, `LinearSVC`, `SVR` and `OneClassSVM`, including the documentation's own warnings about `probability=True`, the `SVC`-versus-`LinearSVC` differences, and the `Nystroem` / `RBFSampler` kernel approximations for large datasets.
-- **Platt, "Probabilistic Outputs for Support Vector Machines" (1999)** — how `probability=True` actually works, and why its output should be treated with suspicion. Read alongside a modern calibration reference such as Guo et al., "On Calibration of Modern Neural Networks" (ICML 2017).
+- **The scikit-learn User Guide, section 1.4 ("Support Vector Machines")** — the practical reference for `SVC`, `LinearSVC`, `SVR` and `OneClassSVM`, including the documentation's own warnings about $probability=True$, the `SVC`-versus-`LinearSVC` differences, and the `Nystroem` / `RBFSampler` kernel approximations for large datasets.
+- **Platt, "Probabilistic Outputs for Support Vector Machines" (1999)** — how $probability=True$ actually works, and why its output should be treated with suspicion. Read alongside a modern calibration reference such as Guo et al., "On Calibration of Modern Neural Networks" (ICML 2017).
