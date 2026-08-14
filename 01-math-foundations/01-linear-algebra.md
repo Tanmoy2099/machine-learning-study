@@ -232,9 +232,7 @@ Matrix multiplication looks intimidating and is really just "a grid of dot produ
 
 
 $$
-(m \times  n) \cdot  (n \times  p)  \rightarrow   (m \times  p)
-      ^     ^
-      these must be equal
+(m \times \underbrace{n) \cdot (n}_{\text{these must be equal}} \times p) \rightarrow (m \times p)
 $$
 
 
