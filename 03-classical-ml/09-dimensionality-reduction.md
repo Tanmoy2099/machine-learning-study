@@ -563,9 +563,9 @@ PC1                  : [0.707107 0.707107]
   PC4  eigenvalue    0.0349   ratio 0.0004   cumulative 0.9937
   PC5  eigenvalue    0.0316   ratio 0.0004   cumulative 0.9940
   PC6  eigenvalue    0.0304   ratio 0.0003   cumulative 0.9944
-  components needed \text{for} 90% of the variance: 3
-  components needed \text{for} 95% of the variance: 3
-  components needed \text{for} 99% of the variance: 3
+  components needed\quad \text{for} \quad 90% of the variance: 3
+  components needed\quad \text{for} \quad 95% of the variance: 3
+  components needed\quad \text{for} \quad 99% of the variance: 3
 $$
 
 

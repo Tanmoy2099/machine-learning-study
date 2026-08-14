@@ -89,7 +89,7 @@ Boosting inverts every assumption. The learners are **weak** (barely better than
 
 
 $$
-1. Initialize weights wᵢ = 1/n \text{for} all examples.
+1. Initialize weights wᵢ = 1/n\quad \text{for} \quad all examples.
 2. For m = 1..M:
    a. Fit a weak learner h_m minimizing the WEIGHTED error.
    b. Compute the weighted error rate  \epsilon ₘ = \sum _{i: h(xᵢ)\neq yᵢ} wᵢ.

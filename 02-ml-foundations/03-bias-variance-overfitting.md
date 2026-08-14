@@ -523,7 +523,7 @@ deg   train MSE    test MSE
    4      0.0288      0.1347
   15      0.0149      1.4797
 
-Degree 15 \text{with} ridge (L2). alpha is sklearn's name \text{for} lambda.
+Degree 15\quad \text{with} \quad ridge (L2). alpha is sklearn's name\quad \text{for} \quad lambda.
      alpha   train MSE    test MSE
        0.0      0.0149      1.4797
      1e-06      0.0219      0.4527

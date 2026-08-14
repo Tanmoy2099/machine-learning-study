@@ -731,9 +731,9 @@ epoch     0  loss 1.0986  accuracy 0.3333
    epoch  2999  loss 0.0212  accuracy 0.9944
 
    from scratch accuracy: 0.9944
-   \mathbf{P} \text{for} the point (1.5, 1.0): [0.0523 0.8221 0.1256]
+   \mathbf{P}\quad \text{for} \quad the point (1.5, 1.0): [0.0523 0.8221 0.1256]
    sklearn accuracy     : 0.9889
-   \mathbf{P} \text{for} the point (1.5, 1.0): [0.2448 0.522  0.2332]
+   \mathbf{P}\quad \text{for} \quad the point (1.5, 1.0): [0.2448 0.522  0.2332]
 $$
 
 

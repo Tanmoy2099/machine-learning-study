@@ -1010,10 +1010,10 @@ thr  TP  FP  FN  TN    acc   prec    rec     f1   cost
     0.40   7   4   1   8  0.750  0.636  0.875  0.737     54
     0.20   8   8   0   4  0.600  0.500  1.000  0.667      8
     0.05   8  11   0   1  0.450  0.421  1.000  0.593     11
-   best threshold \text{for}        f1: 0.54  (f1 = 0.7500)
-   best threshold \text{for}  accuracy: 0.54  (accuracy = 0.8000)
-   best threshold \text{for} precision: 0.88  (precision = 1.0000)
-   best threshold \text{for}    recall: 0.03  (recall = 1.0000)
+   best threshold\quad \text{for} \quad f1: 0.54  (f1 = 0.7500)
+   best threshold\quad \text{for} \quad accuracy: 0.54  (accuracy = 0.8000)
+   best threshold\quad \text{for} \quad precision: 0.88  (precision = 1.0000)
+   best threshold\quad \text{for} \quad recall: 0.03  (recall = 1.0000)
 
    cost-minimizing threshold (FP=1, FN=50): 0.21  cost = 8
 $$

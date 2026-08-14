@@ -1,7 +1,7 @@
 # Graph Report - /Users/tan/dev/knowledge base/Machine Learning  (2026-08-15)
 
 ## Corpus Check
-- 5 files · ~338,742 words
+- 5 files · ~338,712 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary

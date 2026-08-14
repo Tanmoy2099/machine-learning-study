@@ -468,7 +468,7 @@ Temperature      0.9111     0.0292     0.0187
 Humidity         0.7885     0.1518     0.0918
 Wind             0.8922     0.0481     0.0306
 
-split detail \text{for} Outlook:
+split detail\quad \text{for} \quad Outlook:
   Overcast  n=4  {'Yes': 4}  H=0.0000  gini=0.0000
   Rain      n=5  {'Yes': 3, 'No': 2}  H=0.9710  gini=0.4800
   Sunny     n=5  {'No': 3, 'Yes': 2}  H=0.9710  gini=0.4800

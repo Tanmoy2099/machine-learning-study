@@ -178,8 +178,8 @@ def to_latex(expr):
     latex = latex.replace("...", r"\dots")
 
     # Clean up math text phrasing
-    latex = re.sub(r'\bfor\b', r'\\text{for}', latex)
-    latex = re.sub(r'\bwith\b', r'\\text{with}', latex)
+    latex = re.sub(r'\bfor\b', r'\\quad \\text{for} \\quad ', latex)
+    latex = re.sub(r'\bwith\b', r'\\quad \\text{with} \\quad ', latex)
 
     # Clean up double bolding (e.g. \mathbf{\mathbf{x}} -> \mathbf{x})
     latex = re.sub(r'\\mathbf\{\\mathbf\{([^}]+)\}\}', r'\\mathbf{\1}', latex)
@@ -246,6 +246,10 @@ def process_file(filepath):
     # Global cleanup of double bolding (even outside backticks, in existing text)
     content = re.sub(r'\\mathbf\{\\mathbf\{([^}]+)\}\}', r'\\mathbf{\1}', original_content)
     content = re.sub(r'\\mathbf\{\\mathbf\{([^}]+)\}\}', r'\\mathbf{\1}', content)
+
+    # Global cleanup of text phrasing spacing (for/with) inside math mode
+    content = re.sub(r'(\\quad|\\qquad|\\\s|~)?\s*\\text\{for\}\s*(\\quad|\\qquad|\\\s|~)?', r'\\quad \\text{for} \\quad ', content)
+    content = re.sub(r'(\\quad|\\qquad|\\\s|~)?\s*\\text\{with\}\s*(\\quad|\\qquad|\\\s|~)?', r'\\quad \\text{with} \\quad ', content)
 
     # Match blocks: either code blocks, math blocks, or normal text
     chunks = re.split(r'(```[\s\S]*?```|\$\$[\s\S]*?\$\$)', content)

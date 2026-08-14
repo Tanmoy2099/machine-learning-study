@@ -50,7 +50,7 @@ $$
 
 $$
 minimize   ½ \|\mathbf{w}\|^2        over \mathbf{w}, b
-subject to yᵢ (\mathbf{w} \cdot  xᵢ + b) \geq  1   \text{for} every training point i
+subject to yᵢ (\mathbf{w} \cdot  xᵢ + b) \geq  1\quad \text{for} \quad every training point i
 $$
 
 

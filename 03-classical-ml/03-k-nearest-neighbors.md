@@ -76,7 +76,7 @@ To classify a query point $q$ given a training set of `n` labelled examples:
 
 
 $$
-1. Compute d(q, xᵢ) \text{for} every training example i.        cost: O(nd)
+1. Compute d(q, xᵢ)\quad \text{for} \quad every training example i.        cost: O(nd)
 2. Sort those n distances ascending (or partial-select).  cost: O(n \log  n) or O(n)
 3. Take the k smallest — the k nearest neighbours.
 4. Return the most common label among them.

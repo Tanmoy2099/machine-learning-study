@@ -284,7 +284,7 @@ Plain model-only accuracy: 0.75
 
 Hybrid predictions:
 pred=1 true=1 source=rule  score=0.8000  msg='free prize waiting click now'
-pred=1 true=0 source=model score=0.6087  msg='are you free \text{for} a call tomorrow'
+pred=1 true=0 source=model score=0.6087  msg='are you free\quad \text{for} \quad a call tomorrow'
 pred=0 true=0 source=model score=0.1269  msg='urgent please review the attached report'
 pred=1 true=1 source=rule  score=0.8333  msg='win free cash today act now'
 $$

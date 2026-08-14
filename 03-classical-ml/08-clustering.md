@@ -83,7 +83,7 @@ $$
 $$
 initialize k centroids
 repeat:
-    ASSIGN : c(i) = argmin_j ||x_i - mu_j||^2     \text{for} every point i
+    ASSIGN : c(i) = argmin_j ||x_i - mu_j||^2\quad \text{for} \quad every point i
     UPDATE : mu_j = mean of the points assigned to j
 until the assignments (equivalently the centroids) stop changing
 $$
@@ -841,7 +841,7 @@ Agglomerative(ward, k=2)                    2       0   0.4959   0.4383
 Agglomerative(single, k=2)                  2       0   1.0000   0.3803
 DBSCAN(eps=0.3, minPts=5)                   2       1   0.9950   0.3820
 
-=== k-distance heuristic \text{for} eps on the moons (minPts = 5) ===
+=== k-distance heuristic\quad \text{for} \quad eps on the moons (minPts = 5) ===
    50th percentile of the 4th-NN distance: 0.1042
    75th percentile of the 4th-NN distance: 0.1294
    90th percentile of the 4th-NN distance: 0.1553

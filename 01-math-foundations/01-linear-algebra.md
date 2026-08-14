@@ -112,7 +112,7 @@ Two vectors of *the same dimension* are added by adding matching components. Vec
 
 
 $$
-w_i = u_i + v_i        \text{for} i = 1, 2, \dots, n
+w_i = u_i + v_i\quad \text{for} \quad i = 1, 2, \dots, n
 $$
 
 
@@ -148,7 +148,7 @@ Multiplying a vector by a single number multiplies every component by that numbe
 
 
 $$
-(c \mathbf{v})_i = c \cdot  v_i        \text{for} i = 1, 2, \dots, n
+(c \mathbf{v})_i = c \cdot  v_i\quad \text{for} \quad i = 1, 2, \dots, n
 $$
 
 
