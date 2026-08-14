@@ -10,14 +10,16 @@ Nearly every ML coding interview question falls into one of three categories, an
 
 ### Category 1: Implement K-Means From Scratch, Narrated as an Interview Answer
 
-**Step 1: State the algorithm before writing any code — this is the single highest-signal thing to do first in an interview.** K-means alternates two steps until convergence: (1) **assign** each point to its nearest of `k` centroids by Euclidean distance, and (2) **update** each centroid to the mean of the points currently assigned to it. Stop when assignments stop changing (or centroids stop moving, or a max iteration count is hit). Saying this out loud before typing signals a working mental model, not memorized syntax.
+**Step 1: State the algorithm before writing any code — this is the single highest-signal thing to do first in an interview.** K-means alternates two steps until convergence: (1) **assign** each point to its nearest of $k$ centroids by Euclidean distance, and (2) **update** each centroid to the mean of the points currently assigned to it. Stop when assignments stop changing (or centroids stop moving, or a max iteration count is hit). Saying this out loud before typing signals a working mental model, not memorized syntax.
 
-**Step 2: Work a tiny numeric example by hand first**, on 7 two-dimensional points and `k = 2`, initialized at the two most extreme points `[1, 1]` and `[5, 7]`:
+**Step 2: Work a tiny numeric example by hand first**, on 7 two-dimensional points and $k = 2$, initialized at the two most extreme points `[1, 1]` and `[5, 7]`:
 
-```
+
+$$
 points: (1,1) (1.5,2) (3,4) (5,7) (3.5,5) (4.5,5) (3.5,4.5)
 init centroids: c0=(1,1), c1=(5,7)
-```
+$$
+
 
 **Step 3: Iteration 1 — assign.** Compute each point's Euclidean distance to `c0` and `c1` and assign to the closer one. `(1,1)` and `(1.5,2)` are obviously closer to `c0`; four of the remaining points are obviously closer to $c1 = (5,7)$; and `(3,4)` is an exact tie — $\\sqrt {(3-1} ²+(4-1)²)=\\sqrt {13} $ from `c0` and $\\sqrt {(3-5} ²+(4-7)²)=\\sqrt {13} $ from `c1` — resolved by `np.argmin`, which breaks ties toward the lower index, i.e. `c0`. This is exactly why Step 4 below shows the *real* run rather than a hand-waved one: eyeballing "the remaining points look closer to c1" would have missed this tie entirely. The from-scratch code in the next section performs this comparison for every point exactly, giving the first-iteration assignment $labels = [0, 0, 0, 1, 1, 1, 1]$.
 
@@ -29,20 +31,22 @@ init centroids: c0=(1,1), c1=(5,7)
 
 ### Category 2: Vectorizing a Naive Nested-Loop Distance Computation
 
-**Step 1: State the naive version's complexity.** Computing the pairwise Euclidean distance between every row of an `(n, d)` matrix `A` and every row of an `(m, d)` matrix `B` with two nested Python `for` loops does $n \times  m$ iterations, each doing an explicit `d`-length subtraction, square, and sum — correct, but the Python-level loop overhead dominates for any nontrivial `n, m`.
+**Step 1: State the naive version's complexity.** Computing the pairwise Euclidean distance between every row of an `(n, d)` matrix $\mathbf{A}$ and every row of an `(m, d)` matrix $\mathbf{B}$ with two nested Python `for` loops does $n \times  m$ iterations, each doing an explicit $d$-length subtraction, square, and sum — correct, but the Python-level loop overhead dominates for any nontrivial `n, m`.
 
-**Step 2: Derive the vectorized identity.** Expand the squared Euclidean distance algebraically: $‖a - b‖² = ‖a‖² + ‖b‖² - 2 a\cdot b$. This means the entire `(n, m)` matrix of squared distances can be built from three pieces that are each a single matrix operation: a length-`n` vector of squared row-norms of `A`, a length-`m` vector of squared row-norms of `B`, and the single `(n, d) @ (d, m)` matrix product `A @ B.T` — no explicit loop over pairs at all, because NumPy's broadcasting rules let a `(n, 1)` column vector and a `(1, m)` row vector combine into a full `(n, m)` matrix in one operation.
+**Step 2: Derive the vectorized identity.** Expand the squared Euclidean distance algebraically: $‖a - b‖² = ‖a‖² + ‖b‖² - 2 a\cdot b$. This means the entire `(n, m)` matrix of squared distances can be built from three pieces that are each a single matrix operation: a length-`n` vector of squared row-norms of $\mathbf{A}$, a length-$m$ vector of squared row-norms of $\mathbf{B}$, and the single `(n, d) @ (d, m)` matrix product `A @ B.T` — no explicit loop over pairs at all, because NumPy's broadcasting rules let a `(n, 1)` column vector and a `(1, m)` row vector combine into a full `(n, m)` matrix in one operation.
 
-**Step 3: Worked speed comparison, run on real data.** Both versions computed on `A` of shape `(200, 16)` and `B` of shape `(150, 16)`:
+**Step 3: Worked speed comparison, run on real data.** Both versions computed on $\mathbf{A}$ of shape `(200, 16)` and $\mathbf{B}$ of shape `(150, 16)`:
 
-```
+
+$$
 naive time:       0.037485 s
 vectorized time:  0.000138 s
-speedup:          ≈271×
+speedup:          \approx 271\times 
 max abs difference between the two results: 1.78e-15   (floating-point noise only)
-```
+$$
 
-**Step 4: Read the result.** The two implementations agree to within floating-point rounding error ($1.78 \times  10⁻¹⁵$, far smaller than any meaningful distance value), confirming the vectorized version is not an approximation — it computes the exact same quantity through the algebraic identity in Step 2, just without a Python-level loop. The roughly 271× speedup on this modest-sized example (30,000 pairs) is driven by moving the $n \times  m$ inner-loop work from Python bytecode into a single compiled BLAS matrix multiplication, and the gap widens further as `n` and `m` grow, since the loop version's overhead scales with the *number of Python operations* while the vectorized version's cost scales with highly optimized compiled arithmetic.
+
+**Step 4: Read the result.** The two implementations agree to within floating-point rounding error ($1.78 \times  10⁻¹⁵$, far smaller than any meaningful distance value), confirming the vectorized version is not an approximation — it computes the exact same quantity through the algebraic identity in Step 2, just without a Python-level loop. The roughly 271× speedup on this modest-sized example (30,000 pairs) is driven by moving the $n \times  m$ inner-loop work from Python bytecode into a single compiled BLAS matrix multiplication, and the gap widens further as `n` and $m$ grow, since the loop version's overhead scales with the *number of Python operations* while the vectorized version's cost scales with highly optimized compiled arithmetic.
 
 ### Category 3: Debugging a Broken Training Loop
 
@@ -64,10 +68,12 @@ Missing $optimizer.zero_{grad}()$ is confirmed as the bug: nothing clears `.grad
 
 **Step 4: Verify the fix actually resolves the symptom**, run side by side on identical data and initialization:
 
-```
-BROKEN (no zero_grad):  18.5765 → 15.0662 → 9.4711 → 4.0405 → 0.9062 → 1.2084 → 4.6609 → 9.7289 → 14.3216 → 16.6844
-FIXED  (with zero_grad): 18.5765 → 15.0662 → 12.2488 → 9.9823 → 8.1548 → 6.6779 → 5.4816 → 4.5101 → 3.7195 → 3.0745
-```
+
+$$
+BROKEN (no zero_{grad}):  18.5765 \rightarrow  15.0662 \rightarrow  9.4711 \rightarrow  4.0405 \rightarrow  0.9062 \rightarrow  1.2084 \rightarrow  4.6609 \rightarrow  9.7289 \rightarrow  14.3216 \rightarrow  16.6844
+FIXED  (with zero_{grad}): 18.5765 \rightarrow  15.0662 \rightarrow  12.2488 \rightarrow  9.9823 \rightarrow  8.1548 \rightarrow  6.6779 \rightarrow  5.4816 \rightarrow  4.5101 \rightarrow  3.7195 \rightarrow  3.0745
+$$
+
 
 **Step 5: Read the result.** Both runs start identically ($18.5765 \rightarrow  15.0662$, since epoch 0's gradient is the same whether or not anything was accumulated beforehand — there was nothing to accumulate yet), which is exactly the "improves initially" half of the reported symptom. From epoch 2 onward the broken run's loss bottoms out at `0.9062` (epoch 4) and then climbs back to `16.6844` by epoch 9 — the accumulating gradient eventually produces update steps so large they overshoot past the minimum — while the fixed run continues its steady, monotonic decrease to `3.0745`. This is the complete diagnostic loop an interview is testing: read the symptom, form a hypothesis about the mechanism, locate the specific line, and verify the fix actually produces the expected behavior rather than assuming it.
 
@@ -221,7 +227,8 @@ print(f"max abs diff:     {np.max(np.abs(D_naive - D_vec)):.2e}")
 
 Output:
 
-```
+
+$$
 iter 0: labels=[0 0 0 1 1 1 1], centroids=[[1.8333333333333333, 2.3333333333333335], [4.125, 5.375]]
 iter 1: labels=[0 0 1 1 1 1 1], centroids=[[1.25, 1.5], [3.9, 5.1]]
 iter 2: labels=[0 0 1 1 1 1 1], centroids=[[1.25, 1.5], [3.9, 5.1]]
@@ -232,7 +239,8 @@ naive time:       0.037485 s
 vectorized time:  0.000138 s
 speedup:          270.9x
 max abs diff:     1.78e-15
-```
+$$
+
 
 Two things worth reading carefully. First, the printed trace confirms the tie flagged in Step 3 exactly: `(3,4)` starts in cluster 0 at `iter 0` (the argmin tie-break), the centroids shift to `[1.833, 2.333]` and `[4.125, 5.375]`, and only on `iter 1` does `(3,4)` move to cluster 1 once the updated `c0` has drifted away from it — after which `iter 2` reproduces identical centroids to `iter 1` and the loop breaks, confirming convergence in 3 checked iterations, matching Step 4 and Step 5's hand-derivation exactly. Second, the vectorized distance computation is about 271× faster than the naive double loop while agreeing with it to $1.78 \times  10⁻¹⁵$ (pure floating-point rounding, not a discrepancy in the underlying math) — exactly the numbers narrated in Step 3 of the previous subsection, both independently re-confirmed here.
 
@@ -260,21 +268,23 @@ print("Signaled library familiarity: sklearn.cluster.KMeans(n_clusters=2, init='
 
 Output:
 
-```
-Signaled library familiarity: sklearn.cluster.KMeans(n_clusters=2, init='k-means++', n_init=10)
-```
+
+$$
+Signaled library familiarity: sklearn.cluster.KMeans(n_{clusters}=2, init='k-means++', n_{init}=10)
+$$
+
 
 This is the deliberate exception to this book's usual from-scratch/library pairing: the "library" section for an interview-coding chapter is not a second full implementation to compare against, but the specific interview skill of naming the right tool briefly and moving on, which is itself something candidates are scored on (it signals production awareness) but should never be substituted for actually having written the correct algorithm first.
 
 ## Exercises
 
-1. **Trace k-means by hand.** Given points `(2,2)`, `(2,3)`, `(8,8)`, `(9,9)` and `k=2` initialized at centroids `(2,2)` and `(9,9)`, perform one assign step and one update step by hand. What are the new centroids?
+1. **Trace k-means by hand.** Given points `(2,2)`, `(2,3)`, `(8,8)`, `(9,9)` and $k=2$ initialized at centroids `(2,2)` and `(9,9)`, perform one assign step and one update step by hand. What are the new centroids?
 
    **Answer.** Assign: `(2,2)` and `(2,3)` are both closer to `(2,2)` than to `(9,9)` (distances `0` and `1` vs. $\\sqrt {98} \approx 9.9$ and $\\sqrt {85} \approx 9.2$); `(8,8)` and `(9,9)` are both closer to `(9,9)`. Update: cluster 0's centroid becomes $mean((2,2),(2,3)) = (2, 2.5)$; cluster 1's centroid becomes $mean((8,8),(9,9)) = (8.5, 8.5)$. Since these are well-separated clusters, running another iteration would not change the assignments, so this is already the converged result.
 
 2. **When vectorization doesn't help.** The Category 2 speedup came from replacing an $n\times m$ Python loop with matrix operations. Give one concrete situation in ML code where a seemingly "loop-like" piece of code is *already* effectively vectorized, so trying to "vectorize it further" would not meaningfully help.
 
-   **Answer.** A single call to `model(X)` inside a PyTorch or NumPy training loop that processes an entire batch `X` of shape $(batch_{size}, features)$ in one call is already vectorized internally — the "loop" over the batch dimension happens inside optimized compiled code (BLAS/cuDNN), not in Python. Trying to "vectorize" the outer loop over *epochs*, by contrast, does not help, because each epoch's computation genuinely depends on the previous epoch's updated weights — there is no algebraic identity (unlike Category 2's $‖a-b‖²$ expansion) that collapses a sequential dependency into one non-sequential matrix operation, so that loop is irreducibly sequential and vectorization is the wrong lever there.
+   **Answer.** A single call to `model(X)` inside a PyTorch or NumPy training loop that processes an entire batch $\mathbf{X}$ of shape $(batch_{size}, features)$ in one call is already vectorized internally — the "loop" over the batch dimension happens inside optimized compiled code (BLAS/cuDNN), not in Python. Trying to "vectorize" the outer loop over *epochs*, by contrast, does not help, because each epoch's computation genuinely depends on the previous epoch's updated weights — there is no algebraic identity (unlike Category 2's $‖a-b‖²$ expansion) that collapses a sequential dependency into one non-sequential matrix operation, so that loop is irreducibly sequential and vectorization is the wrong lever there.
 
 3. **Diagnose a different training-loop symptom.** A training loop's loss is exactly `nan` from epoch 1 onward, never a normal decreasing number even briefly. Using the same hypothesize-then-verify diagnostic process as Category 3, what is a plausible first hypothesis (different from the zero_grad bug), and what specific line would you check first?
 
@@ -314,10 +324,12 @@ This is the deliberate exception to this book's usual from-scratch/library pairi
 
    Output:
 
-   ```
-   losses: [15.0601, 15.0601, 9.7727, 9.7727, 6.4062, 6.4062, 4.2408, 4.2408, 2.8339, 2.8339]
+   
+$$
+losses: [15.0601, 15.0601, 9.7727, 9.7727, 6.4062, 6.4062, 4.2408, 4.2408, 2.8339, 2.8339]
    monotonically non-increasing: True
-   ```
+$$
+
 
    The losses come in identical pairs (`15.0601, 15.0601`, then `9.7727, 9.7727`, and so on) because `optimizer.step()` only runs on the *second* iteration of each pair — the model's weights genuinely do not change between the even epoch and the following odd epoch, so re-evaluating the identical model on the identical data correctly produces the identical loss twice before the accumulated gradient from both passes is finally applied. Unlike the fully broken version (which never steps at all until 10 epochs' worth of gradient has piled up and diverges), this 2-step accumulation pattern steps every 2 iterations with a correctly reset gradient buffer at the start of each window, so the loss is non-increasing across the whole run and converges smoothly — confirming this is legitimate, intentional gradient accumulation rather than the Category 3 bug. The difference between "correct" and "broken" is entirely about *whether and when* $zero_{grad}()$ is called relative to `step()`, not whether it is ever called at all.
 
@@ -333,6 +345,6 @@ This is the deliberate exception to this book's usual from-scratch/library pairi
 ## Further Reading
 
 - **[Logistic Regression](../03-classical-ml/02-logistic-regression.md)** and **[Backpropagation](../04-neural-networks/02-backpropagation.md)** — two other from-scratch derivations in this book that rely on the same broadcasting/matrix-algebra fluency this chapter's Category 2 example builds.
-- **[Clustering](../03-classical-ml/08-clustering.md)** — the full treatment of k-means (including k-means++ initialization and choosing `k`) that this chapter's interview-constrained version deliberately compresses.
+- **[Clustering](../03-classical-ml/08-clustering.md)** — the full treatment of k-means (including k-means++ initialization and choosing $k$) that this chapter's interview-constrained version deliberately compresses.
 - **PyTorch documentation, `torch.optim.Optimizer.zero_grad`** — the official documentation of gradient accumulation semantics behind this chapter's Category 3 bug.
 - **"Cracking the Coding Interview" style ML supplements and `sklearn`'s own source code** — reading a mature library's implementation *after* writing a from-scratch version is a strong way to calibrate what "production quality" adds beyond correctness.

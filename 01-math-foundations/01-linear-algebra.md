@@ -22,17 +22,21 @@ The four objects below are the entire cast of characters. They differ only in ho
 
 **A vector** is an ordered list of numbers. We write vectors with lowercase bold letters: **v**, **x**, **w**. We write the list itself inside square brackets:
 
-```
-v = [3, 1, 4]
-```
+
+$$
+\mathbf{v} = [3, 1, 4]
+$$
+
 
 The individual numbers in a vector are called its **components** or **entries**. The number of components is the vector's **dimension**. The vector above is 3-dimensional. To refer to a single component we write the vector's letter with a subscript — a small number written below and to the right — starting the count at 1:
 
-```
-v_1 = 3     v_2 = 1     v_3 = 4
-```
 
-You need one index to specify a number inside a vector. When we say "**v** is in R^n" (read: "*v* is in R-n"), we mean **v** is a vector of *n* real numbers. `R` stands for the real numbers — every ordinary number, including fractions and decimals, positive and negative. So $\mathbf{v} = [3, 1, 4]$ is in R^3.
+$$
+v_1 = 3     v_2 = 1     v_3 = 4
+$$
+
+
+You need one index to specify a number inside a vector. When we say "**v** is in R^n" (read: "*v* is in R-n"), we mean **v** is a vector of *n* real numbers. $R$ stands for the real numbers — every ordinary number, including fractions and decimals, positive and negative. So $\mathbf{v} = [3, 1, 4]$ is in R^3.
 
 There is a geometric picture that goes with this. A 2-dimensional vector `[3, 1]` can be drawn as an arrow starting at the origin (the point `(0,0)`) and ending at the point 3 units right and 1 unit up. A 3-dimensional vector is an arrow in 3D space. A 200-dimensional vector is an arrow in a 200-dimensional space that no one can visualize — but every rule we derive in 2D keeps working there, unchanged, and that is exactly why the algebra is worth having.
 
@@ -40,29 +44,35 @@ In machine learning, a vector is usually one of two things: a single **data poin
 
 **A matrix** is a rectangular grid of numbers, arranged in rows and columns. We write matrices with uppercase bold letters: **A**, **X**, **W**. Here is a matrix with 2 rows and 3 columns:
 
-```
-A = [ 1  2  3 ]
+
+$$
+\mathbf{A} = [ 1  2  3 ]
     [ 4  5  6 ]
-```
+$$
+
 
 We say **A** is a "2 by 3" matrix, written 2×3 — **rows first, then columns, always**. Getting this order right matters; almost every shape bug in ML code comes from mixing it up. To refer to a single number inside a matrix we use two subscripts, row then column:
 
-```
-A_11 = 1    A_12 = 2    A_13 = 3
-A_21 = 4    A_22 = 5    A_23 = 6
-```
+
+$$
+A_{11} = 1    A_{12} = 2    A_{13} = 3
+A_{21} = 4    A_{22} = 5    A_{23} = 6
+$$
+
 
 You need two indices to specify a number inside a matrix. In machine learning, the single most common use of a matrix is a **dataset**: each row is one data point, each column is one feature. A dataset of 1000 users described by 50 features each is a 1000×50 matrix.
 
 **A tensor** is the general version of this idea: an array of numbers with any number of indices. A scalar is a 0-index tensor, a vector is a 1-index tensor, a matrix is a 2-index tensor, and beyond that we just say "3-dimensional tensor," "4-dimensional tensor," and so on. The number of indices is called the tensor's **rank** or **order**. A color image is naturally a 3-dimensional tensor: height × width × color-channel (red, green, blue). A batch of 32 such images is a 4-dimensional tensor: 32 × height × width × 3. When you reach Part 5 and work with convolutional networks, you will handle 4-dimensional tensors constantly; the name is intimidating but the object is just "a grid of numbers with more than two directions to it."
 
-One more piece of notation, used everywhere from here on. The **transpose** of a matrix flips it across its diagonal, turning rows into columns. It is written with a superscript `T`:
+One more piece of notation, used everywhere from here on. The **transpose** of a matrix flips it across its diagonal, turning rows into columns. It is written with a superscript $T$:
 
-```
-A = [ 1  2  3 ]        A^T = [ 1  4 ]
+
+$$
+\mathbf{A} = [ 1  2  3 ]        \mathbf{A}^T = [ 1  4 ]
     [ 4  5  6 ]              [ 2  5 ]
                              [ 3  6 ]
-```
+$$
+
 
 A 2×3 matrix transposes into a 3×2 matrix. Transposing a vector turns a column of numbers into a row of numbers, which is why you will often see a dot product written as $\mathbf{x}^\mathbf{T} \mathbf{y}$.
 
@@ -70,11 +80,13 @@ A 2×3 matrix transposes into a 3×2 matrix. Transposing a vector turns a column
 
 Before the operations, one symbol that appears in every formula in this book. The Greek capital sigma, $\sum $, means "add up a sequence of things." The full form looks like this:
 
-```
-Σ_{i=1}^{n} v_i
-```
 
-Read it left to right: "sum, of the quantity *$v_i$*, as *i* runs from 1 up to *n*." The `i=1` underneath says where the counter starts. The `n` on top says where it stops. The $v_i$ on the right says what to add. It is exactly a `for` loop that accumulates a total:
+$$
+\sum _{i=1}^{n} v_i
+$$
+
+
+Read it left to right: "sum, of the quantity *$v_i$*, as *i* runs from 1 up to *n*." The $i=1$ underneath says where the counter starts. The `n` on top says where it stops. The $v_i$ on the right says what to add. It is exactly a `for` loop that accumulates a total:
 
 ```python
 total = 0
@@ -84,9 +96,11 @@ for i in range(1, n + 1):
 
 Concretely, if $\mathbf{v} = [3, 1, 4]$ then *n* = 3 and:
 
-```
-Σ_{i=1}^{3} v_i = v_1 + v_2 + v_3 = 3 + 1 + 4 = 8
-```
+
+$$
+\sum _{i=1}^{3} v_i = v_1 + v_2 + v_3 = 3 + 1 + 4 = 8
+$$
+
 
 That is the entire meaning of the symbol. Whenever you see a $\sum $ in this book, mentally expand it into the loop and the concrete addition, exactly as above.
 
@@ -162,9 +176,11 @@ The dot product is the most important operation in this chapter. It takes two ve
 
 **The formula.** For **u** and **v** both in R^n:
 
-```
-u · v = Σ_{i=1}^{n} u_i v_i = u_1 v_1 + u_2 v_2 + ... + u_n v_n
-```
+
+$$
+\mathbf{u} \cdot  \mathbf{v} = \sum _{i=1}^{n} u_i v_i = u_1 v_1 + u_2 v_2 + \dots + u_n v_n
+$$
+
 
 It is also written $\mathbf{u}^\mathbf{T} \mathbf{v}$ (u-transpose-v), which is the same thing written in matrix notation — you will see both.
 
@@ -178,7 +194,7 @@ It is also written $\mathbf{u}^\mathbf{T} \mathbf{v}$ (u-transpose-v), which is 
 
 **Step 4:** That sum, written compactly with the sigma notation from earlier, is $\sum _{i=1}^{n} w_i x_i$, which is exactly the dot product **w** · **x**. So the dot product is precisely "weighted total." Every linear model, every neuron in every neural network, computes a dot product and nothing more (plus one added constant, and then a nonlinear squashing in the neural network case).
 
-**Step 5:** There is a second, geometric meaning that will matter later. The dot product also satisfies $\mathbf{u} \cdot  \mathbf{v} = ||\mathbf{u}|| ||\mathbf{v}|| cos \theta $, where `||u||` is the length of **u** (defined below under norms) and *θ* is the angle between the two arrows. The consequence you need: if the two vectors point in similar directions, cos *θ* is near 1 and the dot product is large and positive; if they are perpendicular, cos *θ* = 0 and the dot product is exactly 0; if they point in opposite directions, the dot product is large and negative. This is why the dot product is the standard measure of *similarity* between two data points in ML.
+**Step 5:** There is a second, geometric meaning that will matter later. The dot product also satisfies $\mathbf{u} \cdot  \mathbf{v} = ||\mathbf{u}|| ||\mathbf{v}|| cos \theta $, where $\|\mathbf{u}\|$ is the length of **u** (defined below under norms) and *θ* is the angle between the two arrows. The consequence you need: if the two vectors point in similar directions, cos *θ* is near 1 and the dot product is large and positive; if they are perpendicular, cos *θ* = 0 and the dot product is exactly 0; if they point in opposite directions, the dot product is large and negative. This is why the dot product is the standard measure of *similarity* between two data points in ML.
 
 **Worked numeric example.** Let **a** = $[2, -1, 3]$ and **b** = `[4, 0, 5]`.
 
@@ -210,17 +226,21 @@ Matrix multiplication looks intimidating and is really just "a grid of dot produ
 
 **The shape rule.** You can multiply **A** by **B** only when the number of *columns* of **A** equals the number of *rows* of **B**. If **A** is *m*×*n* and **B** is *n*×*p*, then the product **C** = **AB** is *m*×*p*. The two inner numbers must match, and they vanish; the two outer numbers survive as the answer's shape:
 
-```
-(m × n) · (n × p)  →  (m × p)
+
+$$
+(m \times  n) \cdot  (n \times  p)  \rightarrow   (m \times  p)
       ^     ^
       these must be equal
-```
+$$
+
 
 **The formula.** The entry in row *i*, column *j* of **C** is the dot product of row *i* of **A** with column *j* of **B**:
 
-```
-C_ij = Σ_{k=1}^{n} A_ik B_kj
-```
+
+$$
+C_{ij} = \sum _{k=1}^{n} A_{ik} B_{kj}
+$$
+
 
 **Derivation, step by step.** Why this rule and not, say, multiplying matching entries?
 
@@ -234,44 +254,56 @@ C_ij = Σ_{k=1}^{n} A_ik B_kj
 
 **Worked numeric example: a 2×3 times a 3×2.** Let
 
-```
-A = [ 1  2  3 ]        B = [  7   8 ]
+
+$$
+\mathbf{A} = [ 1  2  3 ]        \mathbf{B} = [  7   8 ]
     [ 4  5  6 ]            [  9  10 ]
                            [ 11  12 ]
-```
+$$
+
 
 **Step 1: Check the shapes.** **A** is 2×3, **B** is 3×2. The inner numbers are 3 and 3 — they match, so the product exists. The result **C** will be 2×2 (the outer numbers). So we need to compute exactly four entries.
 
 **Step 2: Compute C_11** — row 1 of **A** dotted with column 1 of **B**. Row 1 of **A** is `[1, 2, 3]`. Column 1 of **B** is `[7, 9, 11]`.
 
-```
-C_11 = 1×7 + 2×9 + 3×11 = 7 + 18 + 33 = 58
-```
+
+$$
+C_{11} = 1\times 7 + 2\times 9 + 3\times 11 = 7 + 18 + 33 = 58
+$$
+
 
 **Step 3: Compute C_12** — row 1 of **A** dotted with column 2 of **B**. Column 2 of **B** is `[8, 10, 12]`.
 
-```
-C_12 = 1×8 + 2×10 + 3×12 = 8 + 20 + 36 = 64
-```
+
+$$
+C_{12} = 1\times 8 + 2\times 10 + 3\times 12 = 8 + 20 + 36 = 64
+$$
+
 
 **Step 4: Compute C_21** — row 2 of **A**, which is `[4, 5, 6]`, dotted with column 1 of **B**, which is `[7, 9, 11]`.
 
-```
-C_21 = 4×7 + 5×9 + 6×11 = 28 + 45 + 66 = 139
-```
+
+$$
+C_{21} = 4\times 7 + 5\times 9 + 6\times 11 = 28 + 45 + 66 = 139
+$$
+
 
 **Step 5: Compute C_22** — row 2 of **A** dotted with column 2 of **B**.
 
-```
-C_22 = 4×8 + 5×10 + 6×12 = 32 + 50 + 72 = 154
-```
+
+$$
+C_{22} = 4\times 8 + 5\times 10 + 6\times 12 = 32 + 50 + 72 = 154
+$$
+
 
 **Step 6: Assemble the 2×2 result** by placing each entry in its row and column:
 
-```
-C = AB = [  58   64 ]
+
+$$
+\mathbf{C} = AB = [  58   64 ]
          [ 139  154 ]
-```
+$$
+
 
 Notice what happened to the shapes: the shared dimension 3 disappeared into the sums, and the surviving 2 and 2 became the answer's shape. When you later see an error message like `shapes (32,784) and (128,10) not aligned`, this rule is what was violated: 784 ≠ 128.
 
@@ -281,11 +313,13 @@ Notice what happened to the shapes: the shared dimension 3 disappeared into the 
 
 **The definition.** The **identity matrix** **I**, of size *n*×*n*, has 1s down the main diagonal (top-left to bottom-right) and 0s everywhere else. For *n* = 3:
 
-```
+
+$$
 I = [ 1  0  0 ]
     [ 0  1  0 ]
     [ 0  0  1 ]
-```
+$$
+
 
 It is the matrix equivalent of the number 1: multiplying by it changes nothing. For any *n*×*n* matrix **A**, $AI = IA = \mathbf{A}$.
 
@@ -315,25 +349,31 @@ It is the matrix equivalent of the number 1: multiplying by it changes nothing. 
 
 **The definition.** The **inverse** of a square matrix **A**, written **A**^(−1), is the matrix that undoes it:
 
-```
-A A^{-1} = A^{-1} A = I
-```
+
+$$
+\mathbf{A} \mathbf{A}^{-1} = \mathbf{A}^{-1} \mathbf{A} = I
+$$
+
 
 If **A** is a transformation that stretches and rotates space, **A**^(−1) is the transformation that puts everything back. Not every matrix has one: if **A** squashes space flat (collapsing two different inputs onto the same output), no transformation can un-squash it, and we say **A** is **singular** or **non-invertible**.
 
 **The 2×2 formula.** For
 
-```
-A = [ a  b ]
+
+$$
+\mathbf{A} = [ a  b ]
     [ c  d ]
-```
+$$
+
 
 the **determinant** is the single number $det(\mathbf{A}) = ad - bc$, and the inverse is
 
-```
-A^{-1} = (1 / (ad − bc)) · [  d  −b ]
-                           [ −c   a ]
-```
+
+$$
+\mathbf{A}^{-1} = (1 / (ad - bc)) \cdot  [  d  -b ]
+                           [ -c   a ]
+$$
+
 
 If $ad - bc = 0$ the formula asks you to divide by zero, which is exactly the signal that the matrix is singular and no inverse exists. Intuitively, the determinant measures how much the matrix scales areas; a determinant of 0 means it flattens area to nothing, and flattening cannot be undone.
 
@@ -352,10 +392,12 @@ $(AM)_11 = ap + br$, $(AM)_12 = aq + bs$, $(AM)_21 = cp + dr$, $(AM)_22 = cq + d
 
 **Worked numeric example.** Let
 
-```
-A = [ 4  7 ]
+
+$$
+\mathbf{A} = [ 4  7 ]
     [ 2  6 ]
-```
+$$
+
 
 **Step 1: Compute the determinant.** Here $a = 4, b = 7, c = 2, d = 6$, so $det(\mathbf{A}) = ad - bc = (4)(6) - (7)(2) = 24 - 14 = 10$. It is nonzero, so an inverse exists.
 
@@ -365,10 +407,12 @@ A = [ 4  7 ]
 
 **Step 4: Divide every entry by the determinant, 10:**
 
-```
-A^{-1} = [  0.6  -0.7 ]
+
+$$
+\mathbf{A}^{-1} = [  0.6  -0.7 ]
          [ -0.2   0.4 ]
-```
+$$
+
 
 **Step 5: Verify by multiplying $\mathbf{A} \mathbf{A}^{-1}$ and checking we get I.**
 - Entry (1,1): $4(0.6) + 7(-0.2) = 2.4 - 1.4 = 1$ ✓
@@ -386,9 +430,11 @@ A **norm** is a way to answer "how big is this vector?" with a single non-negati
 
 **The L2 norm (Euclidean norm)** is ordinary straight-line length:
 
-```
-||v||_2 = sqrt( Σ_{i=1}^{n} v_i^2 ) = sqrt( v_1^2 + v_2^2 + ... + v_n^2 )
-```
+
+$$
+\|\mathbf{v}\|_2 = \sqrt ( \sum _{i=1}^{n} v_i^2 ) = \sqrt ( v_1^2 + v_2^2 + \dots + v_n^2 )
+$$
+
 
 **Derivation, step by step.**
 
@@ -412,11 +458,13 @@ So $||\mathbf{v}||_2 = 5$.
 
 **The L1 norm (Manhattan norm)** adds up the absolute values of the components:
 
-```
-||v||_1 = Σ_{i=1}^{n} |v_i| = |v_1| + |v_2| + ... + |v_n|
-```
 
-The vertical bars `|x|` mean **absolute value**: drop the minus sign if there is one, so $|-4| = 4$ and $|3| = 3$.
+$$
+\|\mathbf{v}\|_1 = \sum _{i=1}^{n} |v_i| = |v_1| + |v_2| + \dots + |v_n|
+$$
+
+
+The vertical bars $|\mathbf{x}|$ mean **absolute value**: drop the minus sign if there is one, so $|-4| = 4$ and $|3| = 3$.
 
 **Derivation, step by step.**
 
@@ -450,9 +498,11 @@ This is the most abstract idea in the chapter and it pays off in Part 3 (princip
 
 **The formula.**
 
-```
-A v = λ v          with v ≠ 0
-```
+
+$$
+\mathbf{A} \mathbf{v} = \lambda  \mathbf{v}          with \mathbf{v} \neq  0
+$$
+
 
 Here **v** is the eigenvector (a nonzero vector) and *λ* (the Greek letter lambda) is the eigenvalue (a scalar). Read it as: "applying **A** to **v** does the same thing as merely scaling **v** by *λ*."
 
@@ -466,9 +516,11 @@ Here **v** is the eigenvector (a nonzero vector) and *λ* (the Greek letter lamb
 
 **Step 4:** And we already know how to detect singularity: the determinant is zero. So the eigenvalues are precisely the values of *λ* satisfying
 
-```
-det(A − λI) = 0
-```
+
+$$
+\det (\mathbf{A} - \lambda I) = 0
+$$
+
 
 This is called the **characteristic equation**. For a 2×2 matrix it works out to a quadratic equation in *λ*, which you solve with the quadratic formula or by factoring.
 
@@ -476,23 +528,29 @@ This is called the **characteristic equation**. For a 2×2 matrix it works out t
 
 **Fully worked numeric example on a 2×2 matrix.** Let
 
-```
-A = [ 2  1 ]
+
+$$
+\mathbf{A} = [ 2  1 ]
     [ 1  2 ]
-```
+$$
+
 
 **Step 1: Form the matrix A − λI.** Subtracting *λ* times the identity subtracts *λ* from each diagonal entry only:
 
-```
-A − λI = [ 2−λ    1  ]
-         [  1   2−λ  ]
-```
 
-**Step 2: Write down its determinant** using $det = ad - bc$, with $a = 2-\lambda $, `b = 1`, `c = 1`, $d = 2-\lambda $:
+$$
+\mathbf{A} - \lambda I = [ 2-\lambda     1  ]
+         [  1   2-\lambda   ]
+$$
 
-```
-det(A − λI) = (2−λ)(2−λ) − (1)(1) = (2−λ)² − 1
-```
+
+**Step 2: Write down its determinant** using $det = ad - bc$, with $a = 2-\lambda $, $b = 1$, $c = 1$, $d = 2-\lambda $:
+
+
+$$
+\det (\mathbf{A} - \lambda I) = (2-\lambda )(2-\lambda ) - (1)(1) = (2-\lambda )^2 - 1
+$$
+
 
 **Step 3: Expand the square.** $(2-\lambda )² = 4 - 4\lambda  + \lambda ²$, so the determinant is $\lambda ² - 4\lambda  + 4 - 1 = \lambda ² - 4\lambda  + 3$.
 
@@ -500,10 +558,12 @@ det(A − λI) = (2−λ)(2−λ) − (1)(1) = (2−λ)² − 1
 
 **Step 5: Find the eigenvector for λ₁ = 3.** Substitute λ = 3 into $\mathbf{A} - \lambda \mathbf{I}$:
 
-```
-A − 3I = [ 2−3    1  ] = [ -1   1 ]
-         [  1   2−3  ]   [  1  -1 ]
-```
+
+$$
+\mathbf{A} - 3I = [ 2-3    1  ] = [ -1   1 ]
+         [  1   2-3  ]   [  1  -1 ]
+$$
+
 
 We need $(\mathbf{A} - 3I) \mathbf{v} = 0$, i.e. with $\mathbf{v} = [v_1, v_2]$:
 - Row 1: $-v_1 + v_2 = 0$, so $v_2 = v_1$.
@@ -519,10 +579,12 @@ So $\mathbf{A} v₁ = [3, 3] = 3 \cdot  [1, 1] = 3 v₁$ ✓. The output points 
 
 **Step 7: Find the eigenvector for λ₂ = 1.** Substitute λ = 1:
 
-```
-A − 1I = [ 1  1 ]
+
+$$
+\mathbf{A} - 1I = [ 1  1 ]
          [ 1  1 ]
-```
+$$
+
 
 We need $v_1 + v_2 = 0$, so $v_2 = -v_1$. Pick **v₂** = $[1, -1]$.
 
@@ -546,7 +608,7 @@ So $\mathbf{A} v₂ = [1, -1] = 1 \cdot  [1, -1] = 1 \cdot  v₂$ ✓. This dire
 
 **Similarity and retrieval (Part 6).** Semantic search, retrieval-augmented generation, and recommendation systems all work by embedding items as vectors and ranking by **cosine similarity**, which is the dot product divided by the two L2 norms: $cos \theta  = (\mathbf{u} \cdot  \mathbf{v}) / (||\mathbf{u}||₂ ||\mathbf{v}||₂)$. The whole retrieval step of a RAG system is one big matrix multiplication followed by a sort.
 
-**Attention in transformers (Part 6).** The core attention formula is $\text{softmax} (\mathbf{\mathbf{Q}}\mathbf{\mathbf{K}}^\mathbf{T} / \sqrt (d)) \mathbf{V}$ — a matrix multiplication of queries and transposed keys, scaled by a scalar, normalized, and multiplied by values. If you can read a matrix product, you can read the attention equation.
+**Attention in transformers (Part 6).** The core attention formula is $\text{softmax} (\mathbf{Q}\mathbf{K}^\mathbf{T} / \sqrt (d)) \mathbf{V}$ — a matrix multiplication of queries and transposed keys, scaled by a scalar, normalized, and multiplied by values. If you can read a matrix product, you can read the attention equation.
 
 **Regularization (Part 3).** L2 regularization adds $\lambda  ||\mathbf{w}||₂²$ to the loss; L1 regularization adds $\lambda  ||\mathbf{w}||₁$. Those are the two norms from this chapter, used verbatim, and their different geometries are what makes L1 produce sparse models and L2 produce small-but-dense ones.
 
@@ -885,10 +947,12 @@ Work each one out on paper before reading the answer.
 
 4. **Eigenvalues by hand.** Find the eigenvalues and one eigenvector for each, for the matrix
 
-   ```
-   A = [ 4  1 ]
+   
+$$
+\mathbf{A} = [ 4  1 ]
        [ 2  3 ]
-   ```
+$$
+
 
    **Answer.**
    **Step 1:** Form $\mathbf{A} - \lambda \mathbf{I} = [[4-\lambda , 1], [2, 3-\lambda ]]$.

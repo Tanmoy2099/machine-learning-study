@@ -34,43 +34,53 @@ Linear regression matters far beyond bakeries. It is the model every other model
 
 For a single input feature, the model learns a straight line. The family of functions the model is allowed to choose from — the **hypothesis** — is:
 
-```
-ŷ = w₁x + b
-```
 
-Read: the prediction `ŷ` ("y-hat") equals the input `x` scaled by the **weight** `w₁` and shifted by the **bias** or **intercept** `b`. This is simple linear regression.
+$$
+ŷ = w₁x + b
+$$
+
+
+Read: the prediction $ŷ$ ("y-hat") equals the input $\mathbf{x}$ scaled by the **weight** `w₁` and shifted by the **bias** or **intercept** $b$. This is simple linear regression.
 
 ### Multiple Linear (Multilinear) Regression
 
-When the dataset contains multiple input features (such as flour, oven temperature, humidity, etc.), the model generalizes to a multi-dimensional plane or hyperplane. For `d` input features, the hypothesis is:
+When the dataset contains multiple input features (such as flour, oven temperature, humidity, etc.), the model generalizes to a multi-dimensional plane or hyperplane. For $d$ input features, the hypothesis is:
 
-```
-ŷ = w₁x₁ + w₂x₂ + ... + w_d x_d + b
-```
 
-Each weight `wⱼ` answers one question: *holding everything else fixed, how much does the prediction change when feature `j` goes up by one unit?* This is **multiple linear regression** (sometimes called **multilinear regression**).
+$$
+ŷ = w₁x₁ + w₂x₂ + \dots + w_d x_d + b
+$$
 
-**The bias trick.** Carrying `b` separately clutters every formula. The standard fix is to invent a fake feature `x₀` that is always `1`, and call its weight $w₀ = b$. Then
 
-```
-ŷ = w₀·1 + w₁x₁ + ... + w_d x_d = wᵀx
-```
+Each weight `wⱼ` answers one question: *holding everything else fixed, how much does the prediction change when feature $j$ goes up by one unit?* This is **multiple linear regression** (sometimes called **multilinear regression**).
 
-and the whole model is one dot product (see [Linear Algebra](../01-math-foundations/01-linear-algebra.md)). Stack `n` examples as rows of a matrix `X` of shape $(n, d+1)$ whose first column is all ones — the **design matrix** — and all `n` predictions at once are one matrix-vector product:
+**The bias trick.** Carrying $b$ separately clutters every formula. The standard fix is to invent a fake feature `x₀` that is always `1`, and call its weight $w₀ = b$. Then
 
-```
+
+$$
+ŷ = w₀\cdot 1 + w₁x₁ + \dots + w_d x_d = wᵀx
+$$
+
+
+and the whole model is one dot product (see [Linear Algebra](../01-math-foundations/01-linear-algebra.md)). Stack `n` examples as rows of a matrix $\mathbf{X}$ of shape $(n, d+1)$ whose first column is all ones — the **design matrix** — and all `n` predictions at once are one matrix-vector product:
+
+
+$$
 ŷ = Xw
-```
+$$
+
 
 **Worked example: the design matrix for the bakery.** With $\mathbf{x} = [1, 2, 3, 4, 5]$ the design matrix is
 
-```
-X = [[1, 1],      y = [2,
+
+$$
+\mathbf{X} = [[1, 1],      \mathbf{y} = [2,
      [1, 2],           4,
      [1, 3],           5,
      [1, 4],           4,
      [1, 5]]           5]
-```
+$$
+
 
 The first column is the ones we invented; the second is the flour. If $\mathbf{w} = [2.2, 0.6]$ then `Xw` gives all five predictions in one shot: row 1 is $1(2.2) + 1(0.6) = 2.8$, row 2 is $2.2 + 2(0.6) = 3.4$, and so on down to $2.2 + 5(0.6) = 5.2$.
 
@@ -78,13 +88,15 @@ The first column is the ones we invented; the second is the flour. If $\mathbf{w
 
 The **residual** for example `i` is $ŷᵢ - yᵢ$, the signed gap between prediction and truth. The **mean squared error** averages the squares:
 
-```
-MSE(w) = (1/n) Σᵢ (ŷᵢ − yᵢ)² = (1/n) Σᵢ (wᵀxᵢ − yᵢ)²
-```
+
+$$
+MSE(\mathbf{w}) = (1/n) \sum ᵢ (ŷᵢ - yᵢ)^2 = (1/n) \sum ᵢ (wᵀxᵢ - yᵢ)^2
+$$
+
 
 In matrix form, with $e = Xw - \mathbf{y}$ the vector of residuals, $MSE = (1/n)‖Xw - \mathbf{y}‖²$.
 
-Two notes on conventions you will meet. Some texts write the **sum** of squared errors (SSE) with no `1/n`; some write `1/(2n)` because the 2 cancels the exponent when differentiating. None of these change *where* the minimum is — scaling a function by a positive constant moves its value, not its location — so pick one and stay consistent. This book uses `1/n`.
+Two notes on conventions you will meet. Some texts write the **sum** of squared errors (SSE) with no $1/n$; some write $1/(2n)$ because the 2 cancels the exponent when differentiating. None of these change *where* the minimum is — scaling a function by a positive constant moves its value, not its location — so pick one and stay consistent. This book uses $1/n$.
 
 **Worked example: computing MSE by hand.** Take the bakery data and the candidate line $ŷ = 0.6x + 2.2$.
 
@@ -118,105 +130,129 @@ So MSE = 0.48 for this line. The **root mean squared error**, $RMSE = \\sqrt {0}
 
 Because the loss is a smooth bowl, its minimum is the point where the gradient is zero. Setting that gradient to zero and solving gives the **normal equation** — a formula for the best weights with no iteration at all.
 
-**Step 1: write the loss in matrix form.** Drop the `1/n` (it scales the loss, not the location of its minimum) and expand:
+**Step 1: write the loss in matrix form.** Drop the $1/n$ (it scales the loss, not the location of its minimum) and expand:
 
-```
-L(w) = (Xw − y)ᵀ(Xw − y)
-```
+
+$$
+L(\mathbf{w}) = (Xw - \mathbf{y})ᵀ(Xw - \mathbf{y})
+$$
+
 
 **Step 2: multiply it out.** Treating this like $(a - b)² = a² - 2ab + b²$:
 
-```
-L(w) = wᵀXᵀXw − 2wᵀXᵀy + yᵀy
-```
+
+$$
+L(\mathbf{w}) = wᵀXᵀXw - 2wᵀXᵀy + yᵀy
+$$
+
 
 The middle term collapses from two cross terms into one because `wᵀXᵀy` and `yᵀXw` are both $1\times 1$ — plain numbers — and a number equals its own transpose, so the two are identical and add to `2wᵀXᵀy`.
 
-**Step 3: differentiate with respect to `w`.** Using the two matrix-calculus rules from [Calculus](../01-math-foundations/02-calculus.md) — $\partial (wᵀAw)/\partial \mathbf{w} = 2Aw$ for symmetric `A`, and $\partial (wᵀc)/\partial \mathbf{w} = c$ — and noting `XᵀX` is symmetric:
+**Step 3: differentiate with respect to $\mathbf{w}$.** Using the two matrix-calculus rules from [Calculus](../01-math-foundations/02-calculus.md) — $\partial (wᵀAw)/\partial \mathbf{w} = 2Aw$ for symmetric $\mathbf{A}$, and $\partial (wᵀc)/\partial \mathbf{w} = c$ — and noting `XᵀX` is symmetric:
 
-```
-∇L(w) = 2XᵀXw − 2Xᵀy
-```
 
-The last term `yᵀy` does not contain `w`, so it differentiates to zero.
+$$
+\nabla L(\mathbf{w}) = 2XᵀXw - 2Xᵀy
+$$
+
+
+The last term `yᵀy` does not contain $\mathbf{w}$, so it differentiates to zero.
 
 **Step 4: set the gradient to zero.** At the bottom of the bowl the surface is flat in every direction:
 
-```
-2XᵀXw − 2Xᵀy = 0   ⟹   XᵀXw = Xᵀy
-```
+
+$$
+2XᵀXw - 2Xᵀy = 0   ⟹   XᵀXw = Xᵀy
+$$
+
 
 This equation, $XᵀXw = Xᵀy$, is **the normal equation**.
 
-**Step 5: solve for `w`.** If `XᵀX` is invertible, multiply both sides by its inverse:
+**Step 5: solve for $\mathbf{w}$.** If `XᵀX` is invertible, multiply both sides by its inverse:
 
-```
-w = (XᵀX)⁻¹Xᵀy
-```
 
-**Step 6: sanity-check the shapes.** `X` is $(n, d+1)$, so `XᵀX` is $(d+1, d+1)$ — a small square matrix whose size depends on the number of *features*, not the number of examples. `Xᵀy` is $(d+1, 1)$. The product is $(d+1, 1)$: exactly one number per weight. Good.
+$$
+\mathbf{w} = (XᵀX)⁻¹Xᵀy
+$$
 
-Two things worth carrying away from this derivation. First, $XᵀXw = Xᵀy$ rearranges to $Xᵀ(Xw - \mathbf{y}) = 0$, i.e. $Xᵀe = 0$: **every column of `X` is orthogonal to the residual vector.** The first column is all ones, so $\sum eᵢ = 0$ — that is why the residuals in the worked example summed to zero. Second, in practice nobody computes `(XᵀX)⁻¹` explicitly; you solve the linear system directly (`np.linalg.solve`, or a QR/SVD-based routine as scikit-learn does), which is faster and far more numerically stable.
+
+**Step 6: sanity-check the shapes.** $\mathbf{X}$ is $(n, d+1)$, so `XᵀX` is $(d+1, d+1)$ — a small square matrix whose size depends on the number of *features*, not the number of examples. `Xᵀy` is $(d+1, 1)$. The product is $(d+1, 1)$: exactly one number per weight. Good.
+
+Two things worth carrying away from this derivation. First, $XᵀXw = Xᵀy$ rearranges to $Xᵀ(Xw - \mathbf{y}) = 0$, i.e. $Xᵀe = 0$: **every column of $\mathbf{X}$ is orthogonal to the residual vector.** The first column is all ones, so $\sum eᵢ = 0$ — that is why the residuals in the worked example summed to zero. Second, in practice nobody computes `(XᵀX)⁻¹` explicitly; you solve the linear system directly (`np.linalg.solve`, or a QR/SVD-based routine as scikit-learn does), which is faster and far more numerically stable.
 
 **Worked example A: the normal equation on a 2-point dataset.** Take just two points, `(1, 3)` and `(3, 7)`.
 
 **Step 1:** Build the design matrix and target vector.
 
-```
-X = [[1, 1],     y = [3,
+
+$$
+\mathbf{X} = [[1, 1],     \mathbf{y} = [3,
      [1, 3]]          7]
-```
+$$
+
 
 **Step 2:** Compute `XᵀX`. The top-left entry is the number of rows, `2`. The off-diagonals are $\sum xᵢ = 1 + 3 = 4$. The bottom-right is $\sum xᵢ² = 1 + 9 = 10$.
 
-```
+
+$$
 XᵀX = [[2, 4],
        [4, 10]]
-```
+$$
+
 
 **Step 3:** Compute `Xᵀy`. First entry is $\sum yᵢ = 3 + 7 = 10$; second is $\sum xᵢyᵢ = 1(3) + 3(7) = 24$.
 
-```
+
+$$
 Xᵀy = [10, 24]
-```
+$$
+
 
 **Step 4:** Invert `XᵀX`. For a 2×2 matrix `[[a,b],[c,d]]` the inverse is $(1/(ad-bc))\cdot [[d,-b],[-c,a]]$. Here $ad - bc = 2(10) - 4(4) = 20 - 16 = 4$.
 
-```
-(XᵀX)⁻¹ = (1/4)[[10, −4],
-                 [−4,  2]]
-```
+
+$$
+(XᵀX)⁻¹ = (1/4)[[10, -4],
+                 [-4,  2]]
+$$
+
 
 **Step 5:** Multiply. $\mathbf{w} = (1/4)[[10,-4],[-4,2]] \cdot  [10, 24]$.
 
 - First component: $(1/4)(10(10) + (-4)(24)) = (1/4)(100 - 96) = 1$
 - Second component: $(1/4)((-4)(10) + 2(24)) = (1/4)(-40 + 48) = 2$
 
-So $\mathbf{w} = [1, 2]$, meaning $ŷ = 2x + 1$. Check: at `x = 1`, $ŷ = 3$ ✓; at `x = 3`, $ŷ = 7$ ✓. With two points and two parameters the line passes exactly through both and the loss is zero — which is the point of the example. The machinery is right, but two points cannot tell you whether a line is a *good* description of anything. That takes more data than parameters.
+So $\mathbf{w} = [1, 2]$, meaning $ŷ = 2x + 1$. Check: at $\mathbf{x} = 1$, $ŷ = 3$ ✓; at $\mathbf{x} = 3$, $ŷ = 7$ ✓. With two points and two parameters the line passes exactly through both and the loss is zero — which is the point of the example. The machinery is right, but two points cannot tell you whether a line is a *good* description of anything. That takes more data than parameters.
 
 **Worked example B: the normal equation on the 5-point bakery data.**
 
-**Step 1:** `X` is the 5×2 matrix from earlier, $\mathbf{y} = [2, 4, 5, 4, 5]$.
+**Step 1:** $\mathbf{X}$ is the 5×2 matrix from earlier, $\mathbf{y} = [2, 4, 5, 4, 5]$.
 
-**Step 2:** Compute `XᵀX`. Top-left is `n = 5`. Off-diagonals are $\sum xᵢ = 1+2+3+4+5 = 15$. Bottom-right is $\sum xᵢ² = 1+4+9+16+25 = 55$.
+**Step 2:** Compute `XᵀX`. Top-left is $n = 5$. Off-diagonals are $\sum xᵢ = 1+2+3+4+5 = 15$. Bottom-right is $\sum xᵢ² = 1+4+9+16+25 = 55$.
 
-```
+
+$$
 XᵀX = [[ 5, 15],
        [15, 55]]
-```
+$$
+
 
 **Step 3:** Compute `Xᵀy`. First entry $\sum yᵢ = 2+4+5+4+5 = 20$. Second entry $\sum xᵢyᵢ = 1(2)+2(4)+3(5)+4(4)+5(5) = 2+8+15+16+25 = 66$.
 
-```
+
+$$
 Xᵀy = [20, 66]
-```
+$$
+
 
 **Step 4:** Determinant: $5(55) - 15(15) = 275 - 225 = 50$. So
 
-```
-(XᵀX)⁻¹ = (1/50)[[ 55, −15],
-                  [−15,   5]]
-```
+
+$$
+(XᵀX)⁻¹ = (1/50)[[ 55, -15],
+                  [-15,   5]]
+$$
+
 
 **Step 5:** Multiply out.
 
@@ -225,7 +261,7 @@ Xᵀy = [20, 66]
 
 So $\mathbf{w} = [2.2, 0.6]$ — precisely the line whose MSE of 0.48 we computed earlier, now confirmed to be the *best possible* line rather than a lucky guess. Every other line on this dataset has MSE greater than 0.48.
 
-**When the normal equation is the wrong tool.** It requires inverting a $(d+1)\times (d+1)$ matrix, which costs roughly `O(d³)` time. At `d = 20` features that is instant; at $d = 100,000$ (typical for text features) it is hopeless, and if two features are perfectly correlated `XᵀX` is singular and has no inverse at all. Both problems are why gradient descent, the slower-looking method, is what actually runs at scale.
+**When the normal equation is the wrong tool.** It requires inverting a $(d+1)\times (d+1)$ matrix, which costs roughly $O(d^3)$ time. At $d = 20$ features that is instant; at $d = 100,000$ (typical for text features) it is hopeless, and if two features are perfectly correlated `XᵀX` is singular and has no inverse at all. Both problems are why gradient descent, the slower-looking method, is what actually runs at scale.
 
 ### Gradient Descent for Linear Regression
 
@@ -233,29 +269,37 @@ The alternative to solving is walking. Start with arbitrary weights, compute whi
 
 **Step 1: write the loss for a single parameter vector.**
 
-```
-L(w) = (1/n) Σᵢ (wᵀxᵢ − yᵢ)²
-```
+
+$$
+L(\mathbf{w}) = (1/n) \sum ᵢ (wᵀxᵢ - yᵢ)^2
+$$
+
 
 **Step 2: differentiate with respect to one weight `wⱼ`.** By the chain rule, the derivative of $(wᵀxᵢ - yᵢ)²$ is $2(wᵀxᵢ - yᵢ)$ times the derivative of the inside. The inside is $w₀xᵢ₀ + w₁xᵢ₁ + ... - yᵢ$, and only the `wⱼ` term survives differentiation by `wⱼ`, leaving `xᵢⱼ`. So
 
-```
-∂L/∂wⱼ = (2/n) Σᵢ (ŷᵢ − yᵢ)·xᵢⱼ
-```
 
-**Step 3: read what that formula says in words.** *The gradient for feature `j` is the average residual, weighted by how large feature `j` was on each example.* If the model over-predicts (positive residual) on examples where `xⱼ` is large, the gradient is positive, and the update will decrease `wⱼ`. That is exactly the correction you would make by hand.
+$$
+\partial L/\partial wⱼ = (2/n) \sum ᵢ (ŷᵢ - yᵢ)\cdot xᵢⱼ
+$$
+
+
+**Step 3: read what that formula says in words.** *The gradient for feature $j$ is the average residual, weighted by how large feature $j$ was on each example.* If the model over-predicts (positive residual) on examples where `xⱼ` is large, the gradient is positive, and the update will decrease `wⱼ`. That is exactly the correction you would make by hand.
 
 **Step 4: stack all $d+1$ partial derivatives into one vector.**
 
-```
-∇L(w) = (2/n) Xᵀ(Xw − y)
-```
+
+$$
+\nabla L(\mathbf{w}) = (2/n) Xᵀ(Xw - \mathbf{y})
+$$
+
 
 **Step 5: write the update rule**, with learning rate $\alpha $:
 
-```
-w ← w − α∇L(w) = w − α(2/n)Xᵀ(Xw − y)
-```
+
+$$
+\mathbf{w} \leftarrow  \mathbf{w} - \alpha \nabla L(\mathbf{w}) = \mathbf{w} - \alpha (2/n)Xᵀ(Xw - \mathbf{y})
+$$
+
 
 **Step 6: note the connection to the normal equation.** Gradient descent stops moving when $\nabla \mathbf{L} = 0$, which is $Xᵀ(Xw - \mathbf{y}) = 0$ — the normal equation again. The two methods are not different answers; they are different routes to the same point.
 
@@ -279,13 +323,13 @@ w ← w − α∇L(w) = w − α(2/n)Xᵀ(Xw − y)
 - $w₀ = 0.4 - 0.05(0.72) = 0.364$
 - $w₁ = 1.32 - 0.05(5.04) = 1.068$
 
-Loss check: predictions `1.432, 2.500, 3.568, 4.636, 5.704`; residuals $-0.568, -1.500, -1.432, 0.636, 0.704$; squares `0.322624, 2.250000, 2.050624, 0.404496, 0.495616`, sum `5.52336`, `MSE = 1.104672`. Down again, from 1.6464 to 1.1047. Continue for a few hundred iterations and `w` creeps to `[2.2, 0.6]` — the normal-equation answer. (This dataset converges slowly because the feature is not standardized; the from-scratch section below shows why scaling matters.)
+Loss check: predictions `1.432, 2.500, 3.568, 4.636, 5.704`; residuals $-0.568, -1.500, -1.432, 0.636, 0.704$; squares `0.322624, 2.250000, 2.050624, 0.404496, 0.495616`, sum `5.52336`, $MSE = 1.104672$. Down again, from 1.6464 to 1.1047. Continue for a few hundred iterations and $\mathbf{w}$ creeps to `[2.2, 0.6]` — the normal-equation answer. (This dataset converges slowly because the feature is not standardized; the from-scratch section below shows why scaling matters.)
 
 ### Assumptions of Linear Regression
 
 Linear regression will happily fit any numbers you hand it. Whether the fit *means* anything depends on assumptions that are rarely all true and are worth stating plainly.
 
-- **Linearity.** The true relationship between features and target is (approximately) a straight line / flat plane. If the truth is a curve, the model is biased no matter how much data you collect — the underfitting case from [Bias, Variance and Overfitting](../02-ml-foundations/03-bias-variance-overfitting.md). The standard fix is to add transformed features (`x²`, $\log  \mathbf{x}$, interaction terms `x₁x₂`); the model stays *linear in the weights*, which is all the math requires, while the fitted curve bends.
+- **Linearity.** The true relationship between features and target is (approximately) a straight line / flat plane. If the truth is a curve, the model is biased no matter how much data you collect — the underfitting case from [Bias, Variance and Overfitting](../02-ml-foundations/03-bias-variance-overfitting.md). The standard fix is to add transformed features ($\mathbf{x}^2$, $\log  \mathbf{x}$, interaction terms `x₁x₂`); the model stays *linear in the weights*, which is all the math requires, while the fitted curve bends.
 - **Independence of errors.** Knowing one example's residual tells you nothing about the next one's. Time series violate this constantly (today's error looks like yesterday's), which is why plain linear regression on stock prices produces confident nonsense.
 - **Homoscedasticity** — constant error variance. The spread of residuals should not grow with the prediction. If predicting house prices is accurate to ±$5k for cheap houses and ±$200k for mansions, the model has been talked into caring far more about mansions than you intended. Regressing on $\log (price)$ is the usual repair.
 - **No perfect multicollinearity.** No feature is an exact linear combination of others. Include both "height in cm" and "height in inches" and `XᵀX` is singular, the inverse does not exist, and the individual weights become meaningless (predictions may still be fine). Ridge regression, which adds $\lambda \mathbf{I}$ to `XᵀX`, fixes this by construction.
@@ -297,7 +341,7 @@ The pragmatic reading: assumptions 1 and 2 affect whether your predictions are a
 
 **As the baseline that must be beaten.** Before any team ships a gradient-boosted model or a neural network for a regression problem, someone fits a linear regression. If the fancy model does not clearly beat it on held-out data, the fancy model does not ship. A surprising fraction of "the deep model isn't working" investigations end with the discovery that it never beat the linear baseline.
 
-**As the building block of neural networks.** A single neuron computes $activation(wᵀx + b)$. Strip the activation and you have exactly this chapter's hypothesis. A dense layer is a stack of linear regressions sharing an input; Part 4's [Perceptron and MLP](../04-neural-networks/01-perceptron-and-mlp.md) starts here and adds a nonlinearity. Everything in this chapter — the MSE loss, the gradient `(2/n)Xᵀe`, the update rule — reappears unchanged as the last layer of a deep regression model.
+**As the building block of neural networks.** A single neuron computes $activation(wᵀx + b)$. Strip the activation and you have exactly this chapter's hypothesis. A dense layer is a stack of linear regressions sharing an input; Part 4's [Perceptron and MLP](../04-neural-networks/01-perceptron-and-mlp.md) starts here and adds a nonlinearity. Everything in this chapter — the MSE loss, the gradient $(2/n)Xᵀe$, the update rule — reappears unchanged as the last layer of a deep regression model.
 
 **Where interpretability is mandatory.** Clinical risk scores, credit models, insurance pricing, and econometrics use linear models because a regulator can be shown the coefficients. "Each additional year of age raises the predicted premium by $34" is auditable in a way that a forest of 500 trees is not.
 
@@ -339,7 +383,7 @@ flowchart TD
     SUM --> OPT["No other slope-intercept pair<br/>produces a smaller number.<br/>That is what least squares means."]
 ```
 
-**Diagram 2: the loss surface is a bowl.** Every candidate line is a point in the `(b, w₁)` plane; the height is its MSE. This traces a cross-section through the bowl by fixing `b = 2.2` and varying the slope, showing that the loss rises quadratically on both sides of the optimum.
+**Diagram 2: the loss surface is a bowl.** Every candidate line is a point in the `(b, w₁)` plane; the height is its MSE. This traces a cross-section through the bowl by fixing $b = 2.2$ and varying the slope, showing that the loss rises quadratically on both sides of the optimum.
 
 ```mermaid
 flowchart TD
@@ -438,7 +482,8 @@ print(f"\n5-point example : b = {w_small[0]:.4f}, w1 = {w_small[1]:.4f}, MSE = {
 
 Output:
 
-```
+
+$$
 epoch      loss        b       w1
     0    80.5922   0.0000   0.0000
     1     1.6471   0.8443   2.7710
@@ -453,15 +498,16 @@ gradient descent: b = 2.9682, w1 = 1.9949, MSE = 0.2352
 normal equation : b = 2.9963, w1 = 1.9869, MSE = 0.2350
 
 5-point example : b = 2.2000, w1 = 0.6000, MSE = 0.4800
-```
+$$
+
 
 **Reading the output.** Three things are worth noticing, and they are the practical lessons of the whole chapter.
 
 1. **The first step does almost all the work.** Loss falls from 80.59 to 1.65 in one iteration, because starting at $\mathbf{w} = [0, 0]$ is very far from the answer and the gradient there is enormous. The remaining 199 iterations grind out the last 1.4 units of loss. This shape — a cliff then a long tail — is what every real training curve looks like, and it is why loss plots are usually drawn on a log scale.
-2. **The slope converges fast, the intercept slowly.** By epoch 1, `w1` is already 2.77 (true value 2.0); the intercept is still at 0.84 and does not reach 3.0 even after 200 epochs. The cause is scale: the intercept's feature is always `1`, while `x` ranges over `[0, 5]`, so the loss surface is a long narrow valley rather than a round bowl, and gradient descent zig-zags along it. Standardizing `x` to mean 0 and standard deviation 1 makes the valley round and both parameters converge at the same rate. **This is the single most common cause of "my model trains too slowly."**
+2. **The slope converges fast, the intercept slowly.** By epoch 1, `w1` is already 2.77 (true value 2.0); the intercept is still at 0.84 and does not reach 3.0 even after 200 epochs. The cause is scale: the intercept's feature is always `1`, while $\mathbf{x}$ ranges over `[0, 5]`, so the loss surface is a long narrow valley rather than a round bowl, and gradient descent zig-zags along it. Standardizing $\mathbf{x}$ to mean 0 and standard deviation 1 makes the valley round and both parameters converge at the same rate. **This is the single most common cause of "my model trains too slowly."**
 3. **Gradient descent has not fully converged, and it does not matter.** Its final MSE is 0.2352 versus the closed form's 0.2350 — a difference in the fourth decimal, invisible in any prediction you would make. Chasing the exact optimum of the *training* loss is rarely worth it; the gap to the true parameters (3.0 and 2.0) is dominated by the noise in the data, not by the optimizer.
 
-And the 5-point block confirms the by-hand arithmetic: `b = 2.2`, $w₁ = 0.6$, `MSE = 0.48`, exactly as derived.
+And the 5-point block confirms the by-hand arithmetic: $b = 2.2$, $w₁ = 0.6$, $MSE = 0.48$, exactly as derived.
 
 ## Library Implementation
 
@@ -507,20 +553,22 @@ print(f"5-point fit  : b = {small.intercept_:.4f}, w1 = {small.coef_[0]:.4f}")
 
 Output:
 
-```
+
+$$
 intercept b  = 2.9963   (true value 3.0)
 slope    w1  = 1.9869   (true value 2.0)
 MSE          = 0.2350
 R^2          = 0.9747
-prediction at x = 2.5: 7.9636
+prediction at \mathbf{x} = 2.5: 7.9636
 
 SGDRegressor : b = 2.9548, w1 = 1.9761
 5-point fit  : b = 2.2000, w1 = 0.6000
-```
+$$
 
-**Reading the output.** `LinearRegression` reproduces the from-scratch normal equation to every printed digit (2.9963 / 1.9869), which is the point: the library is not doing anything you have not just implemented. It uses an SVD-based least-squares solver rather than forming `(XᵀX)⁻¹`, so it degrades gracefully when features are collinear instead of crashing. $R² = 0.9747$ says the model explains 97.5% of the variance in `y`; the missing 2.5% is the noise we injected and no model could recover it.
 
-`SGDRegressor` is the library's iterative solver — the same algorithm as the from-scratch code — and it lands at `2.9548 / 1.9761`, close but not identical, for exactly the reason discussed above: unstandardized features. In practice you would wrap it in a `Pipeline` with `StandardScaler`, which is the only way `SGDRegressor` is meant to be used. Reach for it when the data does not fit in memory ($partial_{fit}$ streams mini-batches) and for `LinearRegression` in essentially every other case.
+**Reading the output.** `LinearRegression` reproduces the from-scratch normal equation to every printed digit (2.9963 / 1.9869), which is the point: the library is not doing anything you have not just implemented. It uses an SVD-based least-squares solver rather than forming `(XᵀX)⁻¹`, so it degrades gracefully when features are collinear instead of crashing. $R² = 0.9747$ says the model explains 97.5% of the variance in $\mathbf{y}$; the missing 2.5% is the noise we injected and no model could recover it.
+
+`SGDRegressor` is the library's iterative solver — the same algorithm as the from-scratch code — and it lands at $2.9548 / 1.9761$, close but not identical, for exactly the reason discussed above: unstandardized features. In practice you would wrap it in a `Pipeline` with `StandardScaler`, which is the only way `SGDRegressor` is meant to be used. Reach for it when the data does not fit in memory ($partial_{fit}$ streams mini-batches) and for `LinearRegression` in essentially every other case.
 
 Three variants you should know by name, each a one-line substitution:
 
@@ -532,33 +580,41 @@ All three require standardized features, since the penalty is applied to the raw
 
 ## Exercises
 
-1. **Hand-derive the normal-equation solution for a 3-point dataset.** The points are `(1, 1)`, `(2, 2)`, `(3, 6)`. Fit $ŷ = w₁x + w₀$ by computing `X`, `XᵀX`, `Xᵀy`, `(XᵀX)⁻¹`, and finally `w`. Then compute the residuals, verify they sum to zero, and compute the MSE.
+1. **Hand-derive the normal-equation solution for a 3-point dataset.** The points are `(1, 1)`, `(2, 2)`, `(3, 6)`. Fit $ŷ = w₁x + w₀$ by computing $\mathbf{X}$, `XᵀX`, `Xᵀy`, `(XᵀX)⁻¹`, and finally $\mathbf{w}$. Then compute the residuals, verify they sum to zero, and compute the MSE.
 
    **Answer.**
 
    *Step 1 — design matrix.* Prepend a column of ones:
-   ```
-   X = [[1, 1],      y = [1,
+   
+$$
+\mathbf{X} = [[1, 1],      \mathbf{y} = [1,
         [1, 2],           2,
         [1, 3]]           6]
-   ```
+$$
 
-   *Step 2 — `XᵀX`.* Top-left is `n = 3`. Off-diagonals are $\sum \mathbf{x} = 1 + 2 + 3 = 6$. Bottom-right is $\sum x² = 1 + 4 + 9 = 14$.
-   ```
-   XᵀX = [[3, 6],
+
+   *Step 2 — `XᵀX`.* Top-left is $n = 3$. Off-diagonals are $\sum \mathbf{x} = 1 + 2 + 3 = 6$. Bottom-right is $\sum x² = 1 + 4 + 9 = 14$.
+   
+$$
+XᵀX = [[3, 6],
           [6, 14]]
-   ```
+$$
+
 
    *Step 3 — `Xᵀy`.* First entry $\sum \mathbf{y} = 1 + 2 + 6 = 9$. Second entry $\sum xy = 1(1) + 2(2) + 3(6) = 1 + 4 + 18 = 23$.
-   ```
-   Xᵀy = [9, 23]
-   ```
+   
+$$
+Xᵀy = [9, 23]
+$$
+
 
    *Step 4 — invert.* Determinant $= 3(14) - 6(6) = 42 - 36 = 6$. So
-   ```
-   (XᵀX)⁻¹ = (1/6)[[14, −6],
-                    [−6,  3]]
-   ```
+   
+$$
+(XᵀX)⁻¹ = (1/6)[[14, -6],
+                    [-6,  3]]
+$$
+
 
    *Step 5 — multiply.*
    - $w₀ = (1/6)(14(9) + (-6)(23)) = (1/6)(126 - 138) = -12/6 = -2$
@@ -574,7 +630,7 @@ All three require standardized features, since the penalty is applied to the raw
 
 2. **Why does the sum of residuals equal zero whenever an intercept is fitted, and what happens if you drop the intercept?** Answer in terms of the normal equation, then verify numerically on the dataset from Exercise 1 fitted *without* an intercept.
 
-   **Answer.** The normal equation $XᵀXw = Xᵀy$ rearranges to $Xᵀ(Xw - \mathbf{y}) = 0$, i.e. $Xᵀe = 0$ where `e` is the residual vector. This says each *column* of `X` has zero dot product with `e`. When an intercept is fitted, the first column is all ones, so that condition reads $\sum ᵢ eᵢ \cdot  1 = 0$ — the residuals must sum to zero. It is not a property of the data; it is a consequence of having a parameter whose only job is to shift everything up or down. If the residuals summed to +3, shifting the intercept down would reduce the loss, so you would not be at the optimum.
+   **Answer.** The normal equation $XᵀXw = Xᵀy$ rearranges to $Xᵀ(Xw - \mathbf{y}) = 0$, i.e. $Xᵀe = 0$ where $e$ is the residual vector. This says each *column* of $\mathbf{X}$ has zero dot product with $e$. When an intercept is fitted, the first column is all ones, so that condition reads $\sum ᵢ eᵢ \cdot  1 = 0$ — the residuals must sum to zero. It is not a property of the data; it is a consequence of having a parameter whose only job is to shift everything up or down. If the residuals summed to +3, shifting the intercept down would reduce the loss, so you would not be at the optimum.
 
    Drop the intercept and the guarantee vanishes. Fitting $ŷ = w₁x$ on `(1,1), (2,2), (3,6)` means minimizing $\sum (w₁xᵢ - yᵢ)²$, whose single normal equation is $w₁\sum x² = \sum xy$, giving $w₁ = 23/14 \approx  1.642857$. Predictions: `1.642857, 3.285714, 4.928571`. Residuals: $+0.642857, +1.285714, -1.071429$, which sum to $+0.857143$, not zero. The remaining orthogonality condition still holds: $\sum eᵢxᵢ = 0.642857 + 2.571429 - 3.214286 = 0$ ✓. MSE is $(0.413265 + 1.653061 + 1.147959)/3 = 3.214286/3 \approx  1.0714$, more than double the with-intercept fit of 0.5 — as it must be, since the intercept-free model is a strictly smaller hypothesis class.
 
@@ -582,7 +638,7 @@ All three require standardized features, since the penalty is applied to the raw
 
    **Answer.**
 
-   *(a)* `n = 4`, $\sum \mathbf{x} = 10$, $\sum x² = 30$, $\sum \mathbf{y} = 26$, $\sum xy = 1(1) + 2(2) + 3(3) + 4(20) = 1 + 4 + 9 + 80 = 94$. Using the two-parameter formulas: $slope = (n\sum xy - \sum \mathbf{x}\sum \mathbf{y})/(n\sum x² - (\sum \mathbf{x})²) = (4(94) - 10(26))/(4(30) - 100) = (376 - 260)/20 = 116/20 = 5.8$. Intercept $= (\sum \mathbf{y} - slope\cdot \sum \mathbf{x})/n = (26 - 58)/4 = -8$. So $ŷ = 5.8x - 8$. Without the outlier the first three points give a perfect $ŷ = \mathbf{x}$, slope 1. **One bad point in four multiplied the slope by nearly six.**
+   *(a)* $n = 4$, $\sum \mathbf{x} = 10$, $\sum x² = 30$, $\sum \mathbf{y} = 26$, $\sum xy = 1(1) + 2(2) + 3(3) + 4(20) = 1 + 4 + 9 + 80 = 94$. Using the two-parameter formulas: $slope = (n\sum xy - \sum \mathbf{x}\sum \mathbf{y})/(n\sum x² - (\sum \mathbf{x})²) = (4(94) - 10(26))/(4(30) - 100) = (376 - 260)/20 = 116/20 = 5.8$. Intercept $= (\sum \mathbf{y} - slope\cdot \sum \mathbf{x})/n = (26 - 58)/4 = -8$. So $ŷ = 5.8x - 8$. Without the outlier the first three points give a perfect $ŷ = \mathbf{x}$, slope 1. **One bad point in four multiplied the slope by nearly six.**
 
    *(b)* Absolute (L1) loss grows linearly with the residual instead of quadratically, so the outlier's influence does not compound. The L1-optimal line would stay close to $ŷ = \mathbf{x}$, accept a residual of roughly 16 on the outlier, and fit the three good points nearly exactly — because moving the line one unit toward the outlier costs three units of error on the good points and saves only one on the bad one. Least squares makes the opposite trade because it is comparing *squared* quantities, where the single large residual dominates the sum.
 
@@ -619,36 +675,38 @@ All three require standardized features, since the penalty is applied to the raw
 
    Output:
 
-   ```
-     lambda         b        w1        w2     w1+w2  train MSE
+   
+$$
+lambda         b        w1        w2     w1+w2  train MSE
        0.00    1.9891    6.0055   -2.9969    3.0086    0.00799
        0.01    1.9905    1.6982    1.3111    3.0093    0.00832
        0.10    1.9895    1.5233    1.4827    3.0059    0.00836
        1.00    1.9795    1.4881    1.4837    2.9718    0.00948
       10.00    1.8909    1.3349    1.3341    2.6689    0.09931
-   ```
+$$
 
-   What to read from it. At $\lambda  = 0$ (plain OLS) the two coefficients are wild — $+6.01$ and $-3.00$ — even though their *sum* is a sensible 3.01 and the fit itself is excellent (MSE 0.008). With $x1 \approx  x2$, the loss depends almost entirely on $w1 + w2$, so the individual values are nearly unconstrained and get set by whatever microscopic noise distinguishes the two columns. Any attempt to interpret them ("feature 2 hurts the prediction!") would be nonsense, and re-running with different noise would produce completely different coefficients. The moment $\lambda $ becomes nonzero the penalty $w1² + w2²$ breaks the tie, preferring the split that minimizes the squared norm — which, for a fixed sum, is the equal split. By $\lambda  = 0.1$ the two coefficients are `1.52 / 1.48`, stable and interpretable, at a cost of 0.0004 in training MSE. Push $\lambda $ higher and the *sum* itself starts shrinking below its true value of 3 (2.97 at $\lambda  = 1$, 2.67 at $\lambda  = 10$, with training MSE up more than tenfold): that is deliberate **shrinkage**, trading bias for variance exactly as described in [Bias, Variance and Overfitting](../02-ml-foundations/03-bias-variance-overfitting.md). Note that training MSE rises monotonically with $\lambda $ and so is *not* the number to select on — choose $\lambda $ by cross-validation on held-out data (`RidgeCV` does this for you). Note also that the intercept is deliberately left unpenalized: shrinking it toward zero would bias every prediction toward zero for no benefit.
+
+   What to read from it. At $\lambda  = 0$ (plain OLS) the two coefficients are wild — $+6.01$ and $-3.00$ — even though their *sum* is a sensible 3.01 and the fit itself is excellent (MSE 0.008). With $x1 \approx  x2$, the loss depends almost entirely on $w1 + w2$, so the individual values are nearly unconstrained and get set by whatever microscopic noise distinguishes the two columns. Any attempt to interpret them ("feature 2 hurts the prediction!") would be nonsense, and re-running with different noise would produce completely different coefficients. The moment $\lambda $ becomes nonzero the penalty $w1² + w2²$ breaks the tie, preferring the split that minimizes the squared norm — which, for a fixed sum, is the equal split. By $\lambda  = 0.1$ the two coefficients are $1.52 / 1.48$, stable and interpretable, at a cost of 0.0004 in training MSE. Push $\lambda $ higher and the *sum* itself starts shrinking below its true value of 3 (2.97 at $\lambda  = 1$, 2.67 at $\lambda  = 10$, with training MSE up more than tenfold): that is deliberate **shrinkage**, trading bias for variance exactly as described in [Bias, Variance and Overfitting](../02-ml-foundations/03-bias-variance-overfitting.md). Note that training MSE rises monotonically with $\lambda $ and so is *not* the number to select on — choose $\lambda $ by cross-validation on held-out data (`RidgeCV` does this for you). Note also that the intercept is deliberately left unpenalized: shrinking it toward zero would bias every prediction toward zero for no benefit.
 
 ## Key Takeaways
 
-- **Linear regression predicts $ŷ = wᵀx$** after the bias trick (prepend a constant-1 feature). All `n` predictions at once are the single matrix product `Xw`, where `X` is the $(n, d+1)$ design matrix.
+- **Linear regression predicts $ŷ = wᵀx$** after the bias trick (prepend a constant-1 feature). All `n` predictions at once are the single matrix product `Xw`, where $\mathbf{X}$ is the $(n, d+1)$ design matrix.
 - **Least squares minimizes $MSE = (1/n)‖Xw - \mathbf{y}‖²$.** Squaring removes signs, punishes large errors disproportionately, and — decisively — makes the loss a smooth convex bowl with a closed-form minimum. Absolute error has none of the third property.
 - **The normal equation is $XᵀXw = Xᵀy$, solved as $\mathbf{w} = (XᵀX)⁻¹Xᵀy$.** It comes from expanding the loss, differentiating to $\nabla \mathbf{L} = 2XᵀXw - 2Xᵀy$, and setting that to zero. On the bakery data $XᵀX = [[5,15],[15,55]]$ and $Xᵀy = [20,66]$ give $\mathbf{w} = [2.2, 0.6]$ with MSE 0.48.
 - **$Xᵀ(Xw - \mathbf{y}) = 0$ is the geometric content of the solution:** every feature column is orthogonal to the residuals. Since the intercept's column is all ones, **fitted residuals always sum to zero** — a free correctness check on any implementation.
 - **Gradient descent gives the same answer by walking.** The gradient is $(2/n)Xᵀ(Xw - \mathbf{y})$ — the average residual weighted by each feature — and the update is $\mathbf{w} ← \mathbf{w} - \alpha \nabla \mathbf{L}$. On the bakery data from `[0,0]` with $\alpha  = 0.05$: MSE falls 17.2 → 1.6464 → 1.1047, and the slope's gradient flips sign at step 2 as it corrects an overshoot.
-- **Use the normal equation for small `d`, gradient descent for large `d` or large `n`.** Inverting `XᵀX` costs `O(d³)` and fails outright on perfectly collinear features; gradient descent costs `O(nd)` per step and does not care.
+- **Use the normal equation for small $d$, gradient descent for large $d$ or large `n`.** Inverting `XᵀX` costs $O(d^3)$ and fails outright on perfectly collinear features; gradient descent costs $O(nd)$ per step and does not care.
 - **Standardize your features.** Unstandardized inputs make the loss surface a long narrow valley, and gradient descent crawls along it — visible in the from-scratch output where the slope converges in one epoch and the intercept has not arrived after 200.
 - **The assumptions that affect predictions are linearity and independence of errors.** Homoscedasticity, no-perfect-multicollinearity, and normal errors matter for interpreting *coefficients* and computing confidence intervals, not for point prediction accuracy.
 - **Least squares is fragile to outliers** by construction — one point in four moved the fitted slope from 1 to 5.8 in Exercise 3. Use Huber or quantile regression, or clean the data.
 - **Ridge ($+\lambda ‖\mathbf{w}‖²$) and Lasso ($+\lambda ‖\mathbf{w}‖₁$) are the versions you actually deploy.** Ridge makes $XᵀX + \lambda \mathbf{I}$ always invertible and splits weight sensibly among correlated features; Lasso zeroes weights and selects features. Both need standardized inputs and a cross-validated $\lambda $.
-- **This chapter is the base case for the rest of the book.** Add a sigmoid and you get logistic regression; add a nonlinearity and stack it and you get a neural network. The MSE loss and the gradient `(2/n)Xᵀe` reappear verbatim in the regression head of every deep model.
+- **This chapter is the base case for the rest of the book.** Add a sigmoid and you get logistic regression; add a nonlinearity and stack it and you get a neural network. The MSE loss and the gradient $(2/n)Xᵀe$ reappear verbatim in the regression head of every deep model.
 
 ## Further Reading
 
 - **Gareth James et al., *An Introduction to Statistical Learning*, Chapter 3** — the best first treatment of linear regression anywhere: simple and multiple regression, interpreting coefficients, interaction terms, and a careful discussion of what the assumptions buy you. Free online.
-- **Hastie, Tibshirani and Friedman, *The Elements of Statistical Learning*, Chapter 3** — the same material at research level, including the geometry of least squares as an orthogonal projection onto the column space of `X`, and the full development of ridge, lasso and subset selection. Free online.
-- **Gilbert Strang, *Introduction to Linear Algebra*, chapter on projections and least squares** — where the normal equation comes from if you approach it geometrically rather than by calculus: `Xw` is the projection of `y` onto the column space, and the residual is what is left over, necessarily orthogonal to that space. Strang's MIT 18.06 lectures cover this in one memorable hour.
+- **Hastie, Tibshirani and Friedman, *The Elements of Statistical Learning*, Chapter 3** — the same material at research level, including the geometry of least squares as an orthogonal projection onto the column space of $\mathbf{X}$, and the full development of ridge, lasso and subset selection. Free online.
+- **Gilbert Strang, *Introduction to Linear Algebra*, chapter on projections and least squares** — where the normal equation comes from if you approach it geometrically rather than by calculus: `Xw` is the projection of $\mathbf{y}$ onto the column space, and the residual is what is left over, necessarily orthogonal to that space. Strang's MIT 18.06 lectures cover this in one memorable hour.
 - **The scikit-learn User Guide, section 1.1 ("Linear Models")** — the practical catalogue: OLS, ridge, lasso, elastic net, least-angle regression, Huber and quantile regression, plus notes on which solver is used for each and when it matters.
-- **The Gauss-Markov theorem** — the named result stating that among all *unbiased* estimators that are linear in `y`, least squares has the smallest variance. Worth knowing by name for interviews; the important nuance is the word "unbiased", since ridge is biased and frequently beats OLS on held-out error anyway. Any graduate econometrics text (Wooldridge, *Introductory Econometrics*, Chapter 3) states and proves it.
+- **The Gauss-Markov theorem** — the named result stating that among all *unbiased* estimators that are linear in $\mathbf{y}$, least squares has the smallest variance. Worth knowing by name for interviews; the important nuance is the word "unbiased", since ridge is biased and frequently beats OLS on held-out error anyway. Any graduate econometrics text (Wooldridge, *Introductory Econometrics*, Chapter 3) states and proves it.
 - **Frank Anscombe, "Graphs in Statistical Analysis" (1973)** — the source of Anscombe's quartet: four datasets with identical means, variances, correlations and fitted regression lines that look completely different when plotted. Fifteen minutes with it will permanently cure any temptation to trust summary statistics without a scatter plot.

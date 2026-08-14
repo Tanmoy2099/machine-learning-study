@@ -12,7 +12,7 @@ This chapter derives collaborative filtering two ways — a memory-based method 
 
 ### The Working Ratings Matrix
 
-Three users (`A`, `B`, `C`) and four items (`I1`–`I4`), ratings on a 1–5 scale, with `0` marking a rating that does not exist yet (not a rating of zero):
+Three users ($\mathbf{A}$, $\mathbf{B}$, $\mathbf{C}$) and four items (`I1`–`I4`), ratings on a 1–5 scale, with `0` marking a rating that does not exist yet (not a rating of zero):
 
 | user | I1 | I2 | I3 | I4 |
 |---|---|---|---|---|
@@ -26,9 +26,11 @@ The goal for the first worked example: **predict user A's missing rating for ite
 
 **Step 1: Define cosine similarity between two users, restricted to items both have rated.** Two users are compared only on the items they have *both* rated (their co-rated items), because an unrated item carries no information about agreement or disagreement:
 
-```
-sim(u, v) = (r_u · r_v) / (‖r_u‖ ‖r_v‖)
-```
+
+$$
+sim(\mathbf{u}, \mathbf{v}) = (r_u \cdot  r_v) / (‖r_u‖ ‖r_v‖)
+$$
+
 
 where $r_u$, $r_v$ are the users' rating vectors restricted to the co-rated items.
 
@@ -48,9 +50,11 @@ where $r_u$, $r_v$ are the users' rating vectors restricted to the co-rated item
 
 **Step 4: Predict A's rating for I3 as a similarity-weighted average of the other users' I3 ratings.** Both B and C rated I3 (`2` and `5` respectively):
 
-```
-pred(A, I3) = (sim(A,B)·r_B,I3 + sim(A,C)·r_C,I3) / (|sim(A,B)| + |sim(A,C)|)
-```
+
+$$
+pred(\mathbf{A}, I3) = (sim(\mathbf{A},\mathbf{B})\cdot r_B,I3 + sim(\mathbf{A},\mathbf{C})\cdot r_C,I3) / (|sim(\mathbf{A},\mathbf{B})| + |sim(\mathbf{A},\mathbf{C})|)
+$$
+
 
 - Numerator: $0.98 \times  2 + 0.9238 \times  5 = 1.96 + 4.619 = 6.579$.
 - Denominator: $0.98 + 0.9238 = 1.9038$.
@@ -60,35 +64,37 @@ pred(A, I3) = (sim(A,B)·r_B,I3 + sim(A,C)·r_C,I3) / (|sim(A,B)| + |sim(A,C)|)
 
 ### Matrix Factorization, Worked Gradient Update
 
-**Step 1: The model.** Matrix factorization represents each user `u` and each item `i` as a `k`-dimensional latent vector ($p_u$, $q_i$), and predicts the rating as their dot product: $r̂_{\mathbf{u},i} = p_u \cdot  q_i$. Training minimizes squared error between predicted and observed ratings (optionally with L2 regularization), and — like every gradient-based model in this book — is fit by taking a small step down the gradient for each observed rating ([Part 3](../03-classical-ml/01-linear-regression.md), [Part 4](../04-neural-networks/05-optimizers.md)).
+**Step 1: The model.** Matrix factorization represents each user $\mathbf{u}$ and each item `i` as a $k$-dimensional latent vector ($p_u$, $q_i$), and predicts the rating as their dot product: $r̂_{\mathbf{u},i} = p_u \cdot  q_i$. Training minimizes squared error between predicted and observed ratings (optionally with L2 regularization), and — like every gradient-based model in this book — is fit by taking a small step down the gradient for each observed rating ([Part 3](../03-classical-ml/01-linear-regression.md), [Part 4](../04-neural-networks/05-optimizers.md)).
 
-**Step 2: The per-rating loss and its gradient.** For one observed rating `r`, with prediction $r̂ = p\cdot q$, error $e = r - r̂$, and regularization strength $\lambda $, the squared-error loss is $\mathbf{L} = e² + \lambda (‖p‖² + ‖q‖²)$. Its gradients are:
+**Step 2: The per-rating loss and its gradient.** For one observed rating $r$, with prediction $r̂ = p\cdot q$, error $e = r - r̂$, and regularization strength $\lambda $, the squared-error loss is $\mathbf{L} = e² + \lambda (‖p‖² + ‖q‖²)$. Its gradients are:
 
-```
-∂L/∂p = -2e·q + 2λp        ∂L/∂q = -2e·p + 2λq
-```
+
+$$
+\partial L/\partial p = -2e\cdot q + 2\lambda p        \partial L/\partial q = -2e\cdot p + 2\lambda q
+$$
+
 
 (the constant `2` is conventionally absorbed into the learning rate, giving the update rule $p ← p - \eta (-e\cdot q + \lambda p)$, $q ← q - \eta (-e\cdot p + \lambda q)$.)
 
-**Step 3: Concrete numbers.** Take one user/item latent pair $p = [0.1, 0.2]$, $q = [0.3, -0.1]$, an observed rating `r = 4`, learning rate $\eta  = 0.1$, and $\lambda  = 0.01$.
+**Step 3: Concrete numbers.** Take one user/item latent pair $p = [0.1, 0.2]$, $q = [0.3, -0.1]$, an observed rating $r = 4$, learning rate $\eta  = 0.1$, and $\lambda  = 0.01$.
 
 - Prediction: $r̂ = p\cdot q = 0.1\times 0.3 + 0.2\times (-0.1) = 0.03 - 0.02 = 0.01$.
 - Error: $e = r - r̂ = 4 - 0.01 = 3.99$.
 
-**Step 4: Update `p`.**
+**Step 4: Update $p$.**
 
 - $e\cdot q = 3.99 \times  [0.3, -0.1] = [1.197, -0.399]$.
 - $\lambda p = 0.01 \times  [0.1, 0.2] = [0.001, 0.002]$.
 - Gradient $= -e\cdot q + \lambda p = [-1.197+0.001, 0.399+0.002] = [-1.196, -0.397]$... equivalently, the update direction is $e\cdot q - \lambda p = [1.196, -0.401]$.
 - $p_{new} = p + \eta (e\cdot q - \lambda p) = [0.1, 0.2] + 0.1\times [1.196, -0.401] = [0.1+0.1196, 0.2-0.0401] = [0.2196, 0.1599]$.
 
-**Step 5: Update `q`** (using the *original* `p`, before its update, as is standard in one synchronous SGD step):
+**Step 5: Update $q$** (using the *original* $p$, before its update, as is standard in one synchronous SGD step):
 
 - $e\cdot p = 3.99 \times  [0.1, 0.2] = [0.399, 0.798]$.
 - $\lambda q = 0.01 \times  [0.3, -0.1] = [0.003, -0.001]$.
 - $q_{new} = q + \eta (e\cdot p - \lambda q) = [0.3, -0.1] + 0.1\times [0.396, 0.799] = [0.3+0.0396, -0.1+0.0799] = [0.3396, -0.0201]$.
 
-**Step 6: Verify the step moved in the right direction.** The new prediction $p_{new} \cdot  q_{new} = 0.2196\times 0.3396 + 0.1599\times (-0.0201) \approx  0.0746 - 0.0032 = 0.0714$, still far from `r=4` — one step of gradient descent on two randomly initialized 2-dimensional vectors barely moves the prediction; this is expected and exactly why matrix factorization trains over many observed ratings and many epochs (the Library Implementation below runs 500 such steps and gets much closer).
+**Step 6: Verify the step moved in the right direction.** The new prediction $p_{new} \cdot  q_{new} = 0.2196\times 0.3396 + 0.1599\times (-0.0201) \approx  0.0746 - 0.0032 = 0.0714$, still far from $r=4$ — one step of gradient descent on two randomly initialized 2-dimensional vectors barely moves the prediction; this is expected and exactly why matrix factorization trains over many observed ratings and many epochs (the Library Implementation below runs 500 such steps and gets much closer).
 
 ### Content-Based Filtering, as a Contrast
 
@@ -245,19 +251,21 @@ print("\nFully filled matrix:\n", np.round(R_filled, 4))
 
 Output:
 
-```
+
+$$
 Similarity matrix:
  [[1.     0.98   0.9238]
  [0.98   1.     0.6599]
  [0.9238 0.6599 1.    ]]
 
-Predicted R[A, I3] = 3.4556880411083406
+Predicted R[\mathbf{A}, I3] = 3.4556880411083406
 
 Fully filled matrix:
  [[5.     3.     3.4557 4.    ]
  [4.     3.     2.     5.    ]
  [1.     1.     5.     2.    ]]
-```
+$$
+
 
 $sim(\mathbf{A},\mathbf{B}) = 0.98$ and $sim(\mathbf{A},\mathbf{C}) = 0.9238$ match the hand-worked Step 2 and Step 3 numbers exactly, and $pred(\mathbf{A}, I3) = 3.4557$ matches the hand-worked Step 4 result. This matrix had only one missing entry, but the same $predict_{user}_based$ function generalizes to fill in any number of missing cells, which is exactly what a production user-based CF system does at request time (or precomputes in batch) for every user-item pair without an observed rating.
 
@@ -326,7 +334,8 @@ print("Full predicted matrix:\n", np.round(full.numpy(), 4))
 
 Output:
 
-```
+
+$$
 num training pairs: 11
 epoch 0 loss 12.2705
 epoch 100 loss 1.3511
@@ -335,14 +344,15 @@ epoch 300 loss 1.3610
 epoch 400 loss 1.3610
 final loss: 1.3610408306121826
 
-Predicted R[A, I3] via learned embeddings: 3.777662992477417
+Predicted R[\mathbf{A}, I3] via learned embeddings: 3.777662992477417
 Full predicted matrix:
  [[4.1055 2.8062 3.7777 4.3129]
  [3.6637 2.5041 3.3711 3.8487]
  [2.3374 1.5976 2.1507 2.4554]]
-```
+$$
 
-**Reading the comparison.** The embedding-based model predicts $\mathbf{R}[\mathbf{A}, I3] \approx  3.78$, in the same ballpark as the from-scratch CF prediction of `3.4557` but not identical — the two methods make genuinely different structural assumptions (CF: a weighted vote among similar users; MF: a learned low-rank factorization fit by gradient descent on *all* the data jointly), so agreement in the same ballpark, not exact agreement, is the correct thing to check for. Two things are worth flagging honestly rather than glossing over: first, an earlier run of this same model with `k=2` latent factors and weaker regularization overfit badly on this tiny 3-user, 4-item, 11-rating dataset and produced a nonsensical negative prediction ($\approx  -3.2$) for the very cell being tested, because with so few users and items a 2-dimensional embedding has enough free parameters to fit the 11 observed ratings almost perfectly while leaving the single held-out cell essentially unconstrained; dropping to `k=1` and increasing $weight_{decay}$ to `0.1` — visible in the code above — was necessary to get a sensible answer. This is a real and important lesson, not a contrived one: **matrix factorization needs either a lot of data or strong regularization to avoid overfitting when the ratings matrix is this sparse**, and it is precisely why the from-scratch user-based CF method (which only ever averages *observed* neighbor ratings, and therefore cannot extrapolate to nonsensical values) is often preferred as a simple, robust baseline before layering on a learned factorization model.
+
+**Reading the comparison.** The embedding-based model predicts $\mathbf{R}[\mathbf{A}, I3] \approx  3.78$, in the same ballpark as the from-scratch CF prediction of `3.4557` but not identical — the two methods make genuinely different structural assumptions (CF: a weighted vote among similar users; MF: a learned low-rank factorization fit by gradient descent on *all* the data jointly), so agreement in the same ballpark, not exact agreement, is the correct thing to check for. Two things are worth flagging honestly rather than glossing over: first, an earlier run of this same model with $k=2$ latent factors and weaker regularization overfit badly on this tiny 3-user, 4-item, 11-rating dataset and produced a nonsensical negative prediction ($\approx  -3.2$) for the very cell being tested, because with so few users and items a 2-dimensional embedding has enough free parameters to fit the 11 observed ratings almost perfectly while leaving the single held-out cell essentially unconstrained; dropping to $k=1$ and increasing $weight_{decay}$ to `0.1` — visible in the code above — was necessary to get a sensible answer. This is a real and important lesson, not a contrived one: **matrix factorization needs either a lot of data or strong regularization to avoid overfitting when the ratings matrix is this sparse**, and it is precisely why the from-scratch user-based CF method (which only ever averages *observed* neighbor ratings, and therefore cannot extrapolate to nonsensical values) is often preferred as a simple, robust baseline before layering on a learned factorization model.
 
 ## Exercises
 
@@ -363,7 +373,7 @@ Full predicted matrix:
 
    **Answer.** With zero purchases (the strong signal collaborative filtering typically weights most heavily) and only a modest number of views (a weak, noisier signal), the item has almost no usable collaborative signal — no user-item interaction pattern exists yet for a similarity or factorization method to exploit, so the model effectively has nothing to condition a recommendation on and defaults to not surfacing it. This is item cold start, textbook. A concrete fix: use content-based similarity (Step 1–2 of the content-based method in this chapter) to place the new item near catalog items with similar attributes (category, price band, brand) that already have collaborative signal, so it borrows exposure from its content neighborhood until its own purchase history accumulates — exactly the hybrid fallback described in this chapter's cold-start mitigations.
 
-4. **Matrix factorization gradient, new numbers.** Given $p = [0.4, -0.2]$, $q = [0.5, 0.3]$, an observed rating `r = 3`, learning rate $\eta  = 0.1$, and $\lambda  = 0$ (no regularization for simplicity), compute the prediction, the error, and the updated `p` and `q` after one gradient step, following this chapter's Step 3–5 derivation.
+4. **Matrix factorization gradient, new numbers.** Given $p = [0.4, -0.2]$, $q = [0.5, 0.3]$, an observed rating $r = 3$, learning rate $\eta  = 0.1$, and $\lambda  = 0$ (no regularization for simplicity), compute the prediction, the error, and the updated $p$ and $q$ after one gradient step, following this chapter's Step 3–5 derivation.
 
    **Answer.**
    Prediction: $r̂ = 0.4\times 0.5 + (-0.2)\times 0.3 = 0.2 - 0.06 = 0.14$.
@@ -372,7 +382,7 @@ Full predicted matrix:
    $q_{new} = q + \eta \cdot e\cdot p = [0.5,0.3] + 0.1\times 2.86\times [0.4,-0.2] = [0.5,0.3] + [0.1144, -0.0572] = [0.6144, 0.2428]$.
    (Verified numerically: $p_{new} = [0.543, -0.1142]$, $q_{new} = [0.6144, 0.2428]$.)
 
-5. **Coding exercise.** Using this chapter's $cosine_{sim}_matrix$/$predict_{user}_based$ functions (or your own reimplementation), add a fourth user $\mathbf{D} = [0, 4, 0, 5]$ (rated only `I2` and `I4`) to the ratings matrix, and predict `D`'s rating for `I1`. Show your code and output, and explain whether the prediction is trustworthy given how little data supports it.
+5. **Coding exercise.** Using this chapter's $cosine_{sim}_matrix$/$predict_{user}_based$ functions (or your own reimplementation), add a fourth user $\mathbf{D} = [0, 4, 0, 5]$ (rated only `I2` and `I4`) to the ratings matrix, and predict $D$'s rating for `I1`. Show your code and output, and explain whether the prediction is trustworthy given how little data supports it.
 
    **Answer.**
 
@@ -420,17 +430,19 @@ Full predicted matrix:
 
    Output:
 
-   ```
-   similarities involving D: [0.9995 0.991  0.9778 1.    ]
+   
+$$
+similarities involving D: [0.9995 0.991  0.9778 1.    ]
    predicted D, I1: 3.34848544375908
-   ```
+$$
 
-   **Explanation.** D has rated only `I2` and `I4`, so every similarity involving D (to A, B, and C) is computed over just that 2-item overlap: e.g. `sim(D,A)` uses `A`'s restricted vector `[3,4]` (its `I2, I4` ratings) against `D`'s `[4,5]`, giving $dot=12+20=32$, norms $\\sqrt {25} =5$ and $\\sqrt {41} \approx 6.4031$, $sim=32/32.016\approx 0.9995$ — matching the printed value. The predicted rating for D on `I1` ($\approx 3.35$) is a similarity-weighted average of A's, B's, and C's actual `I1` ratings (`5, 4, 1`), and it is **not very trustworthy**: every one of those similarity weights was computed from only 2 shared ratings, a small, noisy basis, and `I1` itself — the item being predicted — contributed nothing to determining who D's "similar" users even are. This is the same sparsity concern raised in this chapter's cold-start section: a prediction is only as trustworthy as the amount of co-rated evidence behind the similarity scores that produced it, and a new, sparsely-rated user like D is exactly the case where collaborative filtering's confidence should be treated with real skepticism.
+
+   **Explanation.** D has rated only `I2` and `I4`, so every similarity involving D (to A, B, and C) is computed over just that 2-item overlap: e.g. `sim(D,A)` uses $\mathbf{A}$'s restricted vector `[3,4]` (its `I2, I4` ratings) against $D$'s `[4,5]`, giving $dot=12+20=32$, norms $\\sqrt {25} =5$ and $\\sqrt {41} \approx 6.4031$, $sim=32/32.016\approx 0.9995$ — matching the printed value. The predicted rating for D on `I1` ($\approx 3.35$) is a similarity-weighted average of A's, B's, and C's actual `I1` ratings (`5, 4, 1`), and it is **not very trustworthy**: every one of those similarity weights was computed from only 2 shared ratings, a small, noisy basis, and `I1` itself — the item being predicted — contributed nothing to determining who D's "similar" users even are. This is the same sparsity concern raised in this chapter's cold-start section: a prediction is only as trustworthy as the amount of co-rated evidence behind the similarity scores that produced it, and a new, sparsely-rated user like D is exactly the case where collaborative filtering's confidence should be treated with real skepticism.
 
 ## Key Takeaways
 
 - **User-based collaborative filtering** predicts a missing rating as a similarity-weighted average of other users' ratings for that item, where similarity (cosine, restricted to co-rated items) measures how closely two users' *existing* ratings track each other. Worked example: $sim(\mathbf{A},\mathbf{B})=0.98$, $sim(\mathbf{A},\mathbf{C})=0.9238$, $pred(\mathbf{A},I3)\approx 3.4557$.
-- **Matrix factorization** represents users and items as latent vectors $p_u$, $q_i$ and predicts $r̂ = p_u\cdot q_i$, trained by gradient descent on the squared error of observed ratings; one worked gradient step moved `p` from `[0.1,0.2]` to `[0.2196,0.1599]` and `q` from $[0.3,-0.1]$ to $[0.3396,-0.0201]$.
+- **Matrix factorization** represents users and items as latent vectors $p_u$, $q_i$ and predicts $r̂ = p_u\cdot q_i$, trained by gradient descent on the squared error of observed ratings; one worked gradient step moved $p$ from `[0.1,0.2]` to `[0.2196,0.1599]` and $q$ from $[0.3,-0.1]$ to $[0.3396,-0.0201]$.
 - **Content-based filtering** compares item *attribute* vectors instead of user rating vectors, needs no other users' data, handles new items gracefully, but cannot discover taste correlations across categories the way collaborative filtering can.
 - **The cold-start problem** — no collaborative signal for new users or new items — is mitigated by layering content-based fallbacks, popularity fallbacks, onboarding surveys, and hybrid models that degrade gracefully as data accumulates.
 - **Matrix factorization can overfit badly on very sparse, small data** unless regularized appropriately — verified directly in this chapter, where an under-regularized 2-factor model produced a nonsensical negative rating prediction, while a 1-factor, more strongly regularized model gave a sensible one.

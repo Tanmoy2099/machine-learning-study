@@ -4,7 +4,7 @@
 
 Every supervised model earlier in this book needed labeled examples: an input paired with a human-provided target. Labeling is expensive and does not scale to the size of text corpora — trillions of tokens — that make today's large language models capable. **Self-supervised learning** sidesteps this entirely: it manufactures training labels *automatically* from the raw structure of unlabeled text itself, with no human annotation required. The two dominant recipes for doing this, both covered in this chapter, look deceptively simple but define what an LLM is fundamentally good at.
 
-**Causal language modeling** (used by GPT-family models, and the objective this book's next chapter builds an entire architecture around) manufactures a label for every single position in every sentence: given all the tokens *before* position `t`, predict the token *at* position `t`. A sentence of length `T` yields $\mathbf{T}-1$ free training examples with zero human labeling — the "label" for predicting token 2 is just token 2 itself, already sitting right there in the text. **Masked language modeling** (used by BERT-family models) manufactures labels differently: randomly hide (mask) some tokens in a sentence and ask the model to predict the *original* identity of each hidden token, using both the tokens before *and* after it as context. Both objectives turn ordinary text into an essentially infinite, free supervised-learning dataset — the tokenization chapter's output (a sequence of integer IDs) is all that either objective needs as input.
+**Causal language modeling** (used by GPT-family models, and the objective this book's next chapter builds an entire architecture around) manufactures a label for every single position in every sentence: given all the tokens *before* position $t$, predict the token *at* position $t$. A sentence of length $T$ yields $\mathbf{T}-1$ free training examples with zero human labeling — the "label" for predicting token 2 is just token 2 itself, already sitting right there in the text. **Masked language modeling** (used by BERT-family models) manufactures labels differently: randomly hide (mask) some tokens in a sentence and ask the model to predict the *original* identity of each hidden token, using both the tokens before *and* after it as context. Both objectives turn ordinary text into an essentially infinite, free supervised-learning dataset — the tokenization chapter's output (a sequence of integer IDs) is all that either objective needs as input.
 
 The choice between the two is not cosmetic — it changes what the model is fundamentally capable of afterward. A causal model, trained only ever to predict "next," can *generate* text one token at a time in the same left-to-right order it was trained on, which is exactly what makes it usable as a chatbot or completion engine. A masked model, trained to fill in blanks using both-directions context, produces excellent token- and sentence-level *representations* for classification and understanding tasks, but has no natural mechanism for generating open-ended text left to right, since it was never trained to predict anything without already seeing what comes after. This single training-objective decision is the root cause of the GPT-vs-BERT architectural and use-case split that runs through the rest of this book's LLM chapters.
 
@@ -14,29 +14,33 @@ The choice between the two is not cosmetic — it changes what the model is fund
 
 **Step 1a — the objective, stated precisely.** Given a sequence of tokens $x_1, x_2, ..., x_T$, a causal language model defines a probability distribution over the next token at every position, conditioned only on the tokens that came before it: $\mathbf{P}(x_t | x_1, ..., x_{t-1})$. Training maximizes the probability the model assigns to the *actual* next token at every position simultaneously, across the whole training corpus — equivalently (since probabilities in `(0,1]` and their negative logs move in opposite directions), it **minimizes the negative log-likelihood**, summed or averaged over positions.
 
-**Step 1b — connecting to cross-entropy (reusing the loss-functions chapter).** At each position `t`, the model produces a vector of raw scores (**logits**) over the entire vocabulary, one score per possible next token; softmax converts these into a probability distribution $\mathbf{P}(x_t | x_{<t})$. The **cross-entropy loss** at position `t`, exactly as derived in Part 4's loss-functions chapter for multi-class classification, is $L_t = -\log (\mathbf{P}(x_t | x_{<t})_{[true token]})$ — the negative log-probability the model assigned to the token that actually came next. The full sequence loss is the mean (or sum) of $L_t$ over all predicted positions: $\mathbf{L} = (1/\mathbf{T}) \sum _t L_t$. Every position of a sequence is simultaneously a multi-class classification problem, the "class" being "which of `V` vocabulary tokens comes next," with the correct class read directly off the training text.
+**Step 1b — connecting to cross-entropy (reusing the loss-functions chapter).** At each position $t$, the model produces a vector of raw scores (**logits**) over the entire vocabulary, one score per possible next token; softmax converts these into a probability distribution $\mathbf{P}(x_t | x_{<t})$. The **cross-entropy loss** at position $t$, exactly as derived in Part 4's loss-functions chapter for multi-class classification, is $L_t = -\log (\mathbf{P}(x_t | x_{<t})_{[true token]})$ — the negative log-probability the model assigned to the token that actually came next. The full sequence loss is the mean (or sum) of $L_t$ over all predicted positions: $\mathbf{L} = (1/\mathbf{T}) \sum _t L_t$. Every position of a sequence is simultaneously a multi-class classification problem, the "class" being "which of $\mathbf{V}$ vocabulary tokens comes next," with the correct class read directly off the training text.
 
 **Step 1c — why negative log, not just probability.** Taking the negative log (rather than directly averaging raw probabilities) is the same reasoning as ordinary cross-entropy classification: log turns the product of many per-position probabilities (which the *chain rule of probability* says gives the sequence's overall likelihood, $\mathbf{P}(x_1,...,x_T) = Π_t \mathbf{P}(x_t|x_{<t})$) into a sum, which is numerically stable and additively decomposable across positions — and it heavily penalizes confidently wrong predictions ($\mathbf{P}\rightarrow 0$ makes $-\log (\mathbf{P})\rightarrow ∞$) while barely penalizing confidently correct ones ($\mathbf{P}\rightarrow 1$ makes $-\log (\mathbf{P})\rightarrow 0$), the desired asymmetric behavior for a probabilistic model.
 
-**Step 1d — worked by hand: cross-entropy loss for a tiny 4-token sequence.** Take the toy 5-token vocabulary `{0:<bos>, 1:the, 2:cat, 3:sat, 4:mat}` and the sequence `<bos> the cat sat` (token IDs `[0,1,2,3]`), so the four next-token targets (each position's true "what comes next") are `the, cat, sat, mat` (IDs `[1,2,3,4]`; the final target `mat` is what would follow `sat` in the training text `"<bos> the cat sat mat"`). Suppose the model produces these toy logits (one 5-vocabulary-wide row per position):
+**Step 1d — worked by hand: cross-entropy loss for a tiny 4-token sequence.** Take the toy 5-token vocabulary ${0:<bos>, 1:the, 2:cat, 3:sat, 4:mat}$ and the sequence $<bos> the cat sat$ (token IDs `[0,1,2,3]`), so the four next-token targets (each position's true "what comes next") are `the, cat, sat, mat` (IDs `[1,2,3,4]`; the final target `mat` is what would follow `sat` in the training text $"<bos> the cat sat mat"$). Suppose the model produces these toy logits (one 5-vocabulary-wide row per position):
 
-```
+
+$$
 position 0 (after <bos>): [1.0, 2.0, 0.5, 0.1, 0.2]   true target: the (idx 1)
 position 1 (after the):   [0.2, 0.3, 2.5, 0.4, 0.1]   true target: cat (idx 2)
 position 2 (after cat):   [0.1, 0.2, 0.3, 1.8, 0.5]   true target: sat (idx 3)
 position 3 (after sat):   [0.0, 0.1, 0.2, 0.4, 2.0]   true target: mat (idx 4)
-```
+$$
 
-Applying softmax to position 0's logits: $e^1.0=2.71828, e^2.0=7.38906, e^0.5=1.64872, e^0.1=1.10517, e^0.2=1.22140$, sum $=14.08264$, giving probabilities `[0.193024, 0.524693, 0.117075, 0.078478, 0.086731]` (verified in code below). The true target is index `1` ("the"), so `p = 0.524693`, and the loss at this position is $L_0 = -\log (0.524693) = 0.644942$.
+
+Applying softmax to position 0's logits: $e^1.0=2.71828, e^2.0=7.38906, e^0.5=1.64872, e^0.1=1.10517, e^0.2=1.22140$, sum $=14.08264$, giving probabilities `[0.193024, 0.524693, 0.117075, 0.078478, 0.086731]` (verified in code below). The true target is index `1` ("the"), so $p = 0.524693$, and the loss at this position is $L_0 = -\log (0.524693) = 0.644942$.
 
 Repeating for every position (softmax then pick out the true-token probability, verified in code):
 
-```
+
+$$
 position 0: p(the)=0.524693  loss=0.644942
 position 1: p(cat)=0.702131  loss=0.353636
 position 2: p(sat)=0.531846  loss=0.631400
 position 3: p(mat)=0.605290  loss=0.502047
-```
+$$
+
 
 **Step 1e — the sequence's total loss.** Averaging the four per-position losses: $\mathbf{L} = (0.644942+0.353636+0.631400+0.502047)/4 = 2.132025/4 = 0.533006$. This single number is what a real causal LM's training loop backpropagates through the entire Transformer stack (next chapter) at every training step, for every sequence in every batch — the mechanics (forward pass → cross-entropy → backward pass → optimizer step) are otherwise identical to the classification training loop from Part 4.
 
@@ -46,9 +50,9 @@ position 3: p(mat)=0.605290  loss=0.502047
 
 **Step 2b — the loss.** Identical cross-entropy form to Step 1b, $L_i = -\log (\mathbf{P}(x_i | \text{context})_{[\text{true token}]})$, but now computed **only at the masked positions** `i`, averaged over just those positions (not every position in the sequence, since only masked positions have a prediction target — the model is not asked to "predict" tokens it can already see unmasked).
 
-**Step 2c — worked by hand.** Take the sentence `the cat [MASK] on the mat`, where the masked position's true original token was `sat`, and the model produces (over the same 6-token toy vocabulary `{the, cat, sat, on, mat, [MASK]}`) logits `[0.3, 0.5, 2.0, 0.2, 0.1, 0.05]` for that one masked position. Softmax: $e^0.3=1.34986, e^0.5=1.64872, e^2.0=7.38906, e^0.2=1.22140, e^0.1=1.10517, e^0.05=1.05127$, sum $=13.76549$, giving probabilities `[0.098061, 0.119772, 0.536782, 0.088729, 0.080286, 0.076370]` (verified in code below). The true token is `sat` (index `2`), so `p=0.536782` and the loss is $\mathbf{L} = -\log (0.536782) = 0.622164$. If the sentence had, say, two masked positions, the sequence's MLM loss would be the average of the two positions' losses — every unmasked position contributes nothing to the loss at all, since the model was handed those tokens directly as input.
+**Step 2c — worked by hand.** Take the sentence `the cat [MASK] on the mat`, where the masked position's true original token was `sat`, and the model produces (over the same 6-token toy vocabulary `{the, cat, sat, on, mat, [MASK]}`) logits `[0.3, 0.5, 2.0, 0.2, 0.1, 0.05]` for that one masked position. Softmax: $e^0.3=1.34986, e^0.5=1.64872, e^2.0=7.38906, e^0.2=1.22140, e^0.1=1.10517, e^0.05=1.05127$, sum $=13.76549$, giving probabilities `[0.098061, 0.119772, 0.536782, 0.088729, 0.080286, 0.076370]` (verified in code below). The true token is `sat` (index `2`), so $p=0.536782$ and the loss is $\mathbf{L} = -\log (0.536782) = 0.622164$. If the sentence had, say, two masked positions, the sequence's MLM loss would be the average of the two positions' losses — every unmasked position contributes nothing to the loss at all, since the model was handed those tokens directly as input.
 
-**Step 2d — the crucial structural difference from causal LM.** In Step 1, the model at position `t` may only see tokens $1..t-1$ — a **causal (left-to-right) mask** on attention (derived precisely, matrix-by-matrix, in the next chapter) enforces this. In Step 2, the model predicting the masked position sees the *whole* sequence, both directions, with no such restriction (a **bidirectional** attention pattern) — the price is that this makes the objective unusable for autoregressive generation (there is no well-defined "next token given everything before" prediction rule to repeat left-to-right at inference time, since training always assumed the full sequence, masks and all, was visible at once).
+**Step 2d — the crucial structural difference from causal LM.** In Step 1, the model at position $t$ may only see tokens $1..t-1$ — a **causal (left-to-right) mask** on attention (derived precisely, matrix-by-matrix, in the next chapter) enforces this. In Step 2, the model predicting the masked position sees the *whole* sequence, both directions, with no such restriction (a **bidirectional** attention pattern) — the price is that this makes the objective unusable for autoregressive generation (there is no well-defined "next token given everything before" prediction rule to repeat left-to-right at inference time, since training always assumed the full sequence, masks and all, was visible at once).
 
 ### Step 3: What Each Objective Makes a Model Good At
 
@@ -148,7 +152,8 @@ print("MLM loss at masked position (true='sat'):", mlm_loss)
 
 Output:
 
-```
+
+$$
 position 0: target=the   loss=0.644942
 position 1: target=cat   loss=0.353636
 position 2: target=sat   loss=0.631400
@@ -158,7 +163,8 @@ perplexity:  1.7040475803548487
 
 MLM probs: [0.098061 0.119772 0.536782 0.088729 0.080286 0.07637 ]
 MLM loss at masked position (true='sat'): 0.6221640780363877
-```
+$$
+
 
 Every number matches Steps 1d–1e and 2c exactly.
 
@@ -194,11 +200,13 @@ print("manually recomputed loss:", manual_loss.item())
 
 Output:
 
-```
+
+$$
 tokens: ['The', 'Ġcat', 'Ġsat']
 model-reported loss: 8.227387428283691
 manually recomputed loss: 8.227387428283691
-```
+$$
+
 
 The two match exactly, confirming `GPT2LMHeadModel`'s built-in loss is precisely the shift-by-one causal cross-entropy derived in Step 1 (the loss is much higher than the toy example's `0.53` simply because this untuned comparison uses real GPT-2 logits on a 3-token sentence with no fine-tuning context — the mechanics, not the specific magnitude, are what this comparison verifies).
 
@@ -214,7 +222,7 @@ The two match exactly, confirming `GPT2LMHeadModel`'s built-in loss is precisely
    **Answer:** Masking too few tokens (`1%`) makes each training example nearly free of learning signal — the model gets almost no predictions to make per example, and with `99%` of the input already visible, it takes far more training examples/steps to see enough masked instances of any given word to learn a good representation for it, wasting most of the compute spent processing the unmasked majority of tokens for no direct loss. Masking too many (`50%`) removes so much context that many masked predictions become genuinely under-determined or ambiguous from the remaining context alone (the model can no longer reliably infer the missing token, even in principle, when half its neighbors are also missing), which both makes the training signal noisier and departs further from the eventual downstream setting (where inputs are mostly intact). `15%` is an empirically chosen middle ground, not a value derived from first principles.
 
 4. **Coding exercise.** Extend this chapter's $causal_{lm}_cross_{entropy}$ function to accept a $padding_{mask}$ (boolean array, `True` for real tokens, `False` for padding positions) and exclude padded positions from the mean-loss computation. Test it on $logits$ from the worked example with a $padding_{mask} = [True, True, True, False]$ (as if the 4th position were padding), and report the resulting loss.
-   **Answer:** Masking out the last position and averaging only the first three: $losses = [0.644942, 0.353636, 0.631400, (excluded)]$, so $mean_{loss} = (0.644942+0.353636+0.631400)/3 = 1.629978/3 = 0.543326$ (verified by running `np.where(padding_mask, losses, 0).sum() / padding_mask.sum()` — the excluded 4th position's `loss=0.502047` is simply omitted from both the numerator and the denominator's count, changing the mean from `0.533006` over 4 positions to `0.543326` over 3, exactly as expected since the dropped position's loss, `0.502047`, was slightly below the original mean).
+   **Answer:** Masking out the last position and averaging only the first three: $losses = [0.644942, 0.353636, 0.631400, (excluded)]$, so $mean_{loss} = (0.644942+0.353636+0.631400)/3 = 1.629978/3 = 0.543326$ (verified by running `np.where(padding_mask, losses, 0).sum() / padding_mask.sum()` — the excluded 4th position's $loss=0.502047$ is simply omitted from both the numerator and the denominator's count, changing the mean from `0.533006` over 4 positions to `0.543326` over 3, exactly as expected since the dropped position's loss, `0.502047`, was slightly below the original mean).
 
 ## Key Takeaways
 
@@ -227,7 +235,7 @@ The two match exactly, confirming `GPT2LMHeadModel`'s built-in loss is precisely
 ## Further Reading
 
 - **Radford et al., "Improving Language Understanding by Generative Pre-Training" (GPT-1 paper, 2018)** — establishes causal language-model pretraining followed by task-specific fine-tuning, the paradigm the next chapter builds on.
-- **Devlin et al., "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding" (NAACL, 2019)** — introduces masked language modeling and the `80/10/10` masking recipe described in Step 2a.
+- **Devlin et al., "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding" (NAACL, 2019)** — introduces masked language modeling and the $80/10/10$ masking recipe described in Step 2a.
 - **The Neural Networks Part of this book** ([04-neural-networks/](../04-neural-networks/)) — the general cross-entropy derivation this chapter's Step 1b specializes to next-token prediction.
 - **The Transformers chapter of this book** ([05-deep-learning-architectures/04-transformers.md](../05-deep-learning-architectures/04-transformers.md)) — the encoder-block mechanics (bidirectional, no causal mask) that BERT-style masked pretraining uses directly, and that the next chapter modifies with a causal mask for GPT-style models.
 - **The GPT Architecture Deep Dive chapter of this part** ([06-large-language-models/03-gpt-architecture-deep-dive.md](03-gpt-architecture-deep-dive.md)) — derives the causal-masking mechanism this chapter's Step 1 assumes, in full matrix detail.

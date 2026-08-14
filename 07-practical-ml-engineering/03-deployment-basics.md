@@ -30,7 +30,7 @@ The core tradeoff is **latency** (time to answer one request) versus **throughpu
 
 **Step 2:** Convert to minutes: $2,500 / 60 \approx  41.7$ minutes. Comfortably inside an overnight window — batch is the right architecture here, since no individual customer needs their score sooner than "some time before business hours."
 
-**Step 3: Contrast with an online latency budget.** A fraud-detection API has a service-level objective of `p99 latency < 100ms` (99% of requests must complete in under 100 milliseconds — [Evaluating Models](../02-ml-foundations/04-evaluating-models.md)'s percentile ideas applied to latency instead of error). If the same model takes `40ms` to run a forward pass, that leaves `60ms` for network transit, feature lookup, and serialization — a budget that a batch job's 41.7-minute total runtime gives no information about at all, because batch and online latency are measuring different things: one end-to-end job duration, the other a single request's round trip.
+**Step 3: Contrast with an online latency budget.** A fraud-detection API has a service-level objective of $p99 latency < 100ms$ (99% of requests must complete in under 100 milliseconds — [Evaluating Models](../02-ml-foundations/04-evaluating-models.md)'s percentile ideas applied to latency instead of error). If the same model takes `40ms` to run a forward pass, that leaves `60ms` for network transit, feature lookup, and serialization — a budget that a batch job's 41.7-minute total runtime gives no information about at all, because batch and online latency are measuring different things: one end-to-end job duration, the other a single request's round trip.
 
 ### Model Serialization
 
@@ -59,7 +59,7 @@ Both are detected the same practical way: compare a feature's (or the model's er
 
 **Step 3: The standardized mean shift.** Compute how many training standard deviations apart the two means are: $(18 - 14) / 2.8284 \approx  1.414$. A shift of roughly 1.4 standard deviations in the mean, with unchanged spread, is a moderate-to-notable drift signal — production orders are meaningfully larger on average than anything the model was trained on, even though the *shape* of the distribution (how spread out values are around their own mean) has not changed at all. This is exactly analogous to comparing z-scores across datasets, from [Data, Features, and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md): the same arithmetic, applied to compare two distributions instead of standardizing one.
 
-**Step 4: A distribution-shape-sensitive check: the Kolmogorov-Smirnov (KS) statistic.** The mean/variance comparison above can miss drift where the mean does not move but the *shape* changes (e.g., a distribution that becomes bimodal while keeping the same mean). The KS statistic instead compares the two **empirical cumulative distribution functions (ECDFs)** directly: `F(x)` is the fraction of a sample that is $\leq  \mathbf{x}$. The KS statistic is the largest vertical gap between the two ECDFs, $\mathbf{D} = max_x |F_{train}(\mathbf{x}) - F_{prod}(\mathbf{x})|$.
+**Step 4: A distribution-shape-sensitive check: the Kolmogorov-Smirnov (KS) statistic.** The mean/variance comparison above can miss drift where the mean does not move but the *shape* changes (e.g., a distribution that becomes bimodal while keeping the same mean). The KS statistic instead compares the two **empirical cumulative distribution functions (ECDFs)** directly: $F(\mathbf{x})$ is the fraction of a sample that is $\leq  \mathbf{x}$. The KS statistic is the largest vertical gap between the two ECDFs, $\mathbf{D} = max_x |F_{train}(\mathbf{x}) - F_{prod}(\mathbf{x})|$.
 
 **Step 5: Compute the ECDFs by hand at every distinct value in the combined data**, `{10, 12, 14, 16, 18, 20, 22}`:
 
@@ -73,15 +73,15 @@ Both are detected the same practical way: compare a feature's (or the model's er
 | 20 | 5/5 = 1.0 | 4/5 = 0.8 | 0.2 |
 | 22 | 5/5 = 1.0 | 5/5 = 1.0 | 0.0 |
 
-**Step 6: Read off the maximum.** The largest gap is `0.4`, achieved at $\mathbf{x} = 12, 14, 16,$ and `18` simultaneously — so `D = 0.4`. ($F_{train}(12) = 2/5$ because two training values, `10` and `12`, are $\leq  12$; $F_{prod}(12) = 0/5$ because no production value is that small yet — verified directly by $scipy.stats.ks_{2samp}$, which returns the identical statistic `0.4` in Library Implementation.)
+**Step 6: Read off the maximum.** The largest gap is `0.4`, achieved at $\mathbf{x} = 12, 14, 16,$ and `18` simultaneously — so $D = 0.4$. ($F_{train}(12) = 2/5$ because two training values, `10` and `12`, are $\leq  12$; $F_{prod}(12) = 0/5$ because no production value is that small yet — verified directly by $scipy.stats.ks_{2samp}$, which returns the identical statistic `0.4` in Library Implementation.)
 
-**Step 7: Interpret `D`.** `D` ranges from `0` (identical ECDFs, no detectable drift) to `1` (completely non-overlapping distributions). At `D=0.4` with only 5 points per sample, this particular difference is not yet statistically significant (the associated p-value, computed in Library Implementation, is well above the conventional `0.05` threshold) — a reminder that a moderate `D` on a small sample is exactly as consistent with "no real drift, just sampling noise from a small window" as it is with "real drift," and the fix is either to accumulate a larger production sample before alerting, or to require the drift check to fire consistently over several consecutive windows rather than once.
+**Step 7: Interpret $D$.** $D$ ranges from `0` (identical ECDFs, no detectable drift) to `1` (completely non-overlapping distributions). At $D=0.4$ with only 5 points per sample, this particular difference is not yet statistically significant (the associated p-value, computed in Library Implementation, is well above the conventional `0.05` threshold) — a reminder that a moderate $D$ on a small sample is exactly as consistent with "no real drift, just sampling noise from a small window" as it is with "real drift," and the fix is either to accumulate a larger production sample before alerting, or to require the drift check to fire consistently over several consecutive windows rather than once.
 
 ## Where This Is Used in Machine Learning
 
 **Batch inference underlies most large-scale recommendation and risk-scoring systems' bulk computation** — nightly batch jobs pre-compute a score or a candidate list for every user, which a fast online layer then filters and ranks in real time; this hybrid (batch for the expensive bulk computation, online for the fast final step) is the standard architecture in industrial recommender systems and is assumed background for Part 8's system-design chapters.
 
-**Online inference is required wherever a decision blocks a user-facing action** — fraud detection at checkout, ad auction bidding, content moderation on upload — and its latency budget (this chapter's `p99 < 100ms` example) is a standard interview and design-review artifact, directly informing model-size and hardware choices the way [Inference Optimization](../06-large-language-models/09-inference-optimization.md) discusses for LLMs specifically.
+**Online inference is required wherever a decision blocks a user-facing action** — fraud detection at checkout, ad auction bidding, content moderation on upload — and its latency budget (this chapter's $p99 < 100ms$ example) is a standard interview and design-review artifact, directly informing model-size and hardware choices the way [Inference Optimization](../06-large-language-models/09-inference-optimization.md) discusses for LLMs specifically.
 
 **Drift monitoring is the production analogue of the train/validation/test discipline from [Data, Features, and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md)** — just as a held-out test set exists to catch overfitting before it reaches a decision, drift monitoring exists to catch a live model quietly degrading after a decision (to ship it) has already been made; it is the single most common trigger for a scheduled retraining pipeline.
 
@@ -216,30 +216,32 @@ for x, gap in gap_table:
 
 Output:
 
-```
-train_mean: 14.0
-train_std: 2.8284271247461903
-prod_mean: 18.0
-prod_std: 2.8284271247461903
+
+$$
+train_{mean}: 14.0
+train_{std}: 2.8284271247461903
+prod_{mean}: 18.0
+prod_{std}: 2.8284271247461903
 mean_shift_in_train_sds: 1.414213562373095
-variance_ratio: 1.0
-ks_statistic: 0.4
-ks_at: 12.0
+variance_{ratio}: 1.0
+ks_{statistic}: 0.4
+ks_{at}: 12.0
 mean_shift_flag: True
-ks_flag: True
-drift_flagged: True
+ks_{flag}: True
+drift_{flagged}: True
 
 ECDF gap at every distinct value:
-  x=10.0: |F_train - F_prod| = 0.2000
-  x=12.0: |F_train - F_prod| = 0.4000
-  x=14.0: |F_train - F_prod| = 0.4000
-  x=16.0: |F_train - F_prod| = 0.4000
-  x=18.0: |F_train - F_prod| = 0.4000
-  x=20.0: |F_train - F_prod| = 0.2000
-  x=22.0: |F_train - F_prod| = 0.0000
-```
+  \mathbf{x}=10.0: |F_{train} - F_{prod}| = 0.2000
+  \mathbf{x}=12.0: |F_{train} - F_{prod}| = 0.4000
+  \mathbf{x}=14.0: |F_{train} - F_{prod}| = 0.4000
+  \mathbf{x}=16.0: |F_{train} - F_{prod}| = 0.4000
+  \mathbf{x}=18.0: |F_{train} - F_{prod}| = 0.4000
+  \mathbf{x}=20.0: |F_{train} - F_{prod}| = 0.2000
+  \mathbf{x}=22.0: |F_{train} - F_{prod}| = 0.0000
+$$
 
-Every number matches The Math: means `14.0` and `18.0`, both standard deviations `2.8284` (variance ratio exactly `1.0`, confirming identical spread), mean shift `1.4142` training-SDs, and KS statistic `0.4`, first achieved at `x=12` — the code reports the smallest such `x` because `np.argmax` returns the first maximum it encounters, matching the hand-computed table exactly.
+
+Every number matches The Math: means `14.0` and `18.0`, both standard deviations `2.8284` (variance ratio exactly `1.0`, confirming identical spread), mean shift `1.4142` training-SDs, and KS statistic `0.4`, first achieved at $\mathbf{x}=12$ — the code reports the smallest such $\mathbf{x}$ because `np.argmax` returns the first maximum it encounters, matching the hand-computed table exactly.
 
 ## Library Implementation
 
@@ -321,7 +323,8 @@ print("low-experience request: ", resp_low.status_code, resp_low.json())
 
 Output:
 
-```
+
+$$
 scipy KS statistic: 0.4  p-value: 0.873015873015873
 
 coef: [[0.74639393 0.4097375 ]] intercept: [0.12556706]
@@ -329,11 +332,12 @@ train probabilities: [0.1256 0.4294 0.4294 0.5109 0.7219 0.7827]
 serialized size (bytes): 863
 original vs loaded predictions match: True
 
-high-experience request: 200 {'promoted_probability': 0.9553, 'promoted_prediction': 1}
-low-experience request:  200 {'promoted_probability': 0.1256, 'promoted_prediction': 0}
-```
+high-experience request: 200 {'promoted_{probability}': 0.9553, 'promoted_{prediction}': 1}
+low-experience request:  200 {'promoted_{probability}': 0.1256, 'promoted_{prediction}': 0}
+$$
 
-$scipy.stats.ks_{2samp}$ reproduces the hand-computed `D = 0.4` exactly, and its p-value (`0.873`) confirms Step 7's point: with only 5 points per sample this gap is not statistically significant. The serialized-then-reloaded model's predictions match the original exactly (`True`), and the low-experience request's `0.1256` matches the raw model's `train probabilities[0]` from the same input — the FastAPI layer changed nothing about the number, only how it is transported.
+
+$scipy.stats.ks_{2samp}$ reproduces the hand-computed $D = 0.4$ exactly, and its p-value (`0.873`) confirms Step 7's point: with only 5 points per sample this gap is not statistically significant. The serialized-then-reloaded model's predictions match the original exactly (`True`), and the low-experience request's `0.1256` matches the raw model's `train probabilities[0]` from the same input — the FastAPI layer changed nothing about the number, only how it is transported.
 
 ## Exercises
 
@@ -360,7 +364,7 @@ $scipy.stats.ks_{2samp}$ reproduces the hand-computed `D = 0.4` exactly, and its
 
 4. **KS statistic by hand.** Given `train = [5, 10, 15]` and $prod = [5, 10, 15]$ (identical samples), compute the KS statistic and explain why the result makes sense as a sanity check for the from-scratch implementation.
 
-   **Answer.** At every value `x ∈ {5, 10, 15}`, $F_{train}(\mathbf{x})$ and $F_{prod}(\mathbf{x})$ are identical by construction ($\mathbf{F}(5)=1/3$ in both, $\mathbf{F}(10)=2/3$ in both, $\mathbf{F}(15)=1$ in both), so every gap is `0` and $\mathbf{D} = max(0,0,0) = 0$. This is the correct sanity check because the KS statistic's minimum value, `0`, should occur exactly when the two empirical distributions are indistinguishable — if the from-scratch $ks_{statistic}$ function returned anything nonzero for two identical input arrays, that would indicate a bug (e.g., an off-by-one in the ECDF's $\leq $ vs. `<` comparison) rather than real drift.
+   **Answer.** At every value `x ∈ {5, 10, 15}`, $F_{train}(\mathbf{x})$ and $F_{prod}(\mathbf{x})$ are identical by construction ($\mathbf{F}(5)=1/3$ in both, $\mathbf{F}(10)=2/3$ in both, $\mathbf{F}(15)=1$ in both), so every gap is `0` and $\mathbf{D} = max(0,0,0) = 0$. This is the correct sanity check because the KS statistic's minimum value, `0`, should occur exactly when the two empirical distributions are indistinguishable — if the from-scratch $ks_{statistic}$ function returned anything nonzero for two identical input arrays, that would indicate a bug (e.g., an off-by-one in the ECDF's $\leq $ vs. $<$ comparison) rather than real drift.
 
 5. **Coding exercise.** Extend this chapter's $drift_{alert}$ function to accept a list of features (a dict mapping feature name to $(train_{array}, prod_{array})$) and return a summary report listing, for each feature, whether drift was flagged and by which rule (mean-shift, KS, or both). Run it on two features: $"order_{value}"$ using this chapter's `train`/`prod` arrays, and $"session_{length}"$ using $train=[30, 32, 35, 31, 33]$, $prod=[31, 33, 34, 32, 30]$ (deliberately unshifted). Report which feature(s) get flagged.
 
@@ -416,10 +420,12 @@ $scipy.stats.ks_{2samp}$ reproduces the hand-computed `D = 0.4` exactly, and its
 
    Output:
 
-   ```
-   order_value -> {'flagged': True, 'rules': ['mean-shift', 'KS'], 'mean_shift_in_train_sds': 1.4142, 'ks_statistic': 0.4}
-   session_length -> {'flagged': False, 'rules': [], 'mean_shift_in_train_sds': -0.1162, 'ks_statistic': 0.2}
-   ```
+   
+$$
+order_{value} -> {'flagged': True, 'rules': ['mean-shift', 'KS'], 'mean_shift_in_train_sds': 1.4142, 'ks_{statistic}': 0.4}
+   session_{length} -> {'flagged': False, 'rules': [], 'mean_shift_in_train_sds': -0.1162, 'ks_{statistic}': 0.2}
+$$
+
 
    **Result.** $order_{value}$ is flagged by both rules, reproducing this chapter's worked drift example. $session_{length}$ — constructed so `prod` is just a reordering of values very close to `train`'s own distribution — has a tiny mean shift ($-0.1162$ training-SDs) and a small KS statistic (`0.2`, below the `0.3` threshold), so it is correctly left unflagged: a drift-detection system that fires on every dataset regardless of actual change is as useless as one that never fires, and this pair of features is a minimal test that the implementation distinguishes the two cases.
 
@@ -429,7 +435,7 @@ $scipy.stats.ks_{2samp}$ reproduces the hand-computed `D = 0.4` exactly, and its
 - **Model serialization** (`joblib.dump`/`joblib.load` for scikit-learn, $state_{dict}$ + `torch.save` for PyTorch) must round-trip predictions *exactly* — verified directly in this chapter by confirming $model.predict(\mathbf{X}) == loaded_{\text{model}}.predict(\mathbf{X})$ — and must carry the fitted preprocessing pipeline alongside the model, not just the model itself.
 - **Data drift** is a change in a feature's distribution; **concept drift** is a change in the relationship between features and label. Both are detected by comparing training-time and production-time statistics of the same feature.
 - **Mean/variance comparison** catches location and spread shifts cheaply; the worked example found a `1.4142`-training-SD mean shift with unchanged variance (ratio exactly `1.0`).
-- **The KS statistic** $\mathbf{D} = max_x |F_{train}(\mathbf{x}) - F_{prod}(\mathbf{x})|$ catches shape differences a mean/variance comparison can miss, by comparing empirical CDFs directly; the worked example found `D = 0.4`, verified against $scipy.stats.ks_{2samp}$. A moderate `D` from a small sample can still be statistically insignificant — check the p-value or accumulate more data before alerting.
+- **The KS statistic** $\mathbf{D} = max_x |F_{train}(\mathbf{x}) - F_{prod}(\mathbf{x})|$ catches shape differences a mean/variance comparison can miss, by comparing empirical CDFs directly; the worked example found $D = 0.4$, verified against $scipy.stats.ks_{2samp}$. A moderate $D$ from a small sample can still be statistically insignificant — check the p-value or accumulate more data before alerting.
 - **Shadow deployment** runs a new model on live traffic without its predictions affecting any real decision, purely to compare its behavior against the current production model risk-free. **Canary release** gradually shifts a small, increasing fraction of real traffic to a new model version while closely monitoring its metrics, so a regression affects only a small fraction of users and can be rolled back before reaching everyone.
 - Deployment is not a one-time event: the model must be watched after it ships, because the data it sees in production will eventually stop resembling the data it was trained on.
 

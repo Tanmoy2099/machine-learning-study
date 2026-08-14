@@ -20,27 +20,27 @@ As with the previous chapters, nothing here assumes prior exposure. Every symbol
 
 An **experiment** is any process with an uncertain outcome: flipping a coin, sampling a user, running a model on an input.
 
-The **sample space**, written `S` (or `Ω`), is the set of all possible outcomes. For one coin flip, $\mathbf{S} = {heads, tails}$. For one roll of a six-sided die, $\mathbf{S} = {1, 2, 3, 4, 5, 6}$. The curly braces mean "the set consisting of."
+The **sample space**, written $S$ (or $Ω$), is the set of all possible outcomes. For one coin flip, $\mathbf{S} = {heads, tails}$. For one roll of a six-sided die, $\mathbf{S} = {1, 2, 3, 4, 5, 6}$. The curly braces mean "the set consisting of."
 
 An **event** is any subset of the sample space — a collection of outcomes you might care about. "The die shows an even number" is the event `{2, 4, 6}`.
 
-The **probability** of an event *A*, written `P(A)`, is a number measuring how likely *A* is. Three rules define it:
+The **probability** of an event *A*, written $\mathbf{P}(\mathbf{A})$, is a number measuring how likely *A* is. Three rules define it:
 
 1. $0 \leq  \mathbf{P}(\mathbf{A}) \leq  1$ for every event. Zero means impossible, one means certain.
 2. $\mathbf{P}(\mathbf{S}) = 1$. Something must happen.
 3. If two events cannot both occur (they are **mutually exclusive**), the probability that one *or* the other occurs is the sum: $\mathbf{P}(\mathbf{A} or \mathbf{B}) = \mathbf{P}(\mathbf{A}) + \mathbf{P}(\mathbf{B})$.
 
-For a fair die, each of the six outcomes has probability `1/6`, and $\mathbf{P}(even) = \mathbf{P}(2) + \mathbf{P}(4) + \mathbf{P}(6) = 1/6 + 1/6 + 1/6 = 3/6 = 0.5$.
+For a fair die, each of the six outcomes has probability $1/6$, and $\mathbf{P}(even) = \mathbf{P}(2) + \mathbf{P}(4) + \mathbf{P}(6) = 1/6 + 1/6 + 1/6 = 3/6 = 0.5$.
 
 Two more symbols used constantly:
-- `P(A and B)`, also written `P(A ∩ B)` — the probability that *both* happen. Read `∩` as "and."
-- `P(not A)`, also written `P(Aᶜ)` — the probability *A* does not happen, which is always $1 - \mathbf{P}(\mathbf{A})$, because *A* either happens or it does not.
+- $\mathbf{P}(\mathbf{A} and \mathbf{B})$, also written $\mathbf{P}(\mathbf{A} ∩ \mathbf{B})$ — the probability that *both* happen. Read `∩` as "and."
+- $\mathbf{P}(not \mathbf{A})$, also written $\mathbf{P}(Aᶜ)$ — the probability *A* does not happen, which is always $1 - \mathbf{P}(\mathbf{A})$, because *A* either happens or it does not.
 
 ### Random Variables
 
 A **random variable** is a rule that assigns a number to each outcome of an experiment. We write random variables with uppercase letters, usually *X* or *Y*, and specific values they might take with lowercase letters, *x* or *y*.
 
-Why bother? Because outcomes are often not numbers ("heads," "spam," "clicked"), and we want to do arithmetic. A random variable is the bridge: define `X = 1` if the coin lands heads and `X = 0` if it lands tails, and now you can average, sum, and plot.
+Why bother? Because outcomes are often not numbers ("heads," "spam," "clicked"), and we want to do arithmetic. A random variable is the bridge: define $\mathbf{X} = 1$ if the coin lands heads and $\mathbf{X} = 0$ if it lands tails, and now you can average, sum, and plot.
 
 $\mathbf{P}(\mathbf{X} = \mathbf{x})$ means "the probability that the random variable *X* takes the specific value *x*." For the fair-die random variable, $\mathbf{P}(\mathbf{X} = 3) = 1/6$.
 
@@ -55,18 +55,20 @@ In ML, the **label** you are predicting is a discrete random variable in classif
 
 A **probability distribution** is the complete specification of how probability is spread across a random variable's possible values. For discrete variables it is a table (or formula) giving $\mathbf{P}(\mathbf{X} = \mathbf{x})$ for every *x*; this function is called the **probability mass function** (PMF). The whole table must sum to 1.
 
-For continuous variables there is a wrinkle: the probability of any *exact* value is zero (what is the probability someone is exactly 170.000000... cm tall?). So instead we specify a **probability density function** (PDF), written `p(x)`, and probability is the *area under the curve* over a range. The whole area under the curve must be 1. Density is not probability — a density value can exceed 1 — but density times a small width is approximately a probability.
+For continuous variables there is a wrinkle: the probability of any *exact* value is zero (what is the probability someone is exactly 170.000000... cm tall?). So instead we specify a **probability density function** (PDF), written $p(\mathbf{x})$, and probability is the *area under the curve* over a range. The whole area under the curve must be 1. Density is not probability — a density value can exceed 1 — but density times a small width is approximately a probability.
 
 Three distributions run through this entire book.
 
 #### The Bernoulli Distribution
 
-The simplest possible distribution: a single yes/no trial. `X` takes the value 1 (call it "success") with probability *p*, and 0 with probability $1 - p$. The parameter *p* is a number between 0 and 1.
+The simplest possible distribution: a single yes/no trial. $\mathbf{X}$ takes the value 1 (call it "success") with probability *p*, and 0 with probability $1 - p$. The parameter *p* is a number between 0 and 1.
 
-```
-P(X = 1) = p
-P(X = 0) = 1 − p
-```
+
+$$
+\mathbf{P}(\mathbf{X} = 1) = p
+\mathbf{P}(\mathbf{X} = 0) = 1 - p
+$$
+
 
 Both cases can be written in one formula, which is a trick worth noticing because it reappears in the cross-entropy loss:
 
@@ -76,15 +78,15 @@ P(X = x) = p^x (1 − p)^(1−x)     for x in {0, 1}
 
 **Why this works, step by step.**
 
-**Step 1:** Plug in `x = 1`. The formula gives $p¹(1-p)⁰$.
+**Step 1:** Plug in $\mathbf{x} = 1$. The formula gives $p¹(1-p)⁰$.
 
-**Step 2:** Anything raised to the power 0 equals 1, so $(1-p)⁰ = 1$, and the expression reduces to `p`. Correct.
+**Step 2:** Anything raised to the power 0 equals 1, so $(1-p)⁰ = 1$, and the expression reduces to $p$. Correct.
 
-**Step 3:** Plug in `x = 0`. The formula gives $p⁰(1-p)¹ = 1 \cdot  (1-p) = 1 - p$. Correct.
+**Step 3:** Plug in $\mathbf{x} = 0$. The formula gives $p⁰(1-p)¹ = 1 \cdot  (1-p) = 1 - p$. Correct.
 
 **Step 4:** So the exponents act as switches: whichever of *x* and $1-\mathbf{x}$ is 0 turns its factor off. This is exactly the mechanism that produces binary cross-entropy loss in Part 3.
 
-**Worked numeric example.** An email is spam with probability `p = 0.3`. Let `X = 1` mean spam.
+**Worked numeric example.** An email is spam with probability $p = 0.3$. Let $\mathbf{X} = 1$ mean spam.
 
 **Step 1:** $\mathbf{P}(\mathbf{X} = 1) = 0.3$.
 
@@ -96,17 +98,21 @@ Every binary classifier in this book models its output as a Bernoulli distributi
 
 #### The Binomial Distribution
 
-Now repeat the Bernoulli trial *n* independent times and count the successes. `X` = number of successes in *n* trials, each with success probability *p*.
+Now repeat the Bernoulli trial *n* independent times and count the successes. $\mathbf{X}$ = number of successes in *n* trials, each with success probability *p*.
 
-```
-P(X = k) = C(n, k) · p^k · (1 − p)^(n−k)
-```
 
-where `C(n, k)`, read "n choose k," is the number of different ways to pick *k* items out of *n*:
+$$
+\mathbf{P}(\mathbf{X} = k) = \mathbf{C}(n, k) \cdot  p^k \cdot  (1 - p)^(n-k)
+$$
 
-```
-C(n, k) = n! / ( k! · (n − k)! )
-```
+
+where $\mathbf{C}(n, k)$, read "n choose k," is the number of different ways to pick *k* items out of *n*:
+
+
+$$
+\mathbf{C}(n, k) = n! / ( k! \cdot  (n - k)! )
+$$
+
 
 The exclamation mark is the **factorial**: $5! = 5 \times  4 \times  3 \times  2 \times  1 = 120$, and by convention $0! = 1$.
 
@@ -118,13 +124,13 @@ The exclamation mark is the **factorial**: $5! = 5 \times  4 \times  3 \times  2
 
 **Step 3:** Notice that probability depends only on *how many* successes there were, not on where they fell. Any sequence with 2 successes out of 5 has probability $p²(1-p)³$.
 
-**Step 4:** So we need to count how many such sequences exist and multiply. Choosing which 2 of the 5 positions are successes can be done in `C(5, 2)` ways.
+**Step 4:** So we need to count how many such sequences exist and multiply. Choosing which 2 of the 5 positions are successes can be done in $\mathbf{C}(5, 2)$ ways.
 
 **Step 5:** Multiplying the count by the per-sequence probability gives $\mathbf{C}(n,k) p^k (1-p)^(n-k)$.
 
-**Worked numeric example.** You send 5 emails; each is spam independently with probability `p = 0.3`. What is the probability exactly 2 are spam?
+**Worked numeric example.** You send 5 emails; each is spam independently with probability $p = 0.3$. What is the probability exactly 2 are spam?
 
-**Step 1: Compute the count `C(5, 2)`.** $5! = 120$, $2! = 2$, $3! = 6$, so $\mathbf{C}(5,2) = 120 / (2 \times  6) = 120/12 = 10$. There are 10 ways to choose which 2 of the 5 emails are spam.
+**Step 1: Compute the count $\mathbf{C}(5, 2)$.** $5! = 120$, $2! = 2$, $3! = 6$, so $\mathbf{C}(5,2) = 120 / (2 \times  6) = 120/12 = 10$. There are 10 ways to choose which 2 of the 5 emails are spam.
 
 **Step 2: Compute $p^k = 0.3² = 0.09$.**
 
@@ -134,7 +140,7 @@ The exclamation mark is the **factorial**: $5! = 5 \times  4 \times  3 \times  2
 
 So $\mathbf{P}(\mathbf{X} = 2) \approx  30.87%$.
 
-**Step 5: Spot-check against a neighboring value.** For `k = 1`: $\mathbf{C}(5,1) = 5$, $0.3¹ = 0.3$, $0.7⁴ = 0.2401$, giving $5 \times  0.3 \times  0.2401 = 0.36015$. Since the average number of spam emails is $5 \times  0.3 = 1.5$, the probabilities should peak around 1 and 2 — and indeed `k=1` (0.360) and `k=2` (0.309) are the two largest, which is the right shape.
+**Step 5: Spot-check against a neighboring value.** For $k = 1$: $\mathbf{C}(5,1) = 5$, $0.3¹ = 0.3$, $0.7⁴ = 0.2401$, giving $5 \times  0.3 \times  0.2401 = 0.36015$. Since the average number of spam emails is $5 \times  0.3 = 1.5$, the probabilities should peak around 1 and 2 — and indeed $k=1$ (0.360) and $k=2$ (0.309) are the two largest, which is the right shape.
 
 #### The Gaussian (Normal) Distribution
 
@@ -142,9 +148,11 @@ The most important continuous distribution. It is the familiar bell curve, descr
 
 Its density function is
 
-```
-p(x) = ( 1 / (σ · sqrt(2π)) ) · e^( −(x − μ)² / (2σ²) )
-```
+
+$$
+p(\mathbf{x}) = ( 1 / (\sigma  \cdot  \sqrt (2\pi )) ) \cdot  e^( -(\mathbf{x} - \mu )^2 / (2\sigma ^2) )
+$$
+
 
 **Reading the formula piece by piece, step by step.**
 
@@ -156,7 +164,7 @@ p(x) = ( 1 / (σ · sqrt(2π)) ) · e^( −(x − μ)² / (2σ²) )
 
 **Step 4:** The leading factor $1/(\sigma  \sqrt (2\pi ))$ is a normalizing constant, chosen purely so that the total area under the curve equals exactly 1, as any probability distribution must. It contains *σ* because a wider bell needs a lower peak to keep the same area.
 
-**Worked numeric example.** For the **standard normal** ($\mu  = 0$, $\sigma  = 1$), compute the density at `x = 1`.
+**Worked numeric example.** For the **standard normal** ($\mu  = 0$, $\sigma  = 1$), compute the density at $\mathbf{x} = 1$.
 
 **Step 1: Compute the leading constant.** $\sqrt (2\pi ) = \sqrt (6.28318) \approx  2.50663$, so $1/(1 \times  2.50663) \approx  0.39894$.
 
@@ -166,9 +174,9 @@ p(x) = ( 1 / (σ · sqrt(2π)) ) · e^( −(x − μ)² / (2σ²) )
 
 **Step 4: Multiply.** $0.39894 \times  0.60653 \approx  0.24197$.
 
-So $p(1) \approx  0.242$. Compare with the peak: at `x = 0` the exponent is 0, so $p(0) \approx  0.39894$. One standard deviation out, the density has dropped to about 61% of its peak.
+So $p(1) \approx  0.242$. Compare with the peak: at $\mathbf{x} = 0$ the exponent is 0, so $p(0) \approx  0.39894$. One standard deviation out, the density has dropped to about 61% of its peak.
 
-**Step 5: Check a wider bell.** With $\mu  = 0$, $\sigma  = 2$, the density at `x = 0` is $1/(2 \times  2.50663) \approx  0.19947$ — exactly half the peak height of the $\sigma  = 1$ curve, because the same unit area is spread over twice the width.
+**Step 5: Check a wider bell.** With $\mu  = 0$, $\sigma  = 2$, the density at $\mathbf{x} = 0$ is $1/(2 \times  2.50663) \approx  0.19947$ — exactly half the peak height of the $\sigma  = 1$ curve, because the same unit area is spread over twice the width.
 
 **The 68-95-99.7 rule.** For any Gaussian, about 68% of the probability lies within one standard deviation of the mean, about 95% within two, and about 99.7% within three. This is the fastest way to sanity-check data: if you are told a latency distribution has mean 100 ms and standard deviation 20 ms, then roughly 95% of requests land between 60 and 140 ms.
 
@@ -180,9 +188,11 @@ The **expectation** (or **expected value**, or **mean**) of a random variable is
 
 **The formula, discrete case:**
 
-```
-E[X] = Σ_{all x} x · P(X = x)
-```
+
+$$
+E[\mathbf{X}] = \sum _{all \mathbf{x}} \mathbf{x} \cdot  \mathbf{P}(\mathbf{X} = \mathbf{x})
+$$
+
 
 Read: multiply each possible value by its probability, and add up all those products.
 
@@ -190,19 +200,19 @@ Read: multiply each possible value by its probability, and add up all those prod
 
 **Step 1:** Suppose you run the experiment *N* times, for a huge *N*, and record all the values.
 
-**Step 2:** The ordinary average is `(sum of all recorded values) / N`.
+**Step 2:** The ordinary average is $(sum of all recorded values) / N$.
 
 **Step 3:** Group identical values together. If the value *x* appeared `count(x)` times, the sum is $\sum _x \mathbf{x} \cdot  count(\mathbf{x})$, so the average is $\sum _x \mathbf{x} \cdot  count(\mathbf{x})/\mathbf{N}$.
 
-**Step 4:** But `count(x)/N` is the *fraction* of trials that produced *x*, and over many trials that fraction approaches $\mathbf{P}(\mathbf{X} = \mathbf{x})$.
+**Step 4:** But $count(\mathbf{x})/N$ is the *fraction* of trials that produced *x*, and over many trials that fraction approaches $\mathbf{P}(\mathbf{X} = \mathbf{x})$.
 
 **Step 5:** Substituting gives $\mathbf{E}[\mathbf{X}] = \sum _x \mathbf{x} \cdot  \mathbf{P}(\mathbf{X} = \mathbf{x})$. So expectation is just "average, with probabilities standing in for observed frequencies."
 
 **Worked numeric example 1: a fair six-sided die.**
 
-**Step 1:** The possible values are 1 through 6, each with probability `1/6`.
+**Step 1:** The possible values are 1 through 6, each with probability $1/6$.
 
-**Step 2:** Form each product: `1(1/6), 2(1/6), 3(1/6), 4(1/6), 5(1/6), 6(1/6)`.
+**Step 2:** Form each product: $1(1/6), 2(1/6), 3(1/6), 4(1/6), 5(1/6), 6(1/6)$.
 
 **Step 3:** Add them: $(1 + 2 + 3 + 4 + 5 + 6)/6 = 21/6$.
 
@@ -210,7 +220,7 @@ Read: multiply each possible value by its probability, and add up all those prod
 
 Notice the expected value is 3.5 — a number the die can never actually show. Expectation is a long-run average, not a prediction of any single outcome.
 
-**Worked numeric example 2: a Bernoulli variable.** With `p = 0.3`:
+**Worked numeric example 2: a Bernoulli variable.** With $p = 0.3$:
 
 **Step 1:** Possible values are 0 and 1.
 
@@ -232,9 +242,11 @@ Expectation tells you where the center is. **Variance** tells you how spread out
 
 **The formula:**
 
-```
-Var(X) = E[ (X − μ)² ]     where μ = E[X]
-```
+
+$$
+Var(\mathbf{X}) = E[ (\mathbf{X} - \mu )^2 ]     where \mu  = E[\mathbf{X}]
+$$
+
 
 In words: take each value's distance from the mean, square it, and average those squared distances, weighting by probability.
 
@@ -254,9 +266,11 @@ The **standard deviation** is the square root of the variance, $\sigma  = \sqrt 
 
 So:
 
-```
-Var(X) = E[X²] − (E[X])²
-```
+
+$$
+Var(\mathbf{X}) = E[\mathbf{X}^2] - (E[\mathbf{X}])^2
+$$
+
 
 "The mean of the squares minus the square of the mean." This version requires only one pass through the data, which is why it is what implementations use.
 
@@ -264,27 +278,27 @@ Var(X) = E[X²] − (E[X])²
 
 **Step 1:** We already have $\mu  = \mathbf{E}[\mathbf{X}] = 3.5$.
 
-**Step 2:** Compute `E[X²]` by squaring each value and averaging: the squares are `1, 4, 9, 16, 25, 36`, summing to `91`. Dividing by 6: $\mathbf{E}[X²] = 91/6 \approx  15.1667$.
+**Step 2:** Compute $E[\mathbf{X}^2]$ by squaring each value and averaging: the squares are `1, 4, 9, 16, 25, 36`, summing to `91`. Dividing by 6: $\mathbf{E}[X²] = 91/6 \approx  15.1667$.
 
 **Step 3:** Compute $\mu ² = 3.5² = 12.25$.
 
-**Step 4:** Subtract: $Var(\mathbf{X}) = 15.1667 - 12.25 = 2.9167$ (exactly `35/12`).
+**Step 4:** Subtract: $Var(\mathbf{X}) = 15.1667 - 12.25 = 2.9167$ (exactly $35/12$).
 
 **Step 5:** Standard deviation: $\sigma  = \sqrt (2.9167) \approx  1.708$. So a die roll typically lands about 1.7 away from 3.5 — which matches intuition, since the values run from 1 to 6.
 
 **Step 6: Verify with the original definition** as a cross-check. The squared deviations from 3.5 are $(1-3.5)² = 6.25$, $(2-3.5)² = 2.25$, $(3-3.5)² = 0.25$, $(4-3.5)² = 0.25$, $(5-3.5)² = 2.25$, $(6-3.5)² = 6.25$. Their sum is `17.5`, and $17.5/6 = 2.9167$ ✓. The two formulas agree.
 
-**Worked numeric example 2: a Bernoulli variable with `p = 0.3`.**
+**Worked numeric example 2: a Bernoulli variable with $p = 0.3$.**
 
 **Step 1:** $\mu  = p = 0.3$, computed earlier.
 
-**Step 2:** Compute `E[X²]`. Since *X* is only ever 0 or 1, $X² = \mathbf{X}$ (because $0² = 0$ and $1² = 1$), so $\mathbf{E}[X²] = \mathbf{E}[\mathbf{X}] = 0.3$.
+**Step 2:** Compute $E[\mathbf{X}^2]$. Since *X* is only ever 0 or 1, $X² = \mathbf{X}$ (because $0² = 0$ and $1² = 1$), so $\mathbf{E}[X²] = \mathbf{E}[\mathbf{X}] = 0.3$.
 
 **Step 3:** Apply the formula: $Var(\mathbf{X}) = 0.3 - 0.3² = 0.3 - 0.09 = 0.21$.
 
 **Step 4:** Note the general result: $Var = p - p² = p(1 - p)$. Check: $0.3 \times  0.7 = 0.21$ ✓.
 
-**Step 5:** Observe when this is largest. $p(1-p)$ peaks at `p = 0.5`, where it equals 0.25, and shrinks to 0 at `p = 0` or `p = 1`. A coin you are completely unsure about is maximally variable; a coin that always lands heads has no variability at all. This is the same shape as the sigmoid's derivative from the calculus chapter — not a coincidence, and it means a classifier's predictions are least certain, and its gradient largest, exactly where its predicted probability is near 0.5.
+**Step 5:** Observe when this is largest. $p(1-p)$ peaks at $p = 0.5$, where it equals 0.25, and shrinks to 0 at $p = 0$ or $p = 1$. A coin you are completely unsure about is maximally variable; a coin that always lands heads has no variability at all. This is the same shape as the sigmoid's derivative from the calculus chapter — not a coincidence, and it means a classifier's predictions are least certain, and its gradient largest, exactly where its predicted probability is near 0.5.
 
 **For the Binomial**, $\mathbf{E}[\mathbf{X}] = np$ and $Var(\mathbf{X}) = np(1-p)$. With $n = 5, p = 0.3$: mean $= 1.5$, variance $= 5(0.3)(0.7) = 1.05$, standard deviation $\approx  1.025$.
 
@@ -294,9 +308,11 @@ Conditional probability answers: given that I already know *B* happened, how lik
 
 **The formula:**
 
-```
-P(A | B) = P(A and B) / P(B)          defined whenever P(B) > 0
-```
+
+$$
+\mathbf{P}(\mathbf{A} | \mathbf{B}) = \mathbf{P}(\mathbf{A} and \mathbf{B}) / \mathbf{P}(\mathbf{B})          defined whenever \mathbf{P}(\mathbf{B}) > 0
+$$
+
 
 The vertical bar is read "given."
 
@@ -306,27 +322,29 @@ The vertical bar is read "given."
 
 **Step 2:** Within that shrunken world, the outcomes that still make *A* true are exactly the ones in both *A* and *B* — that is, `A and B`.
 
-**Step 3:** So the answer is the size of `A and B` relative to the size of *B*: `P(A and B) / P(B)`.
+**Step 3:** So the answer is the size of `A and B` relative to the size of *B*: $\mathbf{P}(\mathbf{A} and \mathbf{B}) / \mathbf{P}(\mathbf{B})$.
 
-**Step 4:** The division by `P(B)` is a *renormalization*: it rescales probabilities so the new, smaller world sums to 1 again. Check that it does: $\mathbf{P}(\mathbf{B} | \mathbf{B}) = \mathbf{P}(\mathbf{B} and \mathbf{B})/\mathbf{P}(\mathbf{B}) = \mathbf{P}(\mathbf{B})/\mathbf{P}(\mathbf{B}) = 1$ ✓.
+**Step 4:** The division by $\mathbf{P}(\mathbf{B})$ is a *renormalization*: it rescales probabilities so the new, smaller world sums to 1 again. Check that it does: $\mathbf{P}(\mathbf{B} | \mathbf{B}) = \mathbf{P}(\mathbf{B} and \mathbf{B})/\mathbf{P}(\mathbf{B}) = \mathbf{P}(\mathbf{B})/\mathbf{P}(\mathbf{B}) = 1$ ✓.
 
 **Worked numeric example.** Out of 100 emails: 30 are spam, and of those 30, 24 contain the word "free." Among the 70 non-spam emails, 7 contain "free."
 
 **Step 1: Convert counts to probabilities.** $\mathbf{P}(spam) = 30/100 = 0.30$. $\mathbf{P}(spam and "free") = 24/100 = 0.24$. $\mathbf{P}("free") = (24 + 7)/100 = 31/100 = 0.31$.
 
-**Step 2: Compute `P("free" | spam)`** — among spam, how often does "free" appear? $= \mathbf{P}("free" and spam)/\mathbf{P}(spam) = 0.24/0.30 = 0.80$. Cross-check with raw counts: 24 of 30 = 80% ✓.
+**Step 2: Compute $\mathbf{P}("free" | spam)$** — among spam, how often does "free" appear? $= \mathbf{P}("free" and spam)/\mathbf{P}(spam) = 0.24/0.30 = 0.80$. Cross-check with raw counts: 24 of 30 = 80% ✓.
 
-**Step 3: Compute `P(spam | "free")`** — the reverse question, which is the one you actually care about when filtering. $= 0.24/0.31 \approx  0.774$.
+**Step 3: Compute $\mathbf{P}(spam | "free")$** — the reverse question, which is the one you actually care about when filtering. $= 0.24/0.31 \approx  0.774$.
 
-**Step 4: Notice these are different numbers** (0.80 versus 0.774). `P(A|B)` and `P(B|A)` are *not* the same quantity, and confusing them is the single most common probability error. "80% of spam contains 'free'" is a very different claim from "77% of emails containing 'free' are spam" — and as the next section shows, when the underlying rates are lopsided, the two can differ enormously.
+**Step 4: Notice these are different numbers** (0.80 versus 0.774). $\mathbf{P}(\mathbf{A}|\mathbf{B})$ and $\mathbf{P}(\mathbf{B}|\mathbf{A})$ are *not* the same quantity, and confusing them is the single most common probability error. "80% of spam contains 'free'" is a very different claim from "77% of emails containing 'free' are spam" — and as the next section shows, when the underlying rates are lopsided, the two can differ enormously.
 
 **Independence.** Two events are **independent** when knowing one tells you nothing about the other:
 
-```
-P(A | B) = P(A)     equivalently     P(A and B) = P(A) · P(B)
-```
 
-**Worked example.** Roll a fair die once. Let `A` = "the result is even" = {2,4,6}, and `B` = "the result is 3 or less" = {1,2,3}.
+$$
+\mathbf{P}(\mathbf{A} | \mathbf{B}) = \mathbf{P}(\mathbf{A})     equivalently     \mathbf{P}(\mathbf{A} and \mathbf{B}) = \mathbf{P}(\mathbf{A}) \cdot  \mathbf{P}(\mathbf{B})
+$$
+
+
+**Worked example.** Roll a fair die once. Let $\mathbf{A}$ = "the result is even" = {2,4,6}, and $\mathbf{B}$ = "the result is 3 or less" = {1,2,3}.
 
 **Step 1:** $\mathbf{P}(\mathbf{A}) = 3/6 = 0.5$, and $\mathbf{P}(\mathbf{B}) = 3/6 = 0.5$.
 
@@ -340,37 +358,43 @@ Independence is the assumption that makes the Binomial's product-of-probabilitie
 
 ### Bayes' Theorem
 
-Bayes' theorem lets you flip a conditional probability around — to go from `P(evidence | hypothesis)`, which is often easy to measure, to `P(hypothesis | evidence)`, which is what you actually want to know.
+Bayes' theorem lets you flip a conditional probability around — to go from $\mathbf{P}(evidence | hypothesis)$, which is often easy to measure, to $\mathbf{P}(hypothesis | evidence)$, which is what you actually want to know.
 
 **The formula:**
 
-```
-P(A | B) = ( P(B | A) · P(A) ) / P(B)
-```
+
+$$
+\mathbf{P}(\mathbf{A} | \mathbf{B}) = ( \mathbf{P}(\mathbf{B} | \mathbf{A}) \cdot  \mathbf{P}(\mathbf{A}) ) / \mathbf{P}(\mathbf{B})
+$$
+
 
 The four pieces have names worth learning, because they are used verbatim throughout ML:
-- `P(A)` — the **prior**: how likely *A* was before seeing any evidence.
-- `P(B | A)` — the **likelihood**: how likely the evidence would be if *A* were true.
-- `P(B)` — the **evidence** or **marginal likelihood**: how likely the evidence is overall, across all hypotheses.
-- `P(A | B)` — the **posterior**: your updated belief about *A* after seeing the evidence.
+- $\mathbf{P}(\mathbf{A})$ — the **prior**: how likely *A* was before seeing any evidence.
+- $\mathbf{P}(\mathbf{B} | \mathbf{A})$ — the **likelihood**: how likely the evidence would be if *A* were true.
+- $\mathbf{P}(\mathbf{B})$ — the **evidence** or **marginal likelihood**: how likely the evidence is overall, across all hypotheses.
+- $\mathbf{P}(\mathbf{A} | \mathbf{B})$ — the **posterior**: your updated belief about *A* after seeing the evidence.
 
 The denominator is usually computed by splitting across the two cases (this is the **law of total probability**):
 
-```
-P(B) = P(B | A)·P(A) + P(B | not A)·P(not A)
-```
+
+$$
+\mathbf{P}(\mathbf{B}) = \mathbf{P}(\mathbf{B} | \mathbf{A})\cdot \mathbf{P}(\mathbf{A}) + \mathbf{P}(\mathbf{B} | not \mathbf{A})\cdot \mathbf{P}(not \mathbf{A})
+$$
+
 
 **Derivation, step by step.** It follows in three lines from the definition of conditional probability.
 
 **Step 1:** By definition, $\mathbf{P}(\mathbf{A} | \mathbf{B}) = \mathbf{P}(\mathbf{A} and \mathbf{B}) / \mathbf{P}(\mathbf{B})$.
 
-**Step 2:** Also by definition, applied the other way round, $\mathbf{P}(\mathbf{B} | \mathbf{A}) = \mathbf{P}(\mathbf{A} and \mathbf{B}) / \mathbf{P}(\mathbf{A})$. Multiplying both sides by `P(A)` gives $\mathbf{P}(\mathbf{A} and \mathbf{B}) = \mathbf{P}(\mathbf{B} | \mathbf{A}) \cdot  \mathbf{P}(\mathbf{A})$.
+**Step 2:** Also by definition, applied the other way round, $\mathbf{P}(\mathbf{B} | \mathbf{A}) = \mathbf{P}(\mathbf{A} and \mathbf{B}) / \mathbf{P}(\mathbf{A})$. Multiplying both sides by $\mathbf{P}(\mathbf{A})$ gives $\mathbf{P}(\mathbf{A} and \mathbf{B}) = \mathbf{P}(\mathbf{B} | \mathbf{A}) \cdot  \mathbf{P}(\mathbf{A})$.
 
-**Step 3:** Substitute that expression for `P(A and B)` into Step 1:
+**Step 3:** Substitute that expression for $\mathbf{P}(\mathbf{A} and \mathbf{B})$ into Step 1:
 
-```
-P(A | B) = ( P(B | A) · P(A) ) / P(B)
-```
+
+$$
+\mathbf{P}(\mathbf{A} | \mathbf{B}) = ( \mathbf{P}(\mathbf{B} | \mathbf{A}) \cdot  \mathbf{P}(\mathbf{A}) ) / \mathbf{P}(\mathbf{B})
+$$
+
 
 That is the whole theorem. Its power is not mathematical depth — it is that it forces the prior into the calculation, and human intuition habitually leaves the prior out.
 
@@ -385,7 +409,7 @@ A disease affects **1%** of the population. A test for it has:
 **You test positive. What is the probability you have the disease?** Most people answer "about 99%." Let us compute it.
 
 **Step 1: Name the events and write down every given number.**
-- `D` = "has the disease," `notD` = "does not have the disease."
+- $D$ = "has the disease," `notD` = "does not have the disease."
 - $+$ = "tests positive."
 - Prior: $\mathbf{P}(\mathbf{D}) = 0.01$, and therefore $\mathbf{P}(notD) = 1 - 0.01 = 0.99$.
 - Likelihood if diseased: $\mathbf{P}(+ | \mathbf{D}) = 0.99$.
@@ -394,33 +418,41 @@ A disease affects **1%** of the population. A test for it has:
 
 **Step 2: Compute the probability of being diseased AND testing positive.** By the multiplication rule from Step 2 of the derivation:
 
-```
-P(+ and D) = P(+ | D) · P(D) = 0.99 × 0.01 = 0.0099
-```
+
+$$
+\mathbf{P}(+ and D) = \mathbf{P}(+ | D) \cdot  \mathbf{P}(D) = 0.99 \times  0.01 = 0.0099
+$$
+
 
 Out of every 10,000 people, about 99 are diseased *and* correctly flagged.
 
 **Step 3: Compute the probability of being healthy AND testing positive** (the false positives):
 
-```
-P(+ and notD) = P(+ | notD) · P(notD) = 0.05 × 0.99 = 0.0495
-```
+
+$$
+\mathbf{P}(+ and notD) = \mathbf{P}(+ | notD) \cdot  \mathbf{P}(notD) = 0.05 \times  0.99 = 0.0495
+$$
+
 
 Out of every 10,000 people, about 495 are healthy *and* wrongly flagged. Notice this is **five times larger** than the true-positive group — because the healthy group is 99 times bigger, even a small 5% error rate produces a lot of false alarms.
 
 **Step 4: Compute the total probability of testing positive** by adding the two disjoint ways it can happen:
 
-```
-P(+) = 0.0099 + 0.0495 = 0.0594
-```
+
+$$
+\mathbf{P}(+) = 0.0099 + 0.0495 = 0.0594
+$$
+
 
 So about 5.94% of everyone tested comes back positive.
 
 **Step 5: Apply Bayes' theorem** — divide the "true positive" slice by the total positive slice:
 
-```
-P(D | +) = 0.0099 / 0.0594 = 0.1667
-```
+
+$$
+\mathbf{P}(D | +) = 0.0099 / 0.0594 = 0.1667
+$$
+
 
 **Step 6: Read the answer.** The probability you actually have the disease, given a positive result from a 99%-sensitive test, is only about **16.7%** — roughly 1 in 6. Five out of every six positive results are false alarms.
 
@@ -437,21 +469,25 @@ P(D | +) = 0.0099 / 0.0594 = 0.1667
 Everything above described a distribution you were handed. In practice you are handed *data* and must estimate the distribution from it. This is where the population/sample distinction becomes critical.
 
 - The **population** is everyone or everything you care about — all emails that will ever arrive, all users who might sign up. Its true mean *μ* and true variance *σ²* are fixed but unknown, and are called **parameters**.
-- A **sample** is the finite set of data you actually collected. Numbers computed from it — the sample mean `x̄` (read "x-bar") and sample variance `s²` — are called **statistics**, and they are estimates of the parameters. Collect a different sample and you get different values.
+- A **sample** is the finite set of data you actually collected. Numbers computed from it — the sample mean `x̄` (read "x-bar") and sample variance $s^2$ — are called **statistics**, and they are estimates of the parameters. Collect a different sample and you get different values.
 
 **The sample mean:**
 
-```
-x̄ = (1/n) Σ_{i=1}^{n} x_i
-```
+
+$$
+\mathbf{x}̄ = (1/n) \sum _{i=1}^{n} x_i
+$$
+
 
 Add up your *n* data values and divide by *n*. This is the ordinary average.
 
 **The sample variance:**
 
-```
-s² = ( 1 / (n − 1) ) Σ_{i=1}^{n} (x_i − x̄)²
-```
+
+$$
+s^2 = ( 1 / (n - 1) ) \sum _{i=1}^{n} (x_i - \mathbf{x}̄)^2
+$$
+
 
 Note the $n - 1$ in the denominator, not *n*. That is not a typo, and it is the part everyone gets wrong.
 
@@ -465,27 +501,33 @@ Note the $n - 1$ in the denominator, not *n*. That is not a typo, and it is the 
 
 **Step 4:** Dividing by the smaller number $n - 1$ instead of *n* inflates the result by exactly the right factor $n/(n-1)$ to correct that bias on average.
 
-**Step 5:** Sanity check the extreme case: with `n = 1` you have one data point, `x̄` equals it exactly, the sum of squared deviations is 0, and $n - 1 = 0$ gives `0/0` — undefined. That is the correct answer: one data point tells you nothing at all about spread. Dividing by *n* would have reported a variance of 0, confidently and wrongly.
+**Step 5:** Sanity check the extreme case: with $n = 1$ you have one data point, `x̄` equals it exactly, the sum of squared deviations is 0, and $n - 1 = 0$ gives $0/0$ — undefined. That is the correct answer: one data point tells you nothing at all about spread. Dividing by *n* would have reported a variance of 0, confidently and wrongly.
 
-**Step 6:** Note that as *n* grows, $n/(n-1)$ approaches 1, so the correction stops mattering for large datasets. With `n = 10` it is a 11% adjustment; with $n = 10,000$ it is 0.01%.
+**Step 6:** Note that as *n* grows, $n/(n-1)$ approaches 1, so the correction stops mattering for large datasets. With $n = 10$ it is a 11% adjustment; with $n = 10,000$ it is 0.01%.
 
 **Fully worked numeric example.** Take the dataset
 
-```
-x = [2, 4, 4, 4, 5, 5, 7, 9]        (n = 8)
-```
 
-**Step 1: Compute the sample mean.** Sum the values: $2 + 4 = 6$, $+4 = 10$, $+4 = 14$, $+5 = 19$, $+5 = 24$, $+7 = 31$, $+9 = 40$. Divide by `n = 8`:
+$$
+\mathbf{x} = [2, 4, 4, 4, 5, 5, 7, 9]        (n = 8)
+$$
 
-```
-x̄ = 40 / 8 = 5
-```
+
+**Step 1: Compute the sample mean.** Sum the values: $2 + 4 = 6$, $+4 = 10$, $+4 = 14$, $+5 = 19$, $+5 = 24$, $+7 = 31$, $+9 = 40$. Divide by $n = 8$:
+
+
+$$
+\mathbf{x}̄ = 40 / 8 = 5
+$$
+
 
 **Step 2: Compute each deviation from the mean,** $x_i - \bar{x}$:
 
-```
-2−5 = −3,  4−5 = −1,  4−5 = −1,  4−5 = −1,  5−5 = 0,  5−5 = 0,  7−5 = 2,  9−5 = 4
-```
+
+$$
+2-5 = -3,  4-5 = -1,  4-5 = -1,  4-5 = -1,  5-5 = 0,  5-5 = 0,  7-5 = 2,  9-5 = 4
+$$
+
 
 **Step 3: Sanity-check by summing the deviations.** $-3 -1 -1 -1 + 0 + 0 + 2 + 4 = 0$. They must sum to zero — that is a property of the mean, and it is a free correctness check on your arithmetic. (It is also why we square them: their raw sum is always uninformative.)
 
@@ -497,17 +539,21 @@ x̄ = 40 / 8 = 5
 
 **Step 5: Sum the squared deviations.** $9 + 1 + 1 + 1 = 12$, $+ 0 + 0 = 12$, $+ 4 = 16$, $+ 16 = 32$. The sum of squares is **32**.
 
-**Step 6: Compute the *population* variance** (if these 8 values were the entire population), dividing by `n = 8`:
+**Step 6: Compute the *population* variance** (if these 8 values were the entire population), dividing by $n = 8$:
 
-```
-σ² = 32 / 8 = 4          and       σ = sqrt(4) = 2
-```
+
+$$
+\sigma ^2 = 32 / 8 = 4          and       \sigma  = \sqrt (4) = 2
+$$
+
 
 **Step 7: Compute the *sample* variance** (these 8 values are a sample from something larger), dividing by $n - 1 = 7$:
 
-```
-s² = 32 / 7 ≈ 4.5714     and       s = sqrt(4.5714) ≈ 2.1381
-```
+
+$$
+s^2 = 32 / 7 \approx  4.5714     and       s = \sqrt (4.5714) \approx  2.1381
+$$
+
 
 **Step 8: Compare.** The sample version is larger, as it must be — it corrects for the mean having been estimated from the data. Which one to use depends on the question: if the 8 numbers *are* everything, use `n`; if they are a sample from a larger population, use $n - 1$. In ML you are almost always in the sample case, which is why NumPy's default `np.var(x)` (which divides by *n*) is a common quiet bug, and pandas' `.var()` (which divides by $n-1$) disagrees with it.
 
@@ -515,26 +561,32 @@ s² = 32 / 7 ≈ 4.5714     and       s = sqrt(4.5714) ≈ 2.1381
 
 Variance describes one variable's spread. **Covariance** describes how two variables move together:
 
-```
-Cov(X, Y) = ( 1 / (n − 1) ) Σ_{i=1}^{n} (x_i − x̄)(y_i − ȳ)
-```
+
+$$
+Cov(\mathbf{X}, \mathbf{Y}) = ( 1 / (n - 1) ) \sum _{i=1}^{n} (x_i - \mathbf{x}̄)(y_i - ȳ)
+$$
+
 
 If *x* tends to be above its mean when *y* is above its mean, the products are mostly positive and covariance is positive. If they move oppositely, covariance is negative.
 
 Covariance has an awkward property: its size depends on the units. Measure heights in millimeters instead of meters and the covariance changes by a factor of a thousand, without anything about the relationship changing. **Correlation** fixes this by dividing out both standard deviations, which produces a unitless number always between −1 and +1:
 
-```
-r = Cov(X, Y) / ( s_X · s_Y )
-```
 
-This is the **Pearson correlation coefficient**. $r = +1$ means a perfect straight-line increasing relationship; $r = -1$ a perfect decreasing one; `r = 0` no *linear* relationship.
+$$
+r = Cov(\mathbf{X}, \mathbf{Y}) / ( s_X \cdot  s_Y )
+$$
+
+
+This is the **Pearson correlation coefficient**. $r = +1$ means a perfect straight-line increasing relationship; $r = -1$ a perfect decreasing one; $r = 0$ no *linear* relationship.
 
 **Worked numeric example.** Let
 
-```
-x = [1, 2, 3, 4, 5]
-y = [2, 4, 5, 4, 5]
-```
+
+$$
+\mathbf{x} = [1, 2, 3, 4, 5]
+\mathbf{y} = [2, 4, 5, 4, 5]
+$$
+
 
 **Step 1: Compute the means.** $\mathbf{x}̄ = (1+2+3+4+5)/5 = 15/5 = 3$. $ȳ = (2+4+5+4+5)/5 = 20/5 = 4$.
 
@@ -551,13 +603,15 @@ $(-2)(-2) = 4$, $(-1)(0) = 0$, $(0)(1) = 0$, $(1)(0) = 0$, $(2)(1) = 2$.
 
 **Step 6: Compute the correlation.**
 
-```
-r = 1.5 / (1.5811 × 1.2247) = 1.5 / 1.9365 ≈ 0.7746
-```
 
-**Step 7: Shortcut check.** Because the $n-1$ factors cancel, `r` can be computed directly from the sums: $r = 6 / \sqrt (10 \times  6) = 6 / \sqrt (60) = 6/7.746 \approx  0.7746$ ✓. Same answer, fewer operations.
+$$
+r = 1.5 / (1.5811 \times  1.2247) = 1.5 / 1.9365 \approx  0.7746
+$$
 
-**Step 8: Interpret.** $r \approx  0.77$ is a strong positive relationship: as *x* rises, *y* generally rises. But not perfectly — the fourth point breaks the pattern (*y* dips from 5 to 4 while *x* rises), which is what keeps `r` below 1.
+
+**Step 7: Shortcut check.** Because the $n-1$ factors cancel, $r$ can be computed directly from the sums: $r = 6 / \sqrt (10 \times  6) = 6 / \sqrt (60) = 6/7.746 \approx  0.7746$ ✓. Same answer, fewer operations.
+
+**Step 8: Interpret.** $r \approx  0.77$ is a strong positive relationship: as *x* rises, *y* generally rises. But not perfectly — the fourth point breaks the pattern (*y* dips from 5 to 4 while *x* rises), which is what keeps $r$ below 1.
 
 **Correlation is not causation.** This slogan is worn out and still routinely violated in ML work. $r \approx  0.77$ between two variables is consistent with at least four different worlds:
 
@@ -568,7 +622,7 @@ r = 1.5 / (1.5811 × 1.2247) = 1.5 / 1.9365 ≈ 0.7746
 
 The data alone cannot distinguish these. Only an intervention — an experiment where you change *X* yourself and hold everything else fixed, i.e. an A/B test — can. This matters practically because a model trained on correlations will happily exploit a confounder and then fail the moment the confounder's relationship shifts. A classic failure: a model that "detects pneumonia from chest X-rays" turns out to have learned to recognize the portable X-ray machine used for the sickest patients. It was highly accurate on the test set and useless in deployment.
 
-One more caution: `r = 0` means no *linear* relationship, not no relationship. The points $(-2,4), (-1,1), (0,0), (1,1), (2,4)$ sit exactly on the parabola $\mathbf{y} = x²$ — a perfect, deterministic relationship — yet their correlation is exactly 0, because the rising and falling halves cancel. Always plot your data; do not trust a single correlation number.
+One more caution: $r = 0$ means no *linear* relationship, not no relationship. The points $(-2,4), (-1,1), (0,0), (1,1), (2,4)$ sit exactly on the parabola $\mathbf{y} = x²$ — a perfect, deterministic relationship — yet their correlation is exactly 0, because the rising and falling halves cancel. Always plot your data; do not trust a single correlation number.
 
 ## Where This Is Used in Machine Learning
 
@@ -578,13 +632,13 @@ One more caution: `r = 0` means no *linear* relationship, not no relationship. T
 
 **Naive Bayes (Part 3).** A classifier built directly from Bayes' theorem, with the "naive" simplifying assumption that features are conditionally independent given the class — the independence definition from this chapter, applied verbatim.
 
-**Evaluation metrics (Part 2).** Precision is `P(actually positive | predicted positive)` and recall is `P(predicted positive | actually positive)` — a conditional probability and its reverse, exactly the pair the diagnostic-test example showed can differ wildly. The confusion matrix is a joint probability table. The base rate problem is the prior problem from the Bayes example.
+**Evaluation metrics (Part 2).** Precision is $\mathbf{P}(actually positive | predicted positive)$ and recall is $\mathbf{P}(predicted positive | actually positive)$ — a conditional probability and its reverse, exactly the pair the diagnostic-test example showed can differ wildly. The confusion matrix is a joint probability table. The base rate problem is the prior problem from the Bayes example.
 
 **Feature engineering and data understanding (Part 7).** Correlation matrices identify redundant features (which cause the singular-matrix problem from the linear algebra chapter). Distribution checks catch **data drift**, where production data no longer matches training data.
 
 **Weight initialization and regularization (Parts 4-5).** Network weights are initialized by sampling from carefully scaled Gaussians (He and Xavier initialization) so that activations neither explode nor vanish. Dropout is a Bernoulli random variable applied to each unit.
 
-**Language models (Part 6).** A language model is exactly a probability distribution over the next token given previous tokens: `P(token | context)`. Sampling strategies (temperature, top-k, nucleus sampling) are ways of reshaping that distribution before drawing from it. **Perplexity**, the standard language-model metric, is defined directly from cross-entropy.
+**Language models (Part 6).** A language model is exactly a probability distribution over the next token given previous tokens: $\mathbf{P}(token | context)$. Sampling strategies (temperature, top-k, nucleus sampling) are ways of reshaping that distribution before drawing from it. **Perplexity**, the standard language-model metric, is defined directly from cross-entropy.
 
 **A/B testing and experiment design (Part 7).** Deciding whether a model improvement is real rather than sampling noise requires the sample-versus-population distinction, sample variance, and the Central Limit Theorem's guarantee that averages of many observations are approximately Gaussian.
 
@@ -904,7 +958,7 @@ The last block is the single most useful thing in this section to internalize: a
 
 ## Exercises
 
-1. **Expectation and variance by hand.** A biased four-sided die shows 1 with probability 0.1, 2 with probability 0.2, 3 with probability 0.3, and 4 with probability 0.4. Compute `E[X]`, `E[X²]`, `Var(X)`, and the standard deviation.
+1. **Expectation and variance by hand.** A biased four-sided die shows 1 with probability 0.1, 2 with probability 0.2, 3 with probability 0.3, and 4 with probability 0.4. Compute `E[X]`, $E[\mathbf{X}^2]$, `Var(X)`, and the standard deviation.
 
    **Answer.**
    **Step 1: Check the probabilities sum to 1.** $0.1 + 0.2 + 0.3 + 0.4 = 1.0$ ✓.
@@ -937,8 +991,8 @@ The last block is the single most useful thing in this section to internalize: a
    **Step 1: Mean.** $(10 + 12 + 14 + 16 + 18)/5 = 70/5$ = **14**.
    **Step 2: Deviations.** $-4, -2, 0, 2, 4$. (They sum to 0 ✓.)
    **Step 3: Squared deviations.** `16, 4, 0, 4, 16`, summing to **40**.
-   **Step 4: Population variance.** `40/5` = **8**, so $\sigma  = \sqrt (8) \approx  2.828$.
-   **Step 5: Sample variance.** `40/4` = **10**, so $s = \sqrt (10) \approx  3.162$.
+   **Step 4: Population variance.** $40/5$ = **8**, so $\sigma  = \sqrt (8) \approx  2.828$.
+   **Step 5: Sample variance.** $40/4$ = **10**, so $s = \sqrt (10) \approx  3.162$.
    **Step 6: When to use which.** Divide by *n* only when these five numbers are the entire population you care about (e.g. the exact five servers in your cluster). Divide by $n - 1$ when they are a sample drawn from a larger population you want to make claims about (e.g. five sampled requests out of millions) — the correction compensates for having estimated the mean from the same data, which otherwise makes the spread look artificially small.
 
 4. **Conceptual: correlation, causation, and confounders.** A team finds that users who open the mobile app more than 10 times per week are 4× more likely to renew their subscription (a strong positive correlation). They propose sending push notifications to drive app opens, expecting renewals to rise. Identify at least two ways this reasoning could fail, and name the one kind of evidence that would settle it.
@@ -1017,20 +1071,20 @@ The last block is the single most useful thing in this section to internalize: a
    **Answer.**
    **Step 1:** Take logs. Using $ln(ab) = ln a + ln b$ and $ln(a^b) = b\cdot ln a$:
    $ln \mathbf{P}(\mathbf{X} = \mathbf{x}) = \mathbf{x}\cdot ln(p) + (1 - \mathbf{x})\cdot ln(1 - p)$.
-   **Step 2:** Negate: $-ln \mathbf{P}(\mathbf{X} = \mathbf{x}) = -[\mathbf{x}\cdot ln(p) + (1 - \mathbf{x})\cdot ln(1 - p)]$. That expression, with `x` renamed to the true label `y` and `p` renamed to the model's predicted probability `ŷ`, is **exactly binary cross-entropy loss**.
+   **Step 2:** Negate: $-ln \mathbf{P}(\mathbf{X} = \mathbf{x}) = -[\mathbf{x}\cdot ln(p) + (1 - \mathbf{x})\cdot ln(1 - p)]$. That expression, with $\mathbf{x}$ renamed to the true label $\mathbf{y}$ and $p$ renamed to the model's predicted probability $ŷ$, is **exactly binary cross-entropy loss**.
    **Step 3: Why logs?** Over a whole dataset, the probability of all the observations is a *product* of per-example probabilities. Products of thousands of numbers below 1 underflow to zero and have awkward derivatives. Taking the log converts the product to a sum, which is numerically stable and differentiates term by term.
-   **Step 4: Why negate?** We want the model to make the data *most* probable, so we want to maximize the log-probability. Optimization machinery is conventionally written to *minimize*, so we flip the sign and minimize the negative log-probability instead. Maximizing `ln P` and minimizing $-ln \mathbf{P}$ are the same problem.
-   **Step 5: Sanity-check the numbers.** If the true label is `y = 1` and the model confidently and correctly predicts $ŷ = 0.99$, the loss is $-ln(0.99) \approx  0.01$ — nearly zero. If it confidently and wrongly predicts $ŷ = 0.01$, the loss is $-ln(0.01) \approx  4.6$ — large. And as $ŷ \rightarrow  0$ with `y = 1`, the loss goes to infinity, which is the mathematical statement that being confidently wrong should be punished without limit.
+   **Step 4: Why negate?** We want the model to make the data *most* probable, so we want to maximize the log-probability. Optimization machinery is conventionally written to *minimize*, so we flip the sign and minimize the negative log-probability instead. Maximizing $\ln  \mathbf{P}$ and minimizing $-ln \mathbf{P}$ are the same problem.
+   **Step 5: Sanity-check the numbers.** If the true label is $\mathbf{y} = 1$ and the model confidently and correctly predicts $ŷ = 0.99$, the loss is $-ln(0.99) \approx  0.01$ — nearly zero. If it confidently and wrongly predicts $ŷ = 0.01$, the loss is $-ln(0.01) \approx  4.6$ — large. And as $ŷ \rightarrow  0$ with $\mathbf{y} = 1$, the loss goes to infinity, which is the mathematical statement that being confidently wrong should be punished without limit.
 
 ## Key Takeaways
 
 - A **random variable** assigns a number to each outcome; it is **discrete** if its values can be listed and **continuous** if they fill a range. A **probability distribution** specifies how probability is spread over those values — a PMF for discrete variables, a PDF (density, where probability is the *area*) for continuous ones.
 - The **Bernoulli** distribution $\mathbf{P}(\mathbf{X}=\mathbf{x}) = p^\mathbf{x}(1-p)^(1-\mathbf{x})$ models one yes/no trial and underlies every binary classifier and binary cross-entropy. The **Binomial** counts successes over *n* independent trials. The **Gaussian** is the bell curve set entirely by its mean *μ* and standard deviation *σ*, with the 68-95-99.7 rule as a quick sanity check.
 - **Expectation** $\mathbf{E}[\mathbf{X}] = \sum  \mathbf{x}\cdot \mathbf{P}(\mathbf{X}=\mathbf{x})$ is the long-run average. **Variance** $Var(\mathbf{X}) = \mathbf{E}[X²] - (\mathbf{E}[\mathbf{X}])²$ is the average squared distance from that average; its square root, the **standard deviation**, is in the original units.
-- **Conditional probability** $\mathbf{P}(\mathbf{A}|\mathbf{B}) = \mathbf{P}(\mathbf{A} and \mathbf{B})/\mathbf{P}(\mathbf{B})$ restricts the world to *B* and renormalizes. `P(A|B)` and `P(B|A)` are different quantities, and confusing them is the most common probability mistake in ML.
+- **Conditional probability** $\mathbf{P}(\mathbf{A}|\mathbf{B}) = \mathbf{P}(\mathbf{A} and \mathbf{B})/\mathbf{P}(\mathbf{B})$ restricts the world to *B* and renormalizes. $\mathbf{P}(\mathbf{A}|\mathbf{B})$ and $\mathbf{P}(\mathbf{B}|\mathbf{A})$ are different quantities, and confusing them is the most common probability mistake in ML.
 - **Bayes' theorem** $\mathbf{P}(\mathbf{A}|\mathbf{B}) = \mathbf{P}(\mathbf{B}|\mathbf{A})\mathbf{P}(\mathbf{A})/\mathbf{P}(\mathbf{B})$ converts prior belief plus evidence into a posterior. When the prior is small, even a highly accurate test yields a low posterior: a 99% sensitive test for a 1%-prevalence disease gives only a 16.7% chance of disease given a positive result.
 - **Independence** means $\mathbf{P}(\mathbf{A} and \mathbf{B}) = \mathbf{P}(\mathbf{A})\mathbf{P}(\mathbf{B})$ — knowing one event tells you nothing about the other.
-- The **population** is what you care about; the **sample** is what you have. Sample variance divides by $n - 1$ (Bessel's correction) to compensate for having estimated the mean from the same data. NumPy defaults to `ddof=0`; in ML you almost always want `ddof=1`.
+- The **population** is what you care about; the **sample** is what you have. Sample variance divides by $n - 1$ (Bessel's correction) to compensate for having estimated the mean from the same data. NumPy defaults to $ddof=0$; in ML you almost always want $ddof=1$.
 - **Correlation** $r = Cov(\mathbf{X},\mathbf{Y})/(s_X s_Y)$ is a unit-free measure between −1 and 1 of *linear* association only. It cannot establish causation — reverse causation, confounders, and selection effects all produce correlation. Only a randomized experiment settles the question.
 
 ## Further Reading
@@ -1039,4 +1093,4 @@ The last block is the single most useful thing in this section to internalize: a
 - **Sheldon Ross, *A First Course in Probability*** — the standard reference, including the full proof of the Central Limit Theorem and the algebraic justification of Bessel's $n-1$ correction, both of which this chapter stated without proof.
 - **David MacKay, *Information Theory, Inference, and Learning Algorithms*** (free online) — links probability to information theory and shows exactly why cross-entropy is the natural loss for a probabilistic classifier.
 - **Judea Pearl and Dana Mackenzie, *The Book of Why*** — a readable treatment of the correlation-versus-causation problem, confounders, and what randomized experiments actually buy you. Directly relevant to avoiding spurious features in production models.
-- **The SciPy `scipy.stats` documentation** (`docs.scipy.org/doc/scipy/reference/stats.html`) — the catalog of distributions, each with `.pdf`, `.pmf`, `.cdf`, `.mean`, `.var`, and `.rvs` sampling, which is the practical toolkit for everything in this chapter.
+- **The SciPy `scipy.stats` documentation** ($docs.scipy.org/doc/scipy/reference/stats.html$) — the catalog of distributions, each with `.pdf`, `.pmf`, `.cdf`, `.mean`, `.var`, and `.rvs` sampling, which is the practical toolkit for everything in this chapter.

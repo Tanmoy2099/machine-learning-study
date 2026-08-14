@@ -18,7 +18,7 @@ The everyday version is a jury. No individual juror is a perfect judge of guilt,
 
 Individually: 0.60, 0.80, 0.80. Together: **1.00**. Every mistake gets outvoted, because no two trees make the *same* mistake. That is the whole idea, and the rest of the chapter is about how to build models whose mistakes differ.
 
-**The math behind the intuition.** If each of `B` models is right with probability `p` and their errors are *independent*, the majority vote is right with probability $\sum _{k>\mathbf{B}/2} \mathbf{C}(\mathbf{B},k) p^k (1-p)^{\mathbf{B}-k}$. At `p = 0.7`: three models give **0.784**, five give **0.837**, and the number climbs toward 1 as `B` grows. This is Condorcet's jury theorem, and note the crucial condition: **`p > 0.5` and independent errors.** With `p < 0.5` the vote makes things worse, and with perfectly correlated errors nothing changes at all.
+**The math behind the intuition.** If each of $\mathbf{B}$ models is right with probability $p$ and their errors are *independent*, the majority vote is right with probability $\sum _{k>\mathbf{B}/2} \mathbf{C}(\mathbf{B},k) p^k (1-p)^{\mathbf{B}-k}$. At $p = 0.7$: three models give **0.784**, five give **0.837**, and the number climbs toward 1 as $\mathbf{B}$ grows. This is Condorcet's jury theorem, and note the crucial condition: **$p > 0.5$ and independent errors.** With $p < 0.5$ the vote makes things worse, and with perfectly correlated errors nothing changes at all.
 
 **Two families, two philosophies.**
 
@@ -32,9 +32,9 @@ The distinction maps cleanly onto [Bias, Variance and Overfitting](../02-ml-foun
 
 ### Bagging: Bootstrap Aggregating
 
-**Step 1: the problem to solve.** A deep decision tree has low bias (it can fit anything) and high variance (retrain it on a slightly different sample and you get a different tree). If we could train `B` trees on `B` *independent* datasets and average their predictions, the bias would stay put and the variance would fall by a factor of `B` — the standard result that averaging `B` independent quantities of variance $\sigma ²$ yields variance $\sigma ²/\mathbf{B}$.
+**Step 1: the problem to solve.** A deep decision tree has low bias (it can fit anything) and high variance (retrain it on a slightly different sample and you get a different tree). If we could train $\mathbf{B}$ trees on $\mathbf{B}$ *independent* datasets and average their predictions, the bias would stay put and the variance would fall by a factor of $\mathbf{B}$ — the standard result that averaging $\mathbf{B}$ independent quantities of variance $\sigma ²$ yields variance $\sigma ²/\mathbf{B}$.
 
-**Step 2: the obstacle.** We do not have `B` independent datasets. We have one.
+**Step 2: the obstacle.** We do not have $\mathbf{B}$ independent datasets. We have one.
 
 **Step 3: the bootstrap.** Simulate extra datasets by resampling the one you have, **with replacement**, to the same size `n`. Each such **bootstrap sample** contains some examples multiple times and omits others entirely, so each is a slightly different view of the data, and a high-variance model trained on it comes out slightly different.
 
@@ -51,7 +51,7 @@ The distinction maps cleanly onto [Bias, Variance and Overfitting](../02-ml-foun
 
 **Step 6: get validation for free.** Each example is out-of-bag for roughly 36.8% of the trees — those that never saw it. Predicting each example with only *its* out-of-bag trees gives an unbiased held-out estimate without a separate validation split. That is the **OOB score**, and it is bagging's most underused feature.
 
-**Worked example: bagging on a 5-row dataset.** Suppose `n = 5` with examples labelled A–E.
+**Worked example: bagging on a 5-row dataset.** Suppose $n = 5$ with examples labelled A–E.
 
 **Step 1:** Draw bootstrap sample 1: `[C, A, C, E, B]`. Distinct examples: {A, B, C, E} = 4 of 5. Out-of-bag: **{D}**. C appears twice, so it counts double in the tree's loss.
 
@@ -61,25 +61,25 @@ The distinction maps cleanly onto [Bias, Variance and Overfitting](../02-ml-foun
 
 **Step 4:** Train one tree per sample. They differ because their training sets differ — tree 2 has never seen C or E at all and cannot possibly carve out a leaf for them.
 
-**Step 5:** Average of distinct fractions: $(4 + 3 + 4)/15 = 0.7333$. Small-`n` noise around the theoretical 0.6723 for `n = 5`; with 2,000 simulated samples the observed average is 0.6749, matching the theory.
+**Step 5:** Average of distinct fractions: $(4 + 3 + 4)/15 = 0.7333$. Small-`n` noise around the theoretical 0.6723 for $n = 5$; with 2,000 simulated samples the observed average is 0.6749, matching the theory.
 
 **Step 6:** OOB scoring: example C is out-of-bag only for tree 2, so its OOB prediction comes from tree 2 alone. With 100 trees rather than 3, each example would have roughly 37 votes — plenty for a stable estimate.
 
-**Why it works, and the limit.** Averaging `B` models each of variance $\sigma ²$ and pairwise correlation `ρ` gives a variance of $\rho \sigma ² + (1-\rho )\sigma ²/\mathbf{B}$. The second term vanishes as $\mathbf{B} \rightarrow  ∞$, but **the first term does not.** Bootstrap samples overlap by about 63%, so the trees are correlated, `ρ` is well above zero, and there is a floor below which adding trees stops helping. Removing that floor is exactly what random forests do.
+**Why it works, and the limit.** Averaging $\mathbf{B}$ models each of variance $\sigma ²$ and pairwise correlation $\rho$ gives a variance of $\rho \sigma ² + (1-\rho )\sigma ²/\mathbf{B}$. The second term vanishes as $\mathbf{B} \rightarrow  ∞$, but **the first term does not.** Bootstrap samples overlap by about 63%, so the trees are correlated, $\rho$ is well above zero, and there is a floor below which adding trees stops helping. Removing that floor is exactly what random forests do.
 
 Note also what bagging does *not* do: it leaves bias untouched. Averaging 100 stumps gives you approximately one stump. This is measured directly in the code below, where 100 bagged stumps score 0.6433 against a single stump's 0.6400 — no improvement at all — while 100 bagged unpruned trees go from 0.7733 to **0.8733**.
 
 ### Random Forests: Bagging Plus Feature Randomness
 
-**Step 1: identify the correlation.** In bagging, every tree sees every feature. If one feature is dominant, *every* tree splits on it at the root, and the trees end up structurally similar. Their errors correlate, `ρ` stays high, and the variance floor stays high.
+**Step 1: identify the correlation.** In bagging, every tree sees every feature. If one feature is dominant, *every* tree splits on it at the root, and the trees end up structurally similar. Their errors correlate, $\rho$ stays high, and the variance floor stays high.
 
-**Step 2: the fix.** At **each split**, restrict the tree to a random subset of `m` of the `d` features, chosen fresh at every node. A tree that does not get to see the dominant feature at its root is forced to find a different, weaker split, and the resulting trees are structurally diverse.
+**Step 2: the fix.** At **each split**, restrict the tree to a random subset of $m$ of the $d$ features, chosen fresh at every node. A tree that does not get to see the dominant feature at its root is forced to find a different, weaker split, and the resulting trees are structurally diverse.
 
-**Step 3: the tradeoff.** Each individual tree gets *worse* (it is sometimes denied its best split, so its bias rises), but the correlation `ρ` falls, which lowers the ensemble variance. Empirically the second effect wins comfortably. This is the counter-intuitive heart of random forests: **deliberately handicapping each member improves the whole.**
+**Step 3: the tradeoff.** Each individual tree gets *worse* (it is sometimes denied its best split, so its bias rises), but the correlation $\rho$ falls, which lowers the ensemble variance. Empirically the second effect wins comfortably. This is the counter-intuitive heart of random forests: **deliberately handicapping each member improves the whole.**
 
-**Step 4: choosing `m`.** The conventional defaults are $m = \\sqrt {d} $ for classification and $m = d/3$ for regression. Small `m` means more decorrelation and more per-tree bias; $m = d$ recovers plain bagging. In scikit-learn this is $max_{features}$.
+**Step 4: choosing $m$.** The conventional defaults are $m = \\sqrt {d} $ for classification and $m = d/3$ for regression. Small $m$ means more decorrelation and more per-tree bias; $m = d$ recovers plain bagging. In scikit-learn this is $max_{features}$.
 
-**Worked example.** With `d = 9` features, $m = \\sqrt {9}  = 3$. At the root, the tree draws 3 features at random — say {age, income, region} — and picks the best split among only those, even if the globally best split is on {credit_score}. At the next node down it draws a *fresh* 3 — perhaps {credit_score, tenure, age} — and can now use credit_score. Over 500 trees, credit_score appears at the root in only about $1 - (1 - 3/9)^1 = 33%$ of them, so two-thirds of the forest is built around something else. That is the decorrelation, made concrete.
+**Worked example.** With $d = 9$ features, $m = \\sqrt {9}  = 3$. At the root, the tree draws 3 features at random — say {age, income, region} — and picks the best split among only those, even if the globally best split is on {credit_score}. At the next node down it draws a *fresh* 3 — perhaps {credit_score, tenure, age} — and can now use credit_score. Over 500 trees, credit_score appears at the root in only about $1 - (1 - 3/9)^1 = 33%$ of them, so two-thirds of the forest is built around something else. That is the decorrelation, made concrete.
 
 ### Boosting: AdaBoost
 
@@ -97,7 +97,7 @@ Boosting inverts every assumption. The learners are **weak** (barely better than
 3. Final model: H(x) = sign( Σₘ αₘ h_m(x) ).
 ```
 
-**Reading step 2c.** $\alpha ₘ$ is how much the ensemble trusts learner `m`, and its shape is exactly right:
+**Reading step 2c.** $\alpha ₘ$ is how much the ensemble trusts learner $m$, and its shape is exactly right:
 
 - $\epsilon  = 0.5$ (chance) → $\alpha  = ½ ln(1) = 0$ — the learner is ignored entirely.
 - $\epsilon  = 0.3$ → $\alpha  = ½ ln(2.333) = 0.4236$ — a decent vote.
@@ -113,7 +113,7 @@ Boosting inverts every assumption. The learners are **weak** (barely better than
 |---|---|---|---|---|---|---|---|---|---|---|
 | y | +1 | +1 | +1 | −1 | −1 | −1 | +1 | +1 | +1 | −1 |
 
-The weak learners available are **decision stumps**: "predict $+1$ if `x < t`, else $-1$" (or its negation). No single stump can do well here — the labels change sign three times and a stump changes sign once.
+The weak learners available are **decision stumps**: "predict $+1$ if $\mathbf{x} < t$, else $-1$" (or its negation). No single stump can do well here — the labels change sign three times and a stump changes sign once.
 
 **Round 1**
 
@@ -135,11 +135,11 @@ The weak learners available are **decision stumps**: "predict $+1$ if `x < t`, e
 - Correct: $0.065465/0.916515 = 0.071429 = 1/14$
 - Wrong: $0.152753/0.916515 = 0.166667 = 1/6$
 
-New weights: `[1/14, 1/14, 1/14, 1/14, 1/14, 1/14, 1/6, 1/6, 1/6, 1/14]`, summing to $7/14 + 3/6 = 0.5 + 0.5 = 1$ ✓. Points 6, 7, 8 now weigh **2.33× more** than the rest.
+New weights: $[1/14, 1/14, 1/14, 1/14, 1/14, 1/14, 1/6, 1/6, 1/6, 1/14]$, summing to $7/14 + 3/6 = 0.5 + 0.5 = 1$ ✓. Points 6, 7, 8 now weigh **2.33× more** than the rest.
 
 **Round 2**
 
-**Step 7: refit under the new weights.** Because points 6–8 are now expensive to get wrong, the best stump changes. It is "$\mathbf{x} < 8.5 \rightarrow  +1$, else $-1$", which predicts $+1$ for $\mathbf{x} = 0..8$ and $-1$ for `x = 9`. It is right on 0,1,2 and 6,7,8 and 9, and wrong on 3, 4, 5.
+**Step 7: refit under the new weights.** Because points 6–8 are now expensive to get wrong, the best stump changes. It is "$\mathbf{x} < 8.5 \rightarrow  +1$, else $-1$", which predicts $+1$ for $\mathbf{x} = 0..8$ and $-1$ for $\mathbf{x} = 9$. It is right on 0,1,2 and 6,7,8 and 9, and wrong on 3, 4, 5.
 
 **Step 8: weighted error.** The three errors are points 3, 4, 5, each now carrying weight $1/14 = 0.071429$: $\epsilon ₂ = 3/14 = 0.214286$. Note this stump gets three points wrong — the same count as round 1 — but a *lower* error, because the points it misses are now the cheap ones. **The reweighting is what makes a different learner look best.**
 
@@ -161,16 +161,18 @@ Check: $4(0.045455) + 3(0.166667) + 3(0.106061) = 0.181818 + 0.5 + 0.318182 = 1.
 
 **Round 3 and the payoff.** A third round selects "$\mathbf{x} < 5.5 \rightarrow  -1$, else $+1$" with $\epsilon ₃ = 0.181818$ and $\alpha ₃ = 0.752039$. The final model is:
 
-```
-H(x) = sign( 0.4236·h₁(x) + 0.6496·h₂(x) + 0.7520·h₃(x) )
-```
+
+$$
+H(\mathbf{x}) = sign( 0.4236\cdot h₁(\mathbf{x}) + 0.6496\cdot h₂(\mathbf{x}) + 0.7520\cdot h₃(\mathbf{x}) )
+$$
+
 
 Evaluate it at four representative points:
 
-- `x = 0`: $h₁=+1, h₂=+1, h₃=-1$ → $0.4236 + 0.6496 - 0.7520 = +0.3212$ → **+1** ✓
-- `x = 3`: $h₁=-1, h₂=+1, h₃=-1$ → $-0.4236 + 0.6496 - 0.7520 = -0.5260$ → **−1** ✓
-- `x = 6`: $h₁=-1, h₂=+1, h₃=+1$ → $-0.4236 + 0.6496 + 0.7520 = +0.9780$ → **+1** ✓
-- `x = 9`: $h₁=-1, h₂=-1, h₃=+1$ → $-0.4236 - 0.6496 + 0.7520 = -0.3212$ → **−1** ✓
+- $\mathbf{x} = 0$: $h₁=+1, h₂=+1, h₃=-1$ → $0.4236 + 0.6496 - 0.7520 = +0.3212$ → **+1** ✓
+- $\mathbf{x} = 3$: $h₁=-1, h₂=+1, h₃=-1$ → $-0.4236 + 0.6496 - 0.7520 = -0.5260$ → **−1** ✓
+- $\mathbf{x} = 6$: $h₁=-1, h₂=+1, h₃=+1$ → $-0.4236 + 0.6496 + 0.7520 = +0.9780$ → **+1** ✓
+- $\mathbf{x} = 9$: $h₁=-1, h₂=-1, h₃=+1$ → $-0.4236 - 0.6496 + 0.7520 = -0.3212$ → **−1** ✓
 
 All ten points are classified correctly. **Three stumps scoring 7/10, 7/10 and 6/10 individually combine into a model scoring 10/10** — on a problem no single stump can get above 70% on. That is boosting.
 
@@ -178,22 +180,24 @@ All ten points are classified correctly. **Three stumps scoring 7/10, 7/10 and 6
 
 Gradient boosting reframes boosting so it works for any differentiable loss, and the regression case is the one to understand first because it is almost embarrassingly simple: **each new model is fit to the errors the current ensemble is still making.**
 
-```
-1. F₀(x) = the mean of y            (the best possible constant prediction)
-2. For m = 1..M:
-   a. Compute residuals  rᵢ = yᵢ − F_{m−1}(xᵢ)
-   b. Fit a small regression tree h_m to those residuals
-   c. Update  F_m(x) = F_{m−1}(x) + ν · h_m(x)
-3. Return F_M
-```
 
-`ν` is the **learning rate** (shrinkage), typically 0.01–0.1 in practice. It deliberately takes only a fraction of each correction, which requires more trees but generalizes markedly better — the same "many small steps beat few large ones" principle as in [Optimization Basics](../01-math-foundations/04-optimization-basics.md).
+$$
+1. F₀(\mathbf{x}) = the mean of \mathbf{y}            (the best possible constant prediction)
+2. For m = 1..M:
+   a. Compute residuals  rᵢ = yᵢ - F_{m-1}(xᵢ)
+   b. Fit a small regression tree h_m to those residuals
+   c. Update  F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \nu  \cdot  h_m(\mathbf{x})
+3. Return F_M
+$$
+
+
+$\nu$ is the **learning rate** (shrinkage), typically 0.01–0.1 in practice. It deliberately takes only a fraction of each correction, which requires more trees but generalizes markedly better — the same "many small steps beat few large ones" principle as in [Optimization Basics](../01-math-foundations/04-optimization-basics.md).
 
 **Where the name comes from.** For squared loss $\mathbf{L} = ½(\mathbf{y} - \mathbf{F})²$, the derivative with respect to the prediction is $\partial \mathbf{L}/\partial \mathbf{F} = \mathbf{F} - \mathbf{y}$, so the *negative* gradient is $\mathbf{y} - \mathbf{F}$ — exactly the residual. Fitting a tree to the residuals is therefore fitting a tree to the negative gradient, i.e. taking a gradient descent step in *function* space rather than parameter space. Swap in a different loss (log loss for classification, absolute error for robustness, quantile loss for intervals) and step 2a changes to that loss's negative gradient; everything else stays.
 
 **Worked example: two rounds of gradient boosting.** Four points: $\mathbf{x} = [1, 2, 3, 4]$, $\mathbf{y} = [10, 12, 20, 26]$. Weak learner: a depth-1 regression tree (a stump), chosen by variance reduction as in the [previous chapter](04-decision-trees.md). Learning rate $\nu  = 1.0$ for clarity.
 
-**Step 1: initialize.** $F₀ = ȳ = (10 + 12 + 20 + 26)/4 = 68/4 = 17$ for every point. Initial MSE: deviations $-7, -5, 3, 9$, squares `49, 25, 9, 81`, sum `164`, `MSE = 41.0`.
+**Step 1: initialize.** $F₀ = ȳ = (10 + 12 + 20 + 26)/4 = 68/4 = 17$ for every point. Initial MSE: deviations $-7, -5, 3, 9$, squares `49, 25, 9, 81`, sum `164`, $MSE = 41.0$.
 
 **Step 2: compute residuals.** $r = \mathbf{y} - F₀ = [-7, -5, 3, 9]$.
 
@@ -205,7 +209,7 @@ Gradient boosting reframes boosting so it works for any differentiable loss, and
 | **2.5** | $[-7, -5]$ (mean −6, var 1) | `[3, 9]` (mean 6, var 9) | **5.0000** | **36.0000** |
 | 3.5 | $[-7, -5, 3]$ (mean −3, var 18.6667) | `[9]` (var 0) | 14.0000 | 27.0000 |
 
-The winner is `x < 2.5`, predicting **−6** on the left and **+6** on the right.
+The winner is $\mathbf{x} < 2.5$, predicting **−6** on the left and **+6** on the right.
 
 **Step 4: update.** $F₁ = F₀ + 1.0 \times  h₁ = [17-6, 17-6, 17+6, 17+6] = [11, 11, 23, 23]$. New residuals: $[-1, +1, -3, +3]$. New MSE: $(1 + 1 + 9 + 9)/4 = 5.0$ — down from 41.0.
 
@@ -217,11 +221,11 @@ The winner is `x < 2.5`, predicting **−6** on the left and **+6** on the right
 | 2.5 | $[-1, 1]$ (mean 0, var 1) | $[-3, 3]$ (mean 0, var 9) | 5.0000 | 0.0000 |
 | **3.5** | $[-1, 1, -3]$ (mean −1, var 2.6667) | `[3]` (var 0) | **2.0000** | **3.0000** |
 
-Winner: `x < 3.5`, predicting **−1** on the left and **+3** on the right. Note the threshold *moved* — round 2 addresses a completely different part of the data than round 1, because round 1 already handled that part.
+Winner: $\mathbf{x} < 3.5$, predicting **−1** on the left and **+3** on the right. Note the threshold *moved* — round 2 addresses a completely different part of the data than round 1, because round 1 already handled that part.
 
 **Step 6: update again.** $F₂ = [11-1, 11-1, 23-1, 23+3] = [10, 10, 22, 26]$. Residuals: $[0, +2, -2, 0]$. MSE: $(0 + 4 + 4 + 0)/4 = 2.0$.
 
-**Step 7: read the trajectory.** MSE went $41.0 \rightarrow  5.0 \rightarrow  2.0$, and the predictions $[17,17,17,17] \rightarrow  [11,11,23,23] \rightarrow  [10,10,22,26]$ marched toward the targets `[10, 12, 20, 26]`. Two of the four are now exact. Continue and the fit keeps improving on training data — and this is precisely the danger. **Unlike bagging, boosting will happily drive the training error to zero and keep going into overfitting.** The defences are the learning rate `ν`, a small $max_{depth}$ (2–6 is typical), and early stopping on a validation set.
+**Step 7: read the trajectory.** MSE went $41.0 \rightarrow  5.0 \rightarrow  2.0$, and the predictions $[17,17,17,17] \rightarrow  [11,11,23,23] \rightarrow  [10,10,22,26]$ marched toward the targets `[10, 12, 20, 26]`. Two of the four are now exact. Continue and the fit keeps improving on training data — and this is precisely the danger. **Unlike bagging, boosting will happily drive the training error to zero and keep going into overfitting.** The defences are the learning rate $\nu$, a small $max_{depth}$ (2–6 is typical), and early stopping on a validation set.
 
 **Step 8: the effect of shrinkage.** With $\nu  = 0.5$ and the same data, round 1 gives $F₁ = [14, 14, 20, 20]$ (MSE 14.0 instead of 5.0), and round 2 selects a *different* stump (threshold 3.5, leaves −2 and +6) reaching MSE 5.0. Slower per round, but each tree is a smaller, less committal correction, and the sequence explores more before settling. In practice $\nu  = 0.05$ with 500 trees beats $\nu  = 1.0$ with 20 almost every time.
 
@@ -258,7 +262,7 @@ Both are ensembles of trees; the choice comes up in almost every tabular project
 
 **Random forests as a robust default.** Because they need almost no tuning and no feature scaling, forests are the standard "just get me a number" model: baselining a new dataset, imputing missing values (`MissForest`), estimating feature relevance before building something bigger, or serving as a quick sanity check that a labelling pipeline works.
 
-**Ensembling beyond trees.** The idea generalizes. **Voting/averaging** across genuinely different model families (a linear model, a forest, a neural net) exploits their different biases. **Stacking** trains a meta-model on the base models' out-of-fold predictions and is the standard way competition winners squeeze out the final fraction of a percent. And in deep learning, **model ensembles** (train the same architecture with `k` seeds and average) reliably beat any single run — while **dropout** is often described as an implicit ensemble of subnetworks (Part 4).
+**Ensembling beyond trees.** The idea generalizes. **Voting/averaging** across genuinely different model families (a linear model, a forest, a neural net) exploits their different biases. **Stacking** trains a meta-model on the base models' out-of-fold predictions and is the standard way competition winners squeeze out the final fraction of a percent. And in deep learning, **model ensembles** (train the same architecture with $k$ seeds and average) reliably beat any single run — while **dropout** is often described as an implicit ensemble of subnetworks (Part 4).
 
 **Where ensembles are the wrong choice:** when you need a model a human can read (an ensemble of 500 trees is not interpretable, however good its importances are); when inference latency or memory is tight (500 trees is 500 traversals, though tools like `treelite` help); and on raw images/audio/text, where the feature representation matters far more than the ensembling and deep networks win outright.
 
@@ -435,7 +439,8 @@ for B in [1, 3, 10, 30, 100, 300]:
 
 Output:
 
-```
+
+$$
 three trees voting on five test points
   point 1: votes [1, 1, 0] -> majority 1  (truth 1)  <-- one tree was wrong, the vote fixed it
   point 2: votes [0, 1, 0] -> majority 0  (truth 0)  <-- one tree was wrong, the vote fixed it
@@ -461,22 +466,23 @@ bagged trees (unpruned) x100          1.0000  0.8733  0.8440
 + feature randomness = forest         1.0000  0.8667  0.8420
 
 bagged unpruned trees, varying ensemble size:
-  B =   1: test accuracy 0.7800
-  B =   3: test accuracy 0.8100
-  B =  10: test accuracy 0.8033
-  B =  30: test accuracy 0.8433
-  B = 100: test accuracy 0.8733
-  B = 300: test accuracy 0.8633
-```
+  \mathbf{B} =   1: test accuracy 0.7800
+  \mathbf{B} =   3: test accuracy 0.8100
+  \mathbf{B} =  10: test accuracy 0.8033
+  \mathbf{B} =  30: test accuracy 0.8433
+  \mathbf{B} = 100: test accuracy 0.8733
+  \mathbf{B} = 300: test accuracy 0.8633
+$$
+
 
 **Reading the output.** Four results, in order of importance.
 
 1. **Bagging works, and the size of the effect is large.** A single unpruned tree scores 0.7733 on held-out data; 100 bagged copies of the same kind of tree score **0.8733** — ten points, purchased with no new data, no new features, and no tuning. Both have training accuracy 1.0000, so the improvement is pure variance reduction, exactly as the theory predicts.
 2. **Bagging cannot fix bias, and the contrast is stark.** A single depth-1 stump scores 0.6400. One hundred bagged stumps score **0.6433**. Averaging 100 high-bias models gives you one high-bias model. **This is why bagging uses deep trees and boosting uses shallow ones** — they are exploiting opposite ends of the bias-variance decomposition, and using the wrong base learner wastes the method entirely.
-3. **The bootstrap coverage matches theory** almost exactly: 0.6322 observed against 0.6323 predicted at `n = 1000`, converging to $1 - 1/e$ from above as `n` grows.
+3. **The bootstrap coverage matches theory** almost exactly: 0.6322 observed against 0.6323 predicted at $n = 1000$, converging to $1 - 1/e$ from above as `n` grows.
 4. **The OOB estimate is a usable substitute for a test set** — 0.8440 against the true 0.8733. It is slightly pessimistic, and systematically so: each example is scored by only ~37 of the 100 trees, so the OOB "ensemble" is smaller and therefore a bit weaker than the full one. Treat OOB as a conservative estimate, which is the safe direction for an error to lean.
 
-Two smaller notes. The ensemble-size sweep is **not monotone** — 0.8033 at `B = 10` dips below 0.8100 at `B = 3`, and 0.8633 at `B = 300` sits below 0.8733 at `B = 100`. Those wobbles are sampling noise on a 300-point test set (one point is 0.0033); the trend is a rise to a plateau, and more trees never systematically hurt. And the feature-randomness variant ($max_{features}=1$) is essentially tied with plain bagging here (0.8667 vs 0.8733) because there are only **two** features — with `d = 2`, restricting to one feature per split is a blunt instrument and there is barely any correlation to remove. Random forests earn their keep when `d` is large.
+Two smaller notes. The ensemble-size sweep is **not monotone** — 0.8033 at $\mathbf{B} = 10$ dips below 0.8100 at $\mathbf{B} = 3$, and 0.8633 at $\mathbf{B} = 300$ sits below 0.8733 at $\mathbf{B} = 100$. Those wobbles are sampling noise on a 300-point test set (one point is 0.0033); the trend is a rise to a plateau, and more trees never systematically hurt. And the feature-randomness variant ($max_{features}=1$) is essentially tied with plain bagging here (0.8667 vs 0.8733) because there are only **two** features — with $d = 2$, restricting to one feature per split is a blunt instrument and there is barely any correlation to remove. Random forests earn their keep when $d$ is large.
 
 ## Library Implementation
 
@@ -545,7 +551,8 @@ print(f"  GradientBoosting : {np.round(gb.feature_importances_, 4)}")
 
 Output:
 
-```
+
+$$
 model                          train    test  logloss   fit s     oob
 DecisionTree (unpruned)       1.0000  0.7833   7.8095   0.003       -
 DecisionTree (depth 5)        0.8900  0.8300   0.5913   0.001       -
@@ -556,7 +563,7 @@ GradientBoosting x200         0.9800  0.8067   0.4886   0.057       -
 GradientBoosting lr=0.05      0.8940  0.8133   0.4533   0.041       -
 
 test accuracy as the ensemble grows:
-n_estimators  RandomForest  GradientBoosting
+n_{estimators}  RandomForest  GradientBoosting
            1        0.7833            0.6467
            5        0.8100            0.7700
           20        0.8500            0.8200
@@ -567,7 +574,8 @@ n_estimators  RandomForest  GradientBoosting
 feature importances (x1, x2 informative; x3 pure noise):
   RandomForest     : [0.3977 0.4254 0.1768]
   GradientBoosting : [0.4152 0.5115 0.0733]
-```
+$$
+
 
 **Reading the output.** This table contains several lessons that are easy to state and easy to forget.
 
@@ -585,7 +593,7 @@ In real work, replace `GradientBoostingClassifier` with **`HistGradientBoostingC
 
 ## Exercises
 
-1. **Hand-compute updated AdaBoost sample weights for one round.** You have six training examples with current weights $\mathbf{w} = [0.1, 0.1, 0.3, 0.2, 0.2, 0.1]$ (already normalized). A weak learner misclassifies examples 3 and 5. Compute $\epsilon $, $\alpha $, each unnormalized updated weight, the normalizer `Z`, and the final normalized weights. Verify the "errors carry half the mass" property.
+1. **Hand-compute updated AdaBoost sample weights for one round.** You have six training examples with current weights $\mathbf{w} = [0.1, 0.1, 0.3, 0.2, 0.2, 0.1]$ (already normalized). A weak learner misclassifies examples 3 and 5. Compute $\epsilon $, $\alpha $, each unnormalized updated weight, the normalizer $\mathbf{Z}$, and the final normalized weights. Verify the "errors carry half the mass" property.
 
    **Answer.**
 
@@ -615,7 +623,7 @@ In real work, replace `GradientBoostingClassifier` with **`HistGradientBoostingC
 
 2. **Why does bagging help deep trees but not stumps, and why does boosting show the opposite pattern?** Answer in terms of bias and variance, using the measured numbers from this chapter, and state what happens if you bag 100 copies of the *same* model trained on the *same* data.
 
-   **Answer.** Expected test error decomposes into bias² + variance + irreducible noise ([Bias, Variance and Overfitting](../02-ml-foundations/03-bias-variance-overfitting.md)). Averaging `B` models leaves the *bias* of the family unchanged — the average of `B` predictions each systematically 3 units too low is still 3 units too low — while reducing the *variance* term, since averaging noisy quantities cancels their independent fluctuations.
+   **Answer.** Expected test error decomposes into bias² + variance + irreducible noise ([Bias, Variance and Overfitting](../02-ml-foundations/03-bias-variance-overfitting.md)). Averaging $\mathbf{B}$ models leaves the *bias* of the family unchanged — the average of $\mathbf{B}$ predictions each systematically 3 units too low is still 3 units too low — while reducing the *variance* term, since averaging noisy quantities cancels their independent fluctuations.
 
    A **deep unpruned tree** is low-bias and high-variance, so its error is dominated by exactly the term averaging removes. Measured: 0.7733 → 0.8733 for 100 bagged trees, a 10-point gain, with training accuracy pinned at 1.0000 throughout.
 
@@ -623,7 +631,7 @@ In real work, replace `GradientBoostingClassifier` with **`HistGradientBoostingC
 
    **Boosting inverts this** because it does not average, it *sums corrections*. Each new stump is fit to what the current sum still gets wrong, so the ensemble's capacity grows with every round and its bias falls. Starting from a high-bias base learner is therefore ideal — there is plenty of bias to remove — and starting from deep, already-low-bias trees leads straight to overfitting, which is why boosted trees use $max_{depth}$ of 2–6 while forests use unlimited depth.
 
-   If you bag 100 copies of the same model on the same data with no bootstrap and no randomness, every member is identical, so the average *is* that model and nothing changes at all. Diversity is not a nice-to-have, it is the mechanism. That is also why random forests add feature sampling: the bootstrap alone leaves the trees correlated (`ρ > 0`), and the variance of the average, $\rho \sigma ² + (1-\rho )\sigma ²/\mathbf{B}$, floors out at $\rho \sigma ²$ no matter how many trees you add.
+   If you bag 100 copies of the same model on the same data with no bootstrap and no randomness, every member is identical, so the average *is* that model and nothing changes at all. Diversity is not a nice-to-have, it is the mechanism. That is also why random forests add feature sampling: the bootstrap alone leaves the trees correlated ($\rho  > 0$), and the variance of the average, $\rho \sigma ² + (1-\rho )\sigma ²/\mathbf{B}$, floors out at $\rho \sigma ²$ no matter how many trees you add.
 
 3. **You must choose between a random forest and gradient boosting.** For each scenario, pick one and justify it in one or two sentences. (a) A fraud model on 2 million rows of tabular data, where the last percent of AUC is worth millions and you have a month. (b) A first pass at a brand-new dataset, due tomorrow. (c) Labels come from a noisy crowd-sourcing pipeline with an estimated 15% error rate. (d) You need per-decision explanations for a regulator. (e) You need a model that predicts the 90th percentile of delivery time, not the mean.
 
@@ -637,7 +645,7 @@ In real work, replace `GradientBoostingClassifier` with **`HistGradientBoostingC
 
    *(d) Either, plus SHAP — but neither is intrinsically explainable.* An ensemble of hundreds of trees is not readable, so "explanation" here means per-prediction attributions from TreeSHAP, which is exact and fast for both families. If the regulator requires an inspectable *model* rather than per-decision attributions, do not use an ensemble at all: use a single shallow tree or a logistic regression and accept the accuracy cost.
 
-   *(e) Gradient boosting,* which is the only option of the two. Gradient boosting works with any differentiable loss; substituting the **quantile (pinball) loss** at `q = 0.9` makes it predict the 90th percentile directly ($loss="quantile", alpha=0.9$ in sklearn, $objective="quantile"$ in LightGBM). A random forest always predicts the mean of its leaf, and while you can approximate quantiles from the distribution of member predictions (quantile regression forests), it is not what the model optimizes.
+   *(e) Gradient boosting,* which is the only option of the two. Gradient boosting works with any differentiable loss; substituting the **quantile (pinball) loss** at $q = 0.9$ makes it predict the 90th percentile directly ($loss="quantile", alpha=0.9$ in sklearn, $objective="quantile"$ in LightGBM). A random forest always predicts the mean of its leaf, and while you can approximate quantiles from the distribution of member predictions (quantile regression forests), it is not what the model optimizes.
 
 4. **Coding exercise: implement gradient boosting for regression from scratch** using depth-1 regression stumps, verify it reproduces the two rounds worked by hand ($\mathbf{x} = [1,2,3,4]$, $\mathbf{y} = [10,12,20,26]$, MSE $41.0 \rightarrow  5.0 \rightarrow  2.0$), and then measure the effect of the learning rate on held-out error.
 
@@ -703,8 +711,9 @@ In real work, replace `GradientBoostingClassifier` with **`HistGradientBoostingC
 
    Output:
 
-   ```
-   hand-worked example, lr = 1.0, depth-1 stumps:
+   
+$$
+hand-worked example, lr = 1.0, depth-1 stumps:
      round 1: MSE  41.0000  residuals [-7. -5.  3.  9.]
      round 2: MSE   5.0000  residuals [-1.  1. -3.  3.]
      final  : MSE   2.0000
@@ -723,32 +732,33 @@ In real work, replace `GradientBoostingClassifier` with **`HistGradientBoostingC
      0.05     10     6.8224     6.4543
      0.05    100     0.7359     0.9527
      0.05    500     0.4752     1.0069
-   ```
+$$
+
 
    What to read from it. The first block reproduces the hand derivation exactly: MSE $41.0000 \rightarrow  5.0000 \rightarrow  2.0000$, residuals $[-7,-5,3,9]$ then $[-1,1,-3,3]$, and final predictions `[10, 10, 22, 26]` against targets `[10, 12, 20, 26]` — every number matches Steps 1–6 above.
 
    The learning-rate grid is the practical lesson. The target is $5\cdot sin(\mathbf{x}) + 0.5x²$ plus Gaussian noise of standard deviation 1, so **no model can beat a test MSE of about 1.0** — that is the irreducible noise. Read the table against that floor.
 
-   - **Training MSE always falls with more trees, at every learning rate**, right down to `0.0000` at `lr = 1.0` with 500 trees: perfect memorization of 350 noisy points. Training error tells you nothing about when to stop.
-   - **Test MSE does not.** At `lr = 1.0` it is *best at 10 trees* (1.0889) and degrades steadily to 1.6761 at 500. Each tree applies its full correction, so the ensemble reaches the signal quickly and then spends everything after that on noise.
-   - **Shrinkage buys both a better optimum and a gentler decline.** The best cell in the table is `lr = 0.05` with 100 trees at **0.9527**, essentially the noise floor, with `lr = 0.10` at 100 trees just behind (0.9610); both beat anything `lr = 1.0` achieves. And the fall-off past the optimum is far milder — `lr = 0.05` degrades only to 1.0069 by 500 trees while `lr = 1.0` degrades to 1.6761. **Small learning rates are forgiving of a too-large $n_{estimators}$; large ones are not.**
-   - **Small learning rates need more trees to get anywhere.** At `lr = 0.05` with only 10 trees the model has barely left its constant initialization (test MSE 6.4543, versus 1.0889 for `lr = 1.0`). Learning rate and $n_{estimators}$ trade off directly, which is why they must be tuned as a pair.
-   - **Every configuration eventually overfits.** Even `lr = 0.05` is worse at 500 trees than at 100. Shrinkage slows the descent into overfitting; it does not prevent it.
+   - **Training MSE always falls with more trees, at every learning rate**, right down to `0.0000` at $lr = 1.0$ with 500 trees: perfect memorization of 350 noisy points. Training error tells you nothing about when to stop.
+   - **Test MSE does not.** At $lr = 1.0$ it is *best at 10 trees* (1.0889) and degrades steadily to 1.6761 at 500. Each tree applies its full correction, so the ensemble reaches the signal quickly and then spends everything after that on noise.
+   - **Shrinkage buys both a better optimum and a gentler decline.** The best cell in the table is $lr = 0.05$ with 100 trees at **0.9527**, essentially the noise floor, with $lr = 0.10$ at 100 trees just behind (0.9610); both beat anything $lr = 1.0$ achieves. And the fall-off past the optimum is far milder — $lr = 0.05$ degrades only to 1.0069 by 500 trees while $lr = 1.0$ degrades to 1.6761. **Small learning rates are forgiving of a too-large $n_{estimators}$; large ones are not.**
+   - **Small learning rates need more trees to get anywhere.** At $lr = 0.05$ with only 10 trees the model has barely left its constant initialization (test MSE 6.4543, versus 1.0889 for $lr = 1.0$). Learning rate and $n_{estimators}$ trade off directly, which is why they must be tuned as a pair.
+   - **Every configuration eventually overfits.** Even $lr = 0.05$ is worse at 500 trees than at 100. Shrinkage slows the descent into overfitting; it does not prevent it.
 
    The practical recipe follows: **fix a small learning rate (0.05 or 0.1), set $n_{estimators}$ generously high, and let early stopping on a validation set choose the actual number.** That is what every production gradient-boosting configuration does.
 
 ## Key Takeaways
 
-- **Ensembles beat their members when the members' errors differ.** Three trees scoring 0.60, 0.80 and 0.80 combined to 1.00 in the opening example. Formally, `B` independent models each right with probability `p = 0.7` give a majority-vote accuracy of 0.784 at `B = 3` and 0.837 at `B = 5` — but only if `p > 0.5` and the errors are uncorrelated.
+- **Ensembles beat their members when the members' errors differ.** Three trees scoring 0.60, 0.80 and 0.80 combined to 1.00 in the opening example. Formally, $\mathbf{B}$ independent models each right with probability $p = 0.7$ give a majority-vote accuracy of 0.784 at $\mathbf{B} = 3$ and 0.837 at $\mathbf{B} = 5$ — but only if $p > 0.5$ and the errors are uncorrelated.
 - **Bagging attacks variance; boosting attacks bias.** Everything else follows from that one sentence, including which base learner each needs (deep trees for bagging, shallow stumps for boosting) and which overfits (boosting).
 - **A bootstrap sample contains about 63.2% of the distinct examples**, since $(1 - 1/n)^n \rightarrow  1/e = 0.368$. The omitted third is what makes the trees differ — and it also provides the **out-of-bag score**, a free held-out estimate (measured: OOB 0.8440 versus true test 0.8733, slightly pessimistic because each example is scored by only ~37% of the trees).
 - **Bagging's measured effect: 0.7733 → 0.8733** on held-out data from averaging 100 unpruned trees, with training accuracy unchanged at 1.0000. **Bagged stumps: 0.6400 → 0.6433, i.e. nothing** — averaging removes variance, never bias.
 - **The variance of an average of correlated models is $\rho \sigma ² + (1-\rho )\sigma ²/\mathbf{B}$.** The second term vanishes with more trees; the first does not. That floor is why random forests exist.
-- **Random forests = bagging + a fresh random subset of `m` features considered at every split** ($m = \\sqrt {d} $ for classification, `d/3` for regression). Each tree gets worse and the ensemble gets better, because decorrelation beats the added per-tree bias.
-- **AdaBoost reweights the data each round:** $\alpha  = ½ ln((1-\epsilon )/\epsilon )$, then $\mathbf{w} ← \mathbf{w}\cdot \exp (-\alpha  \mathbf{y} h(\mathbf{x}))$ and renormalize. Correct examples shrink by $e^{-\alpha }$, errors grow by $e^{+\alpha }$. On the worked 10-point problem: round 1 had $\epsilon  = 0.3, \alpha  = 0.4236$ and weights became `1/14` and `1/6`; round 2 had $\epsilon  = 0.2143, \alpha  = 0.6496$. **Three stumps scoring 7/10, 7/10 and 6/10 combined to 10/10.**
+- **Random forests = bagging + a fresh random subset of $m$ features considered at every split** ($m = \\sqrt {d} $ for classification, $d/3$ for regression). Each tree gets worse and the ensemble gets better, because decorrelation beats the added per-tree bias.
+- **AdaBoost reweights the data each round:** $\alpha  = ½ ln((1-\epsilon )/\epsilon )$, then $\mathbf{w} ← \mathbf{w}\cdot \exp (-\alpha  \mathbf{y} h(\mathbf{x}))$ and renormalize. Correct examples shrink by $e^{-\alpha }$, errors grow by $e^{+\alpha }$. On the worked 10-point problem: round 1 had $\epsilon  = 0.3, \alpha  = 0.4236$ and weights became $1/14$ and $1/6$; round 2 had $\epsilon  = 0.2143, \alpha  = 0.6496$. **Three stumps scoring 7/10, 7/10 and 6/10 combined to 10/10.**
 - **A useful AdaBoost invariant: after every update, the misclassified examples carry exactly half the total weight.** Check it in any implementation. And $\epsilon  = 0.5$ gives $\alpha  = 0$, meaning a chance-level learner is ignored entirely and the algorithm stalls.
 - **Gradient boosting fits each new tree to the current residuals**, which for squared loss are the negative gradient of the loss with respect to the prediction — hence the name. Worked example: MSE $41.0 \rightarrow  5.0 \rightarrow  2.0$ in two rounds of depth-1 stumps, with the second stump splitting at a completely different threshold from the first.
-- **The learning rate `ν` is gradient boosting's most important hyperparameter and trades off directly against $n_{estimators}$.** Measured on a noisy sine-plus-quadratic target whose noise floor is MSE 1.0: `lr = 1.0` was best at just 10 trees (1.0889) and decayed to 1.6761 by 500, while `lr = 0.05` reached 0.9527 at 100 trees and degraded only to 1.0069 by 500. Fix a small `lr`, set $n_{estimators}$ generously high, and let early stopping decide.
+- **The learning rate $\nu$ is gradient boosting's most important hyperparameter and trades off directly against $n_{estimators}$.** Measured on a noisy sine-plus-quadratic target whose noise floor is MSE 1.0: $lr = 1.0$ was best at just 10 trees (1.0889) and decayed to 1.6761 by 500, while $lr = 0.05$ reached 0.9527 at 100 trees and degraded only to 1.0069 by 500. Fix a small `lr`, set $n_{estimators}$ generously high, and let early stopping decide.
 - **Boosting overfits and bagging does not.** With 10% label noise, gradient boosting peaked at test 0.8200 near 20 trees and decayed to 0.8033 at 1000, while the random forest rose to 0.8567 and stayed there. $n_{estimators}$ is a safe knob for a forest and a critical one for boosting.
 - **Ensembles fix a tree's terrible probabilities.** A single unpruned tree scored log loss **7.8095** (pure leaves emit 0 and 1); the shrunken, shallow boosted model scored **0.4533**. Even when accuracy is comparable, ensembling buys usable calibration.
 - **Impurity-based feature importances lie.** A random forest gave 17.7% of the credit to a column of pure noise. Use permutation importance or SHAP when the answer matters.

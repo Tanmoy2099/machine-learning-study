@@ -10,26 +10,30 @@ A **Recurrent Neural Network (RNN)** solves this by adding **memory**: instead o
 
 ### Step 1: The Vanilla RNN Cell, Derived
 
-**Step 1a — the recurrence relation.** At each time step `t`, an RNN takes the current input $x_t$ and the *previous* hidden state $h_{t-1}$, combines them linearly, and squashes the result with a nonlinearity (traditionally $\tanh $, for the same zero-centered-output reasons discussed in [Activation Functions](../04-neural-networks/03-activation-functions.md)):
+**Step 1a — the recurrence relation.** At each time step $t$, an RNN takes the current input $x_t$ and the *previous* hidden state $h_{t-1}$, combines them linearly, and squashes the result with a nonlinearity (traditionally $\tanh $, for the same zero-centered-output reasons discussed in [Activation Functions](../04-neural-networks/03-activation-functions.md)):
 
-```
-z_t = x_t · W_xh + h_{t-1} · W_hh + b_h
-h_t = tanh(z_t)
-```
+
+$$
+z_t = x_t \cdot  \mathbf{W}_{{xh}} + h_{t-1} \cdot  \mathbf{W}_{{hh}} + b_h
+h_t = \tanh (z_t)
+$$
+
 
 $\mathbf{W}_{xh}$ maps the current input into the hidden space, $\mathbf{W}_{hh}$ maps the previous hidden state into the (same-sized) hidden space, and $\mathbf{b}_h$ is a shared bias — the same three parameters are reused at *every* time step, which is the recurrent weight-sharing this chapter's intuition promised. $h_0$, the hidden state "before" the first input, is usually initialized to a vector of zeros, representing "no information yet."
 
 **Step 1b — set up a tiny concrete example.** Take input dimension `2`, hidden dimension `2`, with:
 
-```
-W_xh = [[0.5, -0.3], [0.1, 0.8]]      W_hh = [[0.2, 0.1], [-0.1, 0.3]]      b_h = [0.0, 0.1]
-```
+
+$$
+\mathbf{W}_{{xh}} = [[0.5, -0.3], [0.1, 0.8]]      \mathbf{W}_{{hh}} = [[0.2, 0.1], [-0.1, 0.3]]      b_h = [0.0, 0.1]
+$$
+
 
 and a 3-step input sequence $x_1 = (1, 0)$, $x_2 = (0, 1)$, $x_3 = (1, 1)$, starting from $h_0 = (0, 0)$.
 
-**Step 1c — compute $h_1$ by hand.** $z_1 = x_1\cdot \mathbf{\mathbf{W}}_{xh} + h_0\cdot \mathbf{\mathbf{W}}_{hh} + \mathbf{b}_h = (1,0)\cdot \mathbf{\mathbf{W}}_{xh} + (0,0)\cdot \mathbf{\mathbf{W}}_{hh} + (0.0, 0.1)$. The first term: $(1\times 0.5 + 0\times 0.1, 1\times (-0.3) + 0\times 0.8) = (0.5, -0.3)$. The second term is `(0,0)` since $h_0 = (0,0)$. Adding the bias: $z_1 = (0.5 + 0.0, -0.3 + 0.1) = (0.5, -0.2)$. Then $h_1 = \tanh (z_1) = (\tanh (0.5), \tanh (-0.2)) = (0.462117, -0.197375)$.
+**Step 1c — compute $h_1$ by hand.** $z_1 = x_1\cdot \mathbf{W}_{xh} + h_0\cdot \mathbf{W}_{hh} + \mathbf{b}_h = (1,0)\cdot \mathbf{W}_{xh} + (0,0)\cdot \mathbf{W}_{hh} + (0.0, 0.1)$. The first term: $(1\times 0.5 + 0\times 0.1, 1\times (-0.3) + 0\times 0.8) = (0.5, -0.3)$. The second term is `(0,0)` since $h_0 = (0,0)$. Adding the bias: $z_1 = (0.5 + 0.0, -0.3 + 0.1) = (0.5, -0.2)$. Then $h_1 = \tanh (z_1) = (\tanh (0.5), \tanh (-0.2)) = (0.462117, -0.197375)$.
 
-**Step 1d — compute $h_2$ by hand, now using the *nonzero* previous hidden state.** $z_2 = x_2\cdot \mathbf{\mathbf{W}}_{xh} + h_1\cdot \mathbf{\mathbf{W}}_{hh} + \mathbf{b}_h$. First term ($x_2=(0,1)$): $(0\times 0.5 + 1\times 0.1, 0\times (-0.3) + 1\times 0.8) = (0.1, 0.8)$. Second term ($h_1=(0.462117,-0.197375)$): $(0.462117\times 0.2 + (-0.197375)\times (-0.1), 0.462117\times 0.1 + (-0.197375)\times 0.3) = (0.092423 + 0.019738, 0.046212 - 0.059213) = (0.112161, -0.013001)$. Sum plus bias: $z_2 = (0.1 + 0.112161 + 0.0, 0.8 - 0.013001 + 0.1) = (0.212161, 0.886999)$. Then $h_2 = \tanh (z_2) = (0.209034, 0.709908)$.
+**Step 1d — compute $h_2$ by hand, now using the *nonzero* previous hidden state.** $z_2 = x_2\cdot \mathbf{W}_{xh} + h_1\cdot \mathbf{W}_{hh} + \mathbf{b}_h$. First term ($x_2=(0,1)$): $(0\times 0.5 + 1\times 0.1, 0\times (-0.3) + 1\times 0.8) = (0.1, 0.8)$. Second term ($h_1=(0.462117,-0.197375)$): $(0.462117\times 0.2 + (-0.197375)\times (-0.1), 0.462117\times 0.1 + (-0.197375)\times 0.3) = (0.092423 + 0.019738, 0.046212 - 0.059213) = (0.112161, -0.013001)$. Sum plus bias: $z_2 = (0.1 + 0.112161 + 0.0, 0.8 - 0.013001 + 0.1) = (0.212161, 0.886999)$. Then $h_2 = \tanh (z_2) = (0.209034, 0.709908)$.
 
 **Step 1e — compute $h_3$ the same way.** With $x_3 = (1,1)$ and $h_2 = (0.209034, 0.709908)$, the identical two-term-plus-bias recipe (carried out in code below) gives $z_3 = (0.570816, 0.833876)$ and $h_3 = \tanh (z_3) = (0.515958, 0.682552)$.
 
@@ -37,7 +41,7 @@ Notice the pattern: $h_1$ only reflects $x_1$ (since $h_0$ was zero); $h_2$ refl
 
 ### Step 2: The Vanishing Gradient Problem, Revisited for Sequences
 
-**Step 2a — recall the mechanism from Part 4.** [Activation Functions](../04-neural-networks/03-activation-functions.md) showed that backpropagating through `n` stacked $\tanh $ (or sigmoid) layers multiplies `n` derivative factors together, each bounded well below `1`, so the gradient shrinks geometrically with depth. An RNN unrolled over `T` time steps is, from backpropagation's point of view, *exactly* a `T`-layer deep network — [Backpropagation](../04-neural-networks/02-backpropagation.md)'s chain-rule recursion applies unchanged, just walking backward through time instead of backward through layers. This unrolled-network view is called **backpropagation through time (BPTT)**.
+**Step 2a — recall the mechanism from Part 4.** [Activation Functions](../04-neural-networks/03-activation-functions.md) showed that backpropagating through `n` stacked $\tanh $ (or sigmoid) layers multiplies `n` derivative factors together, each bounded well below `1`, so the gradient shrinks geometrically with depth. An RNN unrolled over $T$ time steps is, from backpropagation's point of view, *exactly* a $T$-layer deep network — [Backpropagation](../04-neural-networks/02-backpropagation.md)'s chain-rule recursion applies unchanged, just walking backward through time instead of backward through layers. This unrolled-network view is called **backpropagation through time (BPTT)**.
 
 **Step 2b — why it's worse for RNNs specifically.** In a normal feedforward network, the number of layers is a fixed architectural choice, typically a few dozen at most. In an RNN, the "depth" for BPTT purposes is the *sequence length* — and sequence length is a property of the *data*, not a design choice, so a paragraph of `100` words or a time series of `1,000` observations forces gradients to backpropagate through `100` or `1,000` copies of the same $\tanh $ derivative and the same weight matrix $\mathbf{W}_{hh}$. Because the *same* $\mathbf{W}_{hh}$ is reused at every step (Step 1's weight sharing), the gradient with respect to an early hidden state involves $\mathbf{W}_{hh}$ raised to a power close to the sequence length, so if $\mathbf{W}_{hh}$'s dominant eigenvalue is even slightly less than `1`, the gradient shrinks exponentially in sequence length, not merely in network depth — dependencies more than a few dozen steps back become, in practice, invisible to gradient-based learning. (The mirror-image failure, exploding gradients when $\mathbf{W}_{hh}$'s eigenvalues exceed `1`, is the same phenomenon [Regularization and Training Dynamics](../04-neural-networks/06-regularization-and-training-dynamics.md) covered for deep feedforward nets, and is standardly handled in RNN training with **gradient clipping**.)
 
@@ -49,30 +53,36 @@ Notice the pattern: $h_1$ only reflects $x_1$ (since $h_0$ was zero); $h_2$ refl
 
 **Step 3b — the four gate/candidate equations.** At each time step, given the current input $x_t$ and previous hidden state $h_{t-1}$ (concatenated as $[h_{t-1}, x_t]$):
 
-```
-forget gate:      f_t = σ(W_f · [h_{t-1}, x_t] + b_f)
-input gate:       i_t = σ(W_i · [h_{t-1}, x_t] + b_i)
-candidate cell:   c̃_t = tanh(W_c · [h_{t-1}, x_t] + b_c)
-output gate:      o_t = σ(W_o · [h_{t-1}, x_t] + b_o)
-```
+
+$$
+forget gate:      f_t = \sigma (\mathbf{W}_{f} \cdot  [h_{t-1}, x_t] + b_f)
+input gate:       i_t = \sigma (\mathbf{W}_{i} \cdot  [h_{t-1}, x_t] + b_i)
+candidate cell:   c̃_t = \tanh (\mathbf{W}_{c} \cdot  [h_{t-1}, x_t] + b_c)
+output gate:      o_t = \sigma (\mathbf{W}_{o} \cdot  [h_{t-1}, x_t] + b_o)
+$$
+
 
 **Step 3c — combine into the new cell state and hidden state.**
 
-```
+
+$$
 c_t = f_t ⊙ c_{t-1} + i_t ⊙ c̃_t
-h_t = o_t ⊙ tanh(c_t)
-```
+h_t = o_t ⊙ \tanh (c_t)
+$$
+
 
 where `⊙` is elementwise multiplication. Reading this in plain language: the **forget gate** $f_t$ decides how much of the *old* cell state to keep ($f_t \approx  1$ keeps it, $f_t \approx  0$ discards it); the **input gate** $i_t$ decides how much of the *new candidate information* $c̃_t$ to write in; the new cell state $c_t$ is a gated blend of "keep some of the old" and "write in some of the new" — a sum, not a repeated multiplicative squashing, which is exactly the change that helps gradients survive many steps. The **output gate** $o_t$ then decides how much of the (squashed) cell state to actually expose as the hidden state $h_t$ that gets passed on and used for predictions.
 
 **Step 3d — set up a tiny concrete example.** Input dimension `2`, hidden dimension `2`, one time step, with $x_t = (1.0, 0.5)$, $h_{t-1} = (0.1, -0.2)$, $c_{t-1} = (0.3, 0.0)$, and weight matrices (each row is one hidden unit's weights over $[h_{t-1}, x_t]$, a 4-dimensional concatenation):
 
-```
-W_f = [[0.1, 0.2, 0.3, -0.1], [0.05, -0.2, 0.1, 0.2]]     b_f = [0.0, 0.1]
-W_i = [[0.2, -0.1, 0.1, 0.3], [-0.1, 0.2, 0.2, 0.1]]      b_i = [0.0, 0.0]
-W_c = [[0.3, 0.1, -0.2, 0.1], [0.1, 0.3, 0.1, -0.2]]      b_c = [0.1, 0.12]
-W_o = [[0.1, 0.1, 0.2, 0.2], [0.2, -0.1, 0.1, 0.1]]       b_o = [0.0, 0.1]
-```
+
+$$
+\mathbf{W}_{f} = [[0.1, 0.2, 0.3, -0.1], [0.05, -0.2, 0.1, 0.2]]     b_f = [0.0, 0.1]
+\mathbf{W}_{i} = [[0.2, -0.1, 0.1, 0.3], [-0.1, 0.2, 0.2, 0.1]]      b_i = [0.0, 0.0]
+\mathbf{W}_{c} = [[0.3, 0.1, -0.2, 0.1], [0.1, 0.3, 0.1, -0.2]]      b_c = [0.1, 0.12]
+\mathbf{W}_{o} = [[0.1, 0.1, 0.2, 0.2], [0.2, -0.1, 0.1, 0.1]]       b_o = [0.0, 0.1]
+$$
+
 
 The concatenated input to every gate is $[h_{t-1}, x_t] = (0.1, -0.2, 1.0, 0.5)$.
 
@@ -90,12 +100,14 @@ The concatenated input to every gate is $[h_{t-1}, x_t] = (0.1, -0.2, 1.0, 0.5)$
 
 **Step 4a — the simplification.** The **Gated Recurrent Unit (GRU)**, introduced by Cho et al. (2014), keeps the LSTM's core insight — gates controlling what to keep versus overwrite — but merges the cell state and hidden state into one vector and uses only two gates instead of three:
 
-```
-update gate:  z_t = σ(W_z · [h_{t-1}, x_t] + b_z)
-reset gate:   r_t = σ(W_r · [h_{t-1}, x_t] + b_r)
-candidate:    h̃_t = tanh(W_h · [r_t ⊙ h_{t-1}, x_t] + b_h)
+
+$$
+update gate:  z_t = \sigma (\mathbf{W}_{\mathbf{z}} \cdot  [h_{t-1}, x_t] + b_z)
+reset gate:   r_t = \sigma (\mathbf{W}_{r} \cdot  [h_{t-1}, x_t] + b_r)
+candidate:    h̃_t = \tanh (\mathbf{W}_{h} \cdot  [r_t ⊙ h_{t-1}, x_t] + b_h)
 new hidden:   h_t = (1 - z_t) ⊙ h_{t-1} + z_t ⊙ h̃_t
-```
+$$
+
 
 **Step 4b — the correspondence to LSTM.** The **update gate** $z_t$ plays a role that blends the LSTM's forget and input gates into one: $(1-z_t)$ decides how much of the old hidden state to keep, and $z_t$ decides how much of the new candidate to write in — a single knob instead of two independently-learned ones. The **reset gate** $r_t$ decides how much of the previous hidden state to use when computing the new candidate $h̃_t$, a role with no direct LSTM analogue. With one fewer gate and no separate cell state, a GRU has roughly `25%` fewer parameters than an LSTM of the same hidden size, trains slightly faster, and in practice performs comparably to LSTM on many tasks — though which one wins is data- and task-dependent, and both remain standard baselines, with LSTM often preferred when the very longest dependencies matter most and GRU preferred when parameter or compute budget is tighter.
 
@@ -211,14 +223,16 @@ print(f"LSTM: c={c}, o={o}, h={h_lstm}")
 
 Output:
 
-```
-t=1: z=[ 0.5 -0.2], h=[ 0.46211716 -0.19737532]
-t=2: z=[0.21216096 0.88699912], h=[0.20903397 0.70990837]
-t=3: z=[0.57081596 0.83387591], h=[0.51595827 0.6825517 ]
 
-LSTM: f=[0.55477924 0.58540457], i=[0.57199613 0.549834  ], c_tilde=[-0.03997868  0.06988589]
+$$
+t=1: \mathbf{z}=[ 0.5 -0.2], h=[ 0.46211716 -0.19737532]
+t=2: \mathbf{z}=[0.21216096 0.88699912], h=[0.20903397 0.70990837]
+t=3: \mathbf{z}=[0.57081596 0.83387591], h=[0.51595827 0.6825517 ]
+
+LSTM: f=[0.55477924 0.58540457], i=[0.57199613 0.549834  ], c_{tilde}=[-0.03997868  0.06988589]
 LSTM: c=[0.14356612 0.03842564], o=[0.57199613 0.57199613], h=[0.08155969 0.02196851]
-```
+$$
+
 
 Every value matches the hand-derived numbers in Steps 1 and 3 exactly.
 
@@ -292,8 +306,9 @@ print("torch.nn.GRU final hidden state:", hn_gru.detach().numpy().squeeze())
 
 Output:
 
-```
-torch.nn.RNN hidden states per step:
+
+$$
+`torch.nn.RNN hidden states per step:
  [[ 0.46211717 -0.19737534]
  [ 0.20903398  0.70990837]
  [ 0.5159583   0.68255174]]
@@ -302,18 +317,19 @@ torch.nn.LSTM h: [0.0815597 0.0219685]
 torch.nn.LSTM c: [0.14356613 0.03842563]
 
 torch.nn.GRU output shape: torch.Size([1, 3, 2])
-torch.nn.GRU final hidden state: [-0.6195901 -0.646909 ]
-```
+torch.nn.GRU final hidden state: [-0.6195901 -0.646909 ]`
+$$
 
-`torch.nn.RNN` reproduces the hand-derived hidden states from Step 1 to five decimal places, and `torch.nn.LSTM`, once its combined gate weights are arranged in PyTorch's `[input, forget, cell, output]` gate order, reproduces the hand-derived `h` and `c` from Step 3 to five decimal places — confirming both derivations against a production implementation. The GRU line uses PyTorch's default random initialization purely to show the module's input/output shapes, since Step 4 only compares GRU to LSTM conceptually rather than hand-deriving a matched numeric example.
+
+`torch.nn.RNN` reproduces the hand-derived hidden states from Step 1 to five decimal places, and `torch.nn.LSTM`, once its combined gate weights are arranged in PyTorch's `[input, forget, cell, output]` gate order, reproduces the hand-derived $h$ and $c$ from Step 3 to five decimal places — confirming both derivations against a production implementation. The GRU line uses PyTorch's default random initialization purely to show the module's input/output shapes, since Step 4 only compares GRU to LSTM conceptually rather than hand-deriving a matched numeric example.
 
 ## Exercises
 
-1. **Hand-compute one RNN hidden-state update.** Given $\mathbf{\mathbf{W}}_{xh} = [[1,0],[0,1]]$, $\mathbf{\mathbf{W}}_{hh} = [[0.5,0],[0,0.5]]$, $\mathbf{b}_h = [0.1,-0.1]$, previous hidden state $h_{prev} = (0.2, 0.3)$, and input $\mathbf{x} = (0.5, -0.5)$, compute `z` and the new hidden state $h = \tanh (\mathbf{z})$.
-   **Answer:** $\mathbf{z} = \mathbf{x}\cdot \mathbf{\mathbf{W}}_{xh} + h_{prev}\cdot \mathbf{\mathbf{W}}_{hh} + \mathbf{b}_h$. First term: $(0.5\times 1+(-0.5)\times 0, 0.5\times 0+(-0.5)\times 1) = (0.5,-0.5)$. Second term: $(0.2\times 0.5+0.3\times 0, 0.2\times 0+0.3\times 0.5) = (0.1, 0.15)$. Sum plus bias: $\mathbf{z} = (0.5+0.1+0.1, -0.5+0.15-0.1) = (0.7, -0.45)$. $h = \tanh ((0.7,-0.45)) = (0.604368, -0.421899)$ (verified: `np.tanh([0.7,-0.45])`).
+1. **Hand-compute one RNN hidden-state update.** Given $\mathbf{W}_{xh} = [[1,0],[0,1]]$, $\mathbf{W}_{hh} = [[0.5,0],[0,0.5]]$, $\mathbf{b}_h = [0.1,-0.1]$, previous hidden state $h_{prev} = (0.2, 0.3)$, and input $\mathbf{x} = (0.5, -0.5)$, compute $\mathbf{z}$ and the new hidden state $h = \tanh (\mathbf{z})$.
+   **Answer:** $\mathbf{z} = \mathbf{x}\cdot \mathbf{W}_{xh} + h_{prev}\cdot \mathbf{W}_{hh} + \mathbf{b}_h$. First term: $(0.5\times 1+(-0.5)\times 0, 0.5\times 0+(-0.5)\times 1) = (0.5,-0.5)$. Second term: $(0.2\times 0.5+0.3\times 0, 0.2\times 0+0.3\times 0.5) = (0.1, 0.15)$. Sum plus bias: $\mathbf{z} = (0.5+0.1+0.1, -0.5+0.15-0.1) = (0.7, -0.45)$. $h = \tanh ((0.7,-0.45)) = (0.604368, -0.421899)$ (verified: `np.tanh([0.7,-0.45])`).
 
 2. **Why does BPTT make vanishing gradients worse for RNNs than for a fixed-depth feedforward network?** Explain in 2-3 sentences, referencing $\mathbf{W}_{hh}$ and sequence length.
-   **Answer:** A feedforward network's depth is a fixed design choice (typically tens of layers); an RNN unrolled over a sequence of length `T` is, for backpropagation purposes, a `T`-layer network, and `T` is set by the data, not the architect — a long document or time series can force gradients through hundreds or thousands of steps. Because the *same* $\mathbf{W}_{hh}$ and the same $\tanh $ derivative are reused at every step, the gradient with respect to an early hidden state scales roughly with $\mathbf{W}_{hh}$ raised to a power close to `T`; if $\mathbf{W}_{hh}$'s dominant eigenvalue is even slightly below `1`, this shrinks exponentially in `T`, making dependencies more than a few dozen steps back effectively untrainable by gradient descent alone.
+   **Answer:** A feedforward network's depth is a fixed design choice (typically tens of layers); an RNN unrolled over a sequence of length $T$ is, for backpropagation purposes, a $T$-layer network, and $T$ is set by the data, not the architect — a long document or time series can force gradients through hundreds or thousands of steps. Because the *same* $\mathbf{W}_{hh}$ and the same $\tanh $ derivative are reused at every step, the gradient with respect to an early hidden state scales roughly with $\mathbf{W}_{hh}$ raised to a power close to $T$; if $\mathbf{W}_{hh}$'s dominant eigenvalue is even slightly below `1`, this shrinks exponentially in $T$, making dependencies more than a few dozen steps back effectively untrainable by gradient descent alone.
 
 3. **Trace one LSTM gate's role.** In the worked LSTM example (Step 3), $c_{t-1} = (0.3, 0.0)$ and $f_t = (0.554779, 0.585405)$. Without recomputing the whole cell, state in words what the first component of $f_t ⊙ c_{t-1}$ represents, and compute its numeric value.
    **Answer:** $f_t$'s first component (`0.554779`) is "how much of the *old* cell-state value in dimension 1 to keep going forward" — since it's roughly `0.55`, a little over half of the old value survives. Numerically, $f_t[0] \times  c_{t-1}[0] = 0.554779 \times  0.3 = 0.166434$ — this is the "kept old information" term that gets added to the "new candidate information" term ($i_t ⊙ c̃_t$) in Step 3g to produce $c_t[0] = 0.143566$ (the small drop from `0.166434` to `0.143566` comes from the candidate term contributing a *negative* $-0.022869$, i.e. $i_t[0] \times  c̃_t[0] = 0.571996 \times  (-0.039979)$).
@@ -323,7 +339,7 @@ torch.nn.GRU final hidden state: [-0.6195901 -0.646909 ]
 
 ## Key Takeaways
 
-- An RNN processes a sequence one element at a time, updating a shared hidden state $h_t = \tanh (x_t\cdot \mathbf{\mathbf{W}}_{xh} + h_{t-1}\cdot \mathbf{\mathbf{W}}_{hh} + \mathbf{b}_h)$ with the *same* weights reused at every time step — hand-computed over 3 steps above, giving $h_1=(0.4621,-0.1974)$, $h_2=(0.2090,0.7099)$, $h_3=(0.5160,0.6826)$.
+- An RNN processes a sequence one element at a time, updating a shared hidden state $h_t = \tanh (x_t\cdot \mathbf{W}_{xh} + h_{t-1}\cdot \mathbf{W}_{hh} + \mathbf{b}_h)$ with the *same* weights reused at every time step — hand-computed over 3 steps above, giving $h_1=(0.4621,-0.1974)$, $h_2=(0.2090,0.7099)$, $h_3=(0.5160,0.6826)$.
 - Backpropagation through time (BPTT) treats an unrolled RNN as a feedforward network with as many layers as time steps, so vanishing (or exploding) gradients — already introduced in Part 4 — are worse for RNNs specifically because sequence length, not a fixed architectural depth, sets how many times the same weight matrix and the same saturating nonlinearity are chained together.
 - LSTM adds a cell state updated mostly additively ($c_t = f_t⊙c_{t-1} + i_t⊙c̃_t$), controlled by forget, input, and output gates, giving gradients a path that survives many more time steps than a vanilla RNN's repeated $\tanh $ chain — hand-derived and verified for one time step to give $h_t=(0.0816,0.0220)$.
 - GRU merges the cell and hidden states and uses only two gates (update, reset) instead of three, trading a small amount of expressiveness for fewer parameters and comparable empirical performance on many tasks.

@@ -6,7 +6,7 @@ Despite the name, logistic regression is a **classification** algorithm. The nam
 
 ### Why not just use linear regression?
 
-The obvious idea is to encode the classes as 0 and 1 and fit a line. Here are eight students, `x` = hours studied, `y` = 1 if they passed:
+The obvious idea is to encode the classes as 0 and 1 and fit a line. Here are eight students, $\mathbf{x}$ = hours studied, $\mathbf{y}$ = 1 if they passed:
 
 | Hours | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
@@ -14,36 +14,40 @@ The obvious idea is to encode the classes as 0 and 1 and fit a line. Here are ei
 
 Least squares (using the machinery of [Linear Regression](01-linear-regression.md)) gives $ŷ = 0.1905x - 0.3571$, whose predictions are:
 
-```
-x:  1       2      3      4      5      6      7      8
+
+$$
+\mathbf{x}:  1       2      3      4      5      6      7      8
 ŷ: -0.167  0.024  0.214  0.405  0.595  0.786  0.976  1.167
-```
+$$
 
-Threshold at 0.5 and it classifies all eight correctly — the boundary sits at exactly `x = 4.5`. So what is wrong?
 
-**Problem 1: the outputs are not probabilities.** The student who studied 1 hour has a predicted pass "probability" of **−0.167**, and the one who studied 8 hours gets **1.167**. Negative probabilities and probabilities above 1 are meaningless, and there is no threshold or rescaling that fixes it in general, because a line is unbounded — push `x` far enough and the prediction goes to ±∞.
+Threshold at 0.5 and it classifies all eight correctly — the boundary sits at exactly $\mathbf{x} = 4.5$. So what is wrong?
 
-**Problem 2: points far from the boundary drag the line around.** Add one more student who studied **20 hours** and passed. This example is not just correct under the old model, it is *emphatically* correct — and yet re-fitting gives $ŷ = 0.0583x + 0.1930$, whose decision boundary has moved from 4.5 out to **5.27**. The five-hour student, who genuinely passed, is now predicted at 0.484 and classified as a failure. **Adding a correctly-classified, obviously-true example broke the model.** Least squares is trying to make `ŷ` numerically close to 20's target of 1, and the only way to do that with a line is to flatten it, which sacrifices the students near the boundary — the only ones the decision actually depends on.
+**Problem 1: the outputs are not probabilities.** The student who studied 1 hour has a predicted pass "probability" of **−0.167**, and the one who studied 8 hours gets **1.167**. Negative probabilities and probabilities above 1 are meaningless, and there is no threshold or rescaling that fixes it in general, because a line is unbounded — push $\mathbf{x}$ far enough and the prediction goes to ±∞.
+
+**Problem 2: points far from the boundary drag the line around.** Add one more student who studied **20 hours** and passed. This example is not just correct under the old model, it is *emphatically* correct — and yet re-fitting gives $ŷ = 0.0583x + 0.1930$, whose decision boundary has moved from 4.5 out to **5.27**. The five-hour student, who genuinely passed, is now predicted at 0.484 and classified as a failure. **Adding a correctly-classified, obviously-true example broke the model.** Least squares is trying to make $ŷ$ numerically close to 20's target of 1, and the only way to do that with a line is to flatten it, which sacrifices the students near the boundary — the only ones the decision actually depends on.
 
 Both problems have one root cause: squared error measures the distance from a *number*, but classification does not care how far past the boundary a confident correct prediction lands. We need an output that is squashed into `[0, 1]` and a loss that stops rewarding extra confidence once a point is already right.
 
 ### The fix, in two moves
 
-**Move 1: squash the output.** Keep the linear part — compute a score $\mathbf{z} = wᵀx$, exactly as in linear regression — but then pass it through the **sigmoid** function $\sigma (\mathbf{z}) = 1/(1 + e^{-\mathbf{z}})$, which maps all of $(-∞, ∞)$ onto `(0, 1)`, is smooth, and gives $\sigma (0) = 0.5$. Now the output is a legitimate probability, `z = 0` is the decision boundary, and large `|z|` means confident.
+**Move 1: squash the output.** Keep the linear part — compute a score $\mathbf{z} = wᵀx$, exactly as in linear regression — but then pass it through the **sigmoid** function $\sigma (\mathbf{z}) = 1/(1 + e^{-\mathbf{z}})$, which maps all of $(-∞, ∞)$ onto `(0, 1)`, is smooth, and gives $\sigma (0) = 0.5$. Now the output is a legitimate probability, $\mathbf{z} = 0$ is the decision boundary, and large $|\mathbf{z}|$ means confident.
 
-**Move 2: change the loss.** Squared error on a sigmoid output is nearly flat when the model is confidently *wrong* (the sigmoid saturates, so the gradient vanishes and learning stalls), and it is also non-convex in `w`. The replacement is **binary cross-entropy** (also called log loss): $-\log (p)$ if the true label is 1, $-\log (1 - p)$ if it is 0. Its shape is what makes it right: predicting 0.99 when the truth is 1 costs 0.01, predicting 0.5 costs 0.69, and predicting 0.01 costs **4.6** — the penalty for confident error grows without bound, so a badly wrong prediction always produces a strong gradient.
+**Move 2: change the loss.** Squared error on a sigmoid output is nearly flat when the model is confidently *wrong* (the sigmoid saturates, so the gradient vanishes and learning stalls), and it is also non-convex in $\mathbf{w}$. The replacement is **binary cross-entropy** (also called log loss): $-\log (p)$ if the true label is 1, $-\log (1 - p)$ if it is 0. Its shape is what makes it right: predicting 0.99 when the truth is 1 costs 0.01, predicting 0.5 costs 0.69, and predicting 0.01 costs **4.6** — the penalty for confident error grows without bound, so a badly wrong prediction always produces a strong gradient.
 
 ### The other reading: log-odds
 
-There is a second way into the same model, and it is the one that explains the name. Define the **odds** of an event with probability `p` as $p/(1 - p)$. A probability of 0.8 is odds of 4 (four to one on). Odds live in `(0, ∞)`, which is better than `(0, 1)` but still not the whole line. Take the logarithm and you get the **log-odds** or **logit**, $\log (p/(1 - p))$, which ranges over all of $(-∞, ∞)$.
+There is a second way into the same model, and it is the one that explains the name. Define the **odds** of an event with probability $p$ as $p/(1 - p)$. A probability of 0.8 is odds of 4 (four to one on). Odds live in `(0, ∞)`, which is better than `(0, 1)` but still not the whole line. Take the logarithm and you get the **log-odds** or **logit**, $\log (p/(1 - p))$, which ranges over all of $(-∞, ∞)$.
 
 Logistic regression is then simply: **fit a linear model to the log-odds.**
 
-```
-log(p/(1 − p)) = wᵀx
-```
 
-Solve that for `p` and the sigmoid falls out — it is derived below. This reading is why coefficients are interpreted the way they are in medicine and credit: $w₁ = 0.7$ means each additional unit of `x₁` multiplies the odds by $e^0.7 \approx  2.0$, i.e. doubles them.
+$$
+\log (p/(1 - p)) = wᵀx
+$$
+
+
+Solve that for $p$ and the sigmoid falls out — it is derived below. This reading is why coefficients are interpreted the way they are in medicine and credit: $w₁ = 0.7$ means each additional unit of `x₁` multiplies the odds by $e^0.7 \approx  2.0$, i.e. doubles them.
 
 Logistic regression is not a toy. It is the default baseline for binary classification everywhere, it is what a great many production ranking and click-prediction systems actually run at the final layer, and — because a neural network's classification head is exactly a softmax over a linear layer, trained with exactly cross-entropy — everything here is reused unchanged in Part 4.
 
@@ -55,39 +59,51 @@ Logistic regression is not a toy. It is the default baseline for binary classifi
 
 **Step 1: state the modelling assumption.** The log-odds of the positive class is a linear function of the features:
 
-```
-log(p/(1 − p)) = z,    where z = wᵀx
-```
+
+$$
+\log (p/(1 - p)) = \mathbf{z},    where \mathbf{z} = wᵀx
+$$
+
 
 **Step 2: exponentiate both sides** to remove the logarithm.
 
-```
-p/(1 − p) = e^z
-```
+
+$$
+p/(1 - p) = e^\mathbf{z}
+$$
+
 
 **Step 3: clear the denominator.** Multiply both sides by $(1 - p)$:
 
-```
-p = e^z(1 − p) = e^z − p·e^z
-```
 
-**Step 4: collect the `p` terms** on the left:
+$$
+p = e^\mathbf{z}(1 - p) = e^\mathbf{z} - p\cdot e^\mathbf{z}
+$$
 
-```
-p + p·e^z = e^z   ⟹   p(1 + e^z) = e^z
-```
 
-**Step 5: solve for `p`.**
+**Step 4: collect the $p$ terms** on the left:
 
-```
-p = e^z/(1 + e^z)
-```
+
+$$
+p + p\cdot e^\mathbf{z} = e^\mathbf{z}   ⟹   p(1 + e^\mathbf{z}) = e^\mathbf{z}
+$$
+
+
+**Step 5: solve for $p$.**
+
+
+$$
+p = e^\mathbf{z}/(1 + e^\mathbf{z})
+$$
+
 
 **Step 6: divide numerator and denominator by $e^\mathbf{z}$** to reach the standard form:
 
-```
-p = 1/(e^{−z} + 1) = σ(z)
-```
+
+$$
+p = 1/(e^{-\mathbf{z}} + 1) = \sigma (\mathbf{z})
+$$
+
 
 So the sigmoid is not an arbitrary squashing function someone picked because it looked S-shaped. It is *forced* by the assumption that the log-odds are linear.
 
@@ -107,54 +123,66 @@ Working $\sigma (2)$ fully by hand: $e^{-2} = 0.135335$, so the denominator is `
 
 Three properties fall straight out of the table.
 
-- **Symmetry:** $\sigma (-\mathbf{z}) = 1 - \sigma (\mathbf{z})$. Check: $\sigma (-2) = 0.1192$ and $1 - \sigma (2) = 1 - 0.8808 = 0.1192$ ✓. This means "probability of class 0 at score `z`" equals "probability of class 1 at score $-\mathbf{z}$", which is why one weight vector suffices for two classes.
+- **Symmetry:** $\sigma (-\mathbf{z}) = 1 - \sigma (\mathbf{z})$. Check: $\sigma (-2) = 0.1192$ and $1 - \sigma (2) = 1 - 0.8808 = 0.1192$ ✓. This means "probability of class 0 at score $\mathbf{z}$" equals "probability of class 1 at score $-\mathbf{z}$", which is why one weight vector suffices for two classes.
 - **Saturation:** past about $|\mathbf{z}| = 5$ the output is pinned at 0 or 1 and the curve is flat. Flat means near-zero derivative, which will matter enormously for deep networks (see [Activation Functions](../04-neural-networks/03-activation-functions.md)).
-- **Steepest at the boundary:** the curve changes fastest at `z = 0`, exactly where the decision is most uncertain and the model should be most sensitive.
+- **Steepest at the boundary:** the curve changes fastest at $\mathbf{z} = 0$, exactly where the decision is most uncertain and the model should be most sensitive.
 
 **The derivative of the sigmoid**, which the gradient derivation needs.
 
 **Step 1:** Write $\sigma (\mathbf{z}) = (1 + e^{-\mathbf{z}})^{-1}$ and apply the chain rule for the power $-1$:
 
-```
-σ'(z) = −1·(1 + e^{−z})^{−2} · d/dz(1 + e^{−z})
-```
+
+$$
+\sigma '(\mathbf{z}) = -1\cdot (1 + e^{-\mathbf{z}})^{-2} \cdot  d/dz(1 + e^{-\mathbf{z}})
+$$
+
 
 **Step 2:** The inner derivative is $d/dz(1 + e^{-\mathbf{z}}) = -e^{-\mathbf{z}}$. The two minus signs cancel:
 
-```
-σ'(z) = e^{−z}/(1 + e^{−z})²
-```
+
+$$
+\sigma '(\mathbf{z}) = e^{-\mathbf{z}}/(1 + e^{-\mathbf{z}})^2
+$$
+
 
 **Step 3:** Split the fraction deliberately into two familiar pieces:
 
-```
-σ'(z) = [1/(1 + e^{−z})] · [e^{−z}/(1 + e^{−z})]
-```
+
+$$
+\sigma '(\mathbf{z}) = [1/(1 + e^{-\mathbf{z}})] \cdot  [e^{-\mathbf{z}}/(1 + e^{-\mathbf{z}})]
+$$
+
 
 **Step 4:** The first bracket is $\sigma (\mathbf{z})$. The second is $1 - \sigma (\mathbf{z})$, because $1 - 1/(1+e^{-\mathbf{z}}) = e^{-\mathbf{z}}/(1+e^{-\mathbf{z}})$. Therefore:
 
-```
-σ'(z) = σ(z)(1 − σ(z))
-```
 
-**Worked example:** at `z = 2`, $\sigma  = 0.8808$, so $\sigma ' = 0.8808 \times  0.1192 = 0.10499$. At `z = 0`, $\sigma ' = 0.5 \times  0.5 = 0.25$ — the maximum possible slope. At `z = 6`, $\sigma  = 0.99753$ and $\sigma ' = 0.00246$, forty times smaller than at the origin. That collapse is the vanishing-gradient problem in miniature.
+$$
+\sigma '(\mathbf{z}) = \sigma (\mathbf{z})(1 - \sigma (\mathbf{z}))
+$$
+
+
+**Worked example:** at $\mathbf{z} = 2$, $\sigma  = 0.8808$, so $\sigma ' = 0.8808 \times  0.1192 = 0.10499$. At $\mathbf{z} = 0$, $\sigma ' = 0.5 \times  0.5 = 0.25$ — the maximum possible slope. At $\mathbf{z} = 6$, $\sigma  = 0.99753$ and $\sigma ' = 0.00246$, forty times smaller than at the origin. That collapse is the vanishing-gradient problem in miniature.
 
 ### The Hypothesis and the Decision Boundary
 
 Putting the pieces together, the logistic regression model is:
 
-```
-P(y = 1 | x) = σ(wᵀx) = 1/(1 + e^{−wᵀx})
-P(y = 0 | x) = 1 − σ(wᵀx)
-```
 
-with the bias folded into `w` via the constant-1 feature, exactly as in the previous chapter.
+$$
+\mathbf{P}(\mathbf{y} = 1 | \mathbf{x}) = \sigma (wᵀx) = 1/(1 + e^{-wᵀx})
+\mathbf{P}(\mathbf{y} = 0 | \mathbf{x}) = 1 - \sigma (wᵀx)
+$$
+
+
+with the bias folded into $\mathbf{w}$ via the constant-1 feature, exactly as in the previous chapter.
 
 To get a *label* you threshold. Predict class 1 when $p \geq  0.5$. Since $\sigma (\mathbf{z}) \geq  0.5$ precisely when $\mathbf{z} \geq  0$, the rule simplifies dramatically:
 
-```
-predict 1  ⟺  wᵀx ≥ 0
-```
+
+$$
+predict 1  ⟺  wᵀx \geq  0
+$$
+
 
 The set $wᵀx = 0$ is the **decision boundary**, and this is the key structural fact about logistic regression: **the boundary is a straight line** (a plane in 3D, a hyperplane in general). The sigmoid bends the *probabilities* but it cannot bend the *boundary*. Logistic regression is a linear classifier, and it cannot solve XOR any more than a straight line can separate the corners of a square by colour. The standard escapes are the same as for linear regression: add polynomial or interaction features, or move to a model with a nonlinear boundary (trees, kernel SVMs, neural nets).
 
@@ -168,7 +196,7 @@ The set $wᵀx = 0$ is the **decision boundary**, and this is the key structural
 
 **Step 4:** Check a confident point. At $\mathbf{x} = (4.5, 4)$: $\mathbf{z} = -13.10 + 10.2375 + 8.568 = 5.706$, so $p = \sigma (5.706) = 0.9967$. Far past the boundary, confidently class 1.
 
-Note the **magnitude** of the weights encodes confidence, not just direction. Scaling `w` by 10 leaves the boundary unchanged (the line $wᵀx = 0$ is the same line) but pushes every probability toward 0 or 1. This is why unregularized logistic regression on perfectly separable data diverges: it can always reduce the loss further by scaling `w` up, so the weights grow without bound.
+Note the **magnitude** of the weights encodes confidence, not just direction. Scaling $\mathbf{w}$ by 10 leaves the boundary unchanged (the line $wᵀx = 0$ is the same line) but pushes every probability toward 0 or 1. This is why unregularized logistic regression on perfectly separable data diverges: it can always reduce the loss further by scaling $\mathbf{w}$ up, so the weights grow without bound.
 
 ### Binary Cross-Entropy Loss
 
@@ -178,23 +206,27 @@ Note the **magnitude** of the weights encodes confidence, not just direction. Sc
 P(observed label) = p   if y = 1,      1 − p   if y = 0
 ```
 
-Both cases can be written in one expression by using the labels as exponents — since `y` is 0 or 1, one factor is always raised to the power 0 and becomes 1:
+Both cases can be written in one expression by using the labels as exponents — since $\mathbf{y}$ is 0 or 1, one factor is always raised to the power 0 and becomes 1:
 
-```
-P(observed label) = p^y (1 − p)^{1−y}
-```
+
+$$
+\mathbf{P}(observed label) = p^\mathbf{y} (1 - p)^{1-\mathbf{y}}
+$$
+
 
 Across `n` independent examples, the probability of observing the whole dataset is the product of these. A good model makes that product large. Products of many small numbers underflow and are awkward to differentiate, so take a logarithm, which turns products into sums and is monotone (so it does not move the maximum). Finally, negate it, because optimizers minimize by convention. The result is the **binary cross-entropy**:
 
-```
-BCE(w) = −(1/n) Σᵢ [ yᵢ log pᵢ + (1 − yᵢ) log(1 − pᵢ) ]
-```
+
+$$
+BCE(\mathbf{w}) = -(1/n) \sum ᵢ [ yᵢ \log  pᵢ + (1 - yᵢ) \log (1 - pᵢ) ]
+$$
+
 
 This is the "maximum likelihood" route stated informally; the formal treatment is in the Further Reading. The intuition alone is enough: **the loss is the negative log-probability the model assigned to the truth.** Assign probability 1 to the truth and the loss is $-\log  1 = 0$. Assign probability 0 and it is $+∞$.
 
 **Worked example: computing BCE for three predictions.**
 
-| Sample | true `y` | predicted `p` | which term is active | loss |
+| Sample | true $\mathbf{y}$ | predicted $p$ | which term is active | loss |
 |---|---|---|---|---|
 | A | 1 | 0.9 | $-\log (0.9)$ | 0.1054 |
 | B | 1 | 0.5 | $-\log (0.5)$ | 0.6931 |
@@ -202,7 +234,7 @@ This is the "maximum likelihood" route stated informally; the formal treatment i
 
 **Step 1: sample A** — confident and correct. $-ln(0.9) = 0.10536$. Small, as it should be.
 
-**Step 2: sample B** — a coin flip. $-ln(0.5) = 0.69315$. This number, `ln 2`, is the loss of a model that has learned nothing, and it is the benchmark every binary classifier's loss curve should start at and immediately fall below. If your training loss hovers at 0.693, your model is outputting 0.5 for everything.
+**Step 2: sample B** — a coin flip. $-ln(0.5) = 0.69315$. This number, $\ln  2$, is the loss of a model that has learned nothing, and it is the benchmark every binary classifier's loss curve should start at and immediately fall below. If your training loss hovers at 0.693, your model is outputting 0.5 for everything.
 
 **Step 3: sample C** — confident and *wrong*. The true label is 0, so the active term is $-\log (1 - p) = -ln(0.2) = 1.60944$. Note it is more than double the coin-flip penalty; had the model said 0.99, the loss would have been $-ln(0.01) = 4.605$.
 
@@ -216,62 +248,74 @@ The remarkable fact about logistic regression is that although the model is nonl
 
 **Step 1: name the pieces of the chain.** For one example: $\mathbf{z} = wᵀx$, then $p = \sigma (\mathbf{z})$, then $\mathbf{L} = -[\mathbf{y} \log  p + (1 - \mathbf{y}) \log (1 - p)]$. We want $\partial \mathbf{L}/\partial \mathbf{w}$, and the chain rule says $\partial \mathbf{L}/\partial \mathbf{w} = (\partial \mathbf{L}/\partial p)(\partial p/\partial \mathbf{z})(\partial \mathbf{z}/\partial \mathbf{w})$.
 
-**Step 2: differentiate the loss with respect to `p`.** Using $d(\log  \mathbf{u})/du = 1/\mathbf{u}$:
+**Step 2: differentiate the loss with respect to $p$.** Using $d(\log  \mathbf{u})/du = 1/\mathbf{u}$:
 
-```
-∂L/∂p = −y/p + (1 − y)/(1 − p)
-```
+
+$$
+\partial L/\partial p = -\mathbf{y}/p + (1 - \mathbf{y})/(1 - p)
+$$
+
 
 The second term is positive because differentiating $\log (1 - p)$ brings out a factor of $-1$, which cancels the leading minus.
 
 **Step 3: differentiate the sigmoid**, using the result derived above:
 
-```
-∂p/∂z = p(1 − p)
-```
+
+$$
+\partial p/\partial \mathbf{z} = p(1 - p)
+$$
+
 
 **Step 4: multiply the two and watch the cancellation.**
 
-```
-∂L/∂z = [−y/p + (1 − y)/(1 − p)] · p(1 − p)
-      = −y(1 − p) + (1 − y)p
-```
 
-The `p` in the first denominator cancels the `p` in $p(1-p)$; the $(1 - p)$ in the second denominator cancels likewise.
+$$
+\partial L/\partial \mathbf{z} = [-\mathbf{y}/p + (1 - \mathbf{y})/(1 - p)] \cdot  p(1 - p)
+      = -\mathbf{y}(1 - p) + (1 - \mathbf{y})p
+$$
+
+
+The $p$ in the first denominator cancels the $p$ in $p(1-p)$; the $(1 - p)$ in the second denominator cancels likewise.
 
 **Step 5: expand and simplify.**
 
-```
-∂L/∂z = −y + yp + p − yp = p − y
-```
+
+$$
+\partial L/\partial \mathbf{z} = -\mathbf{y} + yp + p - yp = p - \mathbf{y}
+$$
+
 
 Everything collapses to $p - \mathbf{y}$: **the prediction minus the truth**, the plain residual.
 
 **Step 6: attach the last link of the chain.** Since $\mathbf{z} = wᵀx$, $\partial \mathbf{z}/\partial wⱼ = xⱼ$, so for one example $\partial \mathbf{L}/\partial wⱼ = (p - \mathbf{y})xⱼ$. Averaging over the dataset and stacking into a vector:
 
-```
-∇BCE(w) = (1/n) Xᵀ(p − y)
-```
+
+$$
+\nabla BCE(\mathbf{w}) = (1/n) Xᵀ(p - \mathbf{y})
+$$
+
 
 **Step 7: compare to linear regression.** There the gradient was $(2/n)Xᵀ(Xw - \mathbf{y})$. Here it is $(1/n)Xᵀ(\sigma (Xw) - \mathbf{y})$. **The same formula, with the predictions computed differently** (and a factor of 2 absorbed by the different loss convention). This is not a coincidence — it is a property of the family of models these both belong to — and it is why the same optimizer code trains both. The update rule is:
 
-```
-w ← w − α(1/n)Xᵀ(σ(Xw) − y)
-```
 
-There is no closed-form solution here; unlike least squares, setting this gradient to zero gives a transcendental system with no algebraic answer, so iteration is the *only* option. The good news is that BCE is convex in `w`, so there is a single global minimum and gradient descent will find it.
+$$
+\mathbf{w} \leftarrow  \mathbf{w} - \alpha (1/n)Xᵀ(\sigma (Xw) - \mathbf{y})
+$$
 
-**Worked example: two gradient descent steps.** Four students, `x` = hours studied, `y` = passed. Data: $\mathbf{x} = [1, 2, 3, 4]$, $\mathbf{y} = [0, 1, 1, 1]$. Start at $w₁ = 0, b = 0$, learning rate $\alpha  = 0.5$.
 
-**Step 1: initial predictions.** With both parameters zero, `z = 0` for every student, so $p = \sigma (0) = 0.5$ across the board.
+There is no closed-form solution here; unlike least squares, setting this gradient to zero gives a transcendental system with no algebraic answer, so iteration is the *only* option. The good news is that BCE is convex in $\mathbf{w}$, so there is a single global minimum and gradient descent will find it.
 
-**Step 2: initial loss.** Every example contributes $-\log (0.5) = 0.6931$, so `BCE = 0.6931`. The uninformed baseline, as expected.
+**Worked example: two gradient descent steps.** Four students, $\mathbf{x}$ = hours studied, $\mathbf{y}$ = passed. Data: $\mathbf{x} = [1, 2, 3, 4]$, $\mathbf{y} = [0, 1, 1, 1]$. Start at $w₁ = 0, b = 0$, learning rate $\alpha  = 0.5$.
+
+**Step 1: initial predictions.** With both parameters zero, $\mathbf{z} = 0$ for every student, so $p = \sigma (0) = 0.5$ across the board.
+
+**Step 2: initial loss.** Every example contributes $-\log (0.5) = 0.6931$, so $BCE = 0.6931$. The uninformed baseline, as expected.
 
 **Step 3: residuals.** $p - \mathbf{y} = [0.5 - 0, 0.5 - 1, 0.5 - 1, 0.5 - 1] = [0.5, -0.5, -0.5, -0.5]$.
 
 **Step 4: gradient of the bias.** The bias's feature is always 1, so $\partial \mathbf{L}/\partial b = (1/4)(0.5 - 0.5 - 0.5 - 0.5) = (1/4)(-1.0) = -0.25$.
 
-**Step 5: gradient of the weight.** Weight the residuals by `x`: $\partial \mathbf{L}/\partial w₁ = (1/4)(0.5(1) - 0.5(2) - 0.5(3) - 0.5(4)) = (1/4)(0.5 - 1 - 1.5 - 2) = (1/4)(-4) = -1.0$.
+**Step 5: gradient of the weight.** Weight the residuals by $\mathbf{x}$: $\partial \mathbf{L}/\partial w₁ = (1/4)(0.5(1) - 0.5(2) - 0.5(3) - 0.5(4)) = (1/4)(0.5 - 1 - 1.5 - 2) = (1/4)(-4) = -1.0$.
 
 **Step 6: update.** $b = 0 - 0.5(-0.25) = 0.125$ and $w₁ = 0 - 0.5(-1.0) = 0.5$. Both increase, because three of four students passed and the passers studied more.
 
@@ -281,21 +325,25 @@ There is no closed-form solution here; unlike least squares, setting this gradie
 
 ### Multi-Class: Softmax
 
-Sigmoid handles two classes. For `K` classes, give each class its own weight vector $w_k$, producing `K` scores (**logits**) $z_k = w_kᵀx$, and convert the whole vector of scores into a probability distribution with the **softmax**:
+Sigmoid handles two classes. For $\mathbf{K}$ classes, give each class its own weight vector $w_k$, producing $\mathbf{K}$ scores (**logits**) $z_k = w_kᵀx$, and convert the whole vector of scores into a probability distribution with the **softmax**:
 
-```
-softmax(z)_k = e^{z_k} / Σⱼ e^{z_j}
-```
 
-**Why this formula.** We need `K` numbers that are all positive and sum to 1. Exponentiating makes everything positive while preserving order (larger logit → larger probability), and dividing by the total forces the sum to 1. That is the whole design. It is called *soft*max because it is a smoothed version of "put all the probability on the largest logit": as you scale the logits up, softmax approaches a hard argmax; as you scale them down toward zero, it approaches the uniform distribution.
+$$
+\text{softmax} (\mathbf{z})_k = e^{z_k} / \sum ⱼ e^{z_j}
+$$
 
-Softmax with `K = 2` reduces exactly to the sigmoid, so this is a genuine generalization rather than a different model.
+
+**Why this formula.** We need $\mathbf{K}$ numbers that are all positive and sum to 1. Exponentiating makes everything positive while preserving order (larger logit → larger probability), and dividing by the total forces the sum to 1. That is the whole design. It is called *soft*max because it is a smoothed version of "put all the probability on the largest logit": as you scale the logits up, softmax approaches a hard argmax; as you scale them down toward zero, it approaches the uniform distribution.
+
+Softmax with $\mathbf{K} = 2$ reduces exactly to the sigmoid, so this is a genuine generalization rather than a different model.
 
 The loss generalizes too. **Categorical cross-entropy** is again the negative log-probability of the true class — but since the true label puts all its mass on one class, only one term survives:
 
-```
-L = −log(p_correct class)
-```
+
+$$
+L = -\log (p_{correct} class)
+$$
+
 
 **Worked example: softmax on three classes.** A model classifying an image as {cat, dog, bird} outputs logits $\mathbf{z} = [2.0, 1.0, 0.1]$, and the true label is **cat** (index 0).
 
@@ -337,7 +385,7 @@ L = −log(p_correct class)
 
 ## Diagrams
 
-**Diagram 1: the sigmoid curve, region by region.** Traces `z` from strongly negative to strongly positive, with the actual computed values and what each region means for learning.
+**Diagram 1: the sigmoid curve, region by region.** Traces $\mathbf{z}$ from strongly negative to strongly positive, with the actual computed values and what each region means for learning.
 
 ```mermaid
 flowchart TD
@@ -357,7 +405,7 @@ flowchart TD
     RSAT --> PROPS
 ```
 
-**Diagram 2: the decision boundary in 2D feature space.** The fitted model from the code below, $\mathbf{z} = -13.10 + 2.275x₁ + 2.142x₂$, and what the sign of `z` means for four specific points.
+**Diagram 2: the decision boundary in 2D feature space.** The fitted model from the code below, $\mathbf{z} = -13.10 + 2.275x₁ + 2.142x₂$, and what the sign of $\mathbf{z}$ means for four specific points.
 
 ```mermaid
 flowchart LR
@@ -493,9 +541,9 @@ point [4.5, 4.0]: z =  5.7066, P(class 1) = 0.9967
 
 **Reading the output.**
 
-- **Epoch 0's loss is exactly 0.6931** = `ln 2`, because all weights are zero so every prediction is 0.5. That is the number to look for at the start of any binary classifier's training log.
+- **Epoch 0's loss is exactly 0.6931** = $\ln  2$, because all weights are zero so every prediction is 0.5. That is the number to look for at the start of any binary classifier's training log.
 - **Epoch 1's loss went *up*, to 0.7202.** The first step raised `w1` and `w2` without yet moving the bias (the residuals happened to sum to zero at initialization), so the model became confidently wrong about the class-0 blob before the bias caught up. A single step of increase early in training is normal; a sustained increase means the learning rate is too high.
-- **The weights keep growing and never settle** — the bias marches from −0.67 to −13.10 and is still moving at epoch 2000. This is the divergence discussed above: the two blobs are almost perfectly separable, and once every point is on the correct side, the loss can always be reduced a little more by scaling `w` up to sharpen the probabilities. The *boundary* has essentially converged (its slope hovers near −1, the correct answer by symmetry for two blobs on the diagonal); only the confidence keeps inflating. Adding an L2 penalty stops this, which is precisely why scikit-learn regularizes by default.
+- **The weights keep growing and never settle** — the bias marches from −0.67 to −13.10 and is still moving at epoch 2000. This is the divergence discussed above: the two blobs are almost perfectly separable, and once every point is on the correct side, the loss can always be reduced a little more by scaling $\mathbf{w}$ up to sharpen the probabilities. The *boundary* has essentially converged (its slope hovers near −1, the correct answer by symmetry for two blobs on the diagonal); only the confidence keeps inflating. Adding an L2 penalty stops this, which is precisely why scikit-learn regularizes by default.
 - **Accuracy is 95%, not 100%**, because the blobs overlap — with standard deviation 0.8 and centres $\\sqrt {8}  \approx  2.83$ apart, some class-0 points genuinely land on class-1's side. No linear boundary can do better here, and a model that got 100% would be memorizing noise.
 
 ## Library Implementation
@@ -578,7 +626,7 @@ P(class) for the point (1.5, 1.0): [0.2448 0.522  0.2332]
 
 **Reading the output, and one honest discrepancy.**
 
-The **boundary lines agree closely** — from scratch $x₂ = -1.0619x₁ + 6.1147$, from sklearn $x₂ = -1.0224x₁ + 6.0272$ — even though the raw weights differ a lot ($-13.10, 2.27, 2.14$ versus $-17.85, 3.03, 2.96$). That is the scaling degeneracy again: sklearn's LBFGS solver simply got further along the same divergent path than 2000 steps of plain gradient descent did, inflating the weights by roughly the same factor across the board. Compare `sklearn`'s nearly-unregularized run to its **default `C=1.0` run** and you see the from-scratch numbers almost exactly ($-12.995, 2.237, 2.124$ versus $-13.100, 2.275, 2.142$): a weak L2 penalty and an early-stopped gradient descent land in the same place, for essentially the same reason.
+The **boundary lines agree closely** — from scratch $x₂ = -1.0619x₁ + 6.1147$, from sklearn $x₂ = -1.0224x₁ + 6.0272$ — even though the raw weights differ a lot ($-13.10, 2.27, 2.14$ versus $-17.85, 3.03, 2.96$). That is the scaling degeneracy again: sklearn's LBFGS solver simply got further along the same divergent path than 2000 steps of plain gradient descent did, inflating the weights by roughly the same factor across the board. Compare `sklearn`'s nearly-unregularized run to its **default $\mathbf{C}=1.0$ run** and you see the from-scratch numbers almost exactly ($-12.995, 2.237, 2.124$ versus $-13.100, 2.275, 2.142$): a weak L2 penalty and an early-stopped gradient descent land in the same place, for essentially the same reason.
 
 The **training accuracies differ slightly** — 0.9500 from scratch, 0.9450 from sklearn — because the two boundaries, though nearly parallel, are not identical, and a handful of points sit within the sliver between them. Do not read that 0.005 as meaning one model is better; on a 200-point training set it is one point, well inside noise, and neither number is a held-out estimate anyway.
 
@@ -602,13 +650,13 @@ Two parameters worth knowing: $class_{weight}="balanced"$ reweights the loss for
 
    *Example B.* $\mathbf{z} = -1.5 + 0.75(1) = -0.75$. Then $e^{0.75} = 2.11700$, so $p = 1/(1 + 2.11700) = 1/3.11700 = 0.32082$. True label is 0, so the active term is $-ln(1 - p) = -ln(0.67918) = 0.38687$.
 
-   *Example C.* $\mathbf{z} = -1.5 + 0.75(2) = 0$. So `p = 0.5` exactly — the model is on the fence. True label is 1, so $\mathbf{L} = -ln(0.5) = 0.69315$.
+   *Example C.* $\mathbf{z} = -1.5 + 0.75(2) = 0$. So $p = 0.5$ exactly — the model is on the fence. True label is 1, so $\mathbf{L} = -ln(0.5) = 0.69315$.
 
    *Average.* $(0.20141 + 0.38687 + 0.69315)/3 = 1.28143/3 = 0.42714$.
 
-   Sanity checks: the decision boundary is at `z = 0`, i.e. $x₁ = 1.5/0.75 = 2$, so examples with `x₁ > 2` are predicted positive. All three examples are classified correctly (A is 0.818 ≥ 0.5 ✓, B is 0.321 < 0.5 ✓, C is exactly on the boundary), yet the mean loss of 0.4271 is well above zero — cross-entropy keeps pushing even after accuracy is perfect, which is exactly why unregularized logistic regression on separable data lets its weights run away.
+   Sanity checks: the decision boundary is at $\mathbf{z} = 0$, i.e. $x₁ = 1.5/0.75 = 2$, so examples with $x₁ > 2$ are predicted positive. All three examples are classified correctly (A is 0.818 ≥ 0.5 ✓, B is 0.321 < 0.5 ✓, C is exactly on the boundary), yet the mean loss of 0.4271 is well above zero — cross-entropy keeps pushing even after accuracy is perfect, which is exactly why unregularized logistic regression on separable data lets its weights run away.
 
-2. **Explain, with a specific number, why squared error is a bad loss for a sigmoid output.** Compare the gradient magnitude of squared error against cross-entropy for a *confidently wrong* prediction: true label `y = 1`, score $\mathbf{z} = -6$.
+2. **Explain, with a specific number, why squared error is a bad loss for a sigmoid output.** Compare the gradient magnitude of squared error against cross-entropy for a *confidently wrong* prediction: true label $\mathbf{y} = 1$, score $\mathbf{z} = -6$.
 
    **Answer.** At $\mathbf{z} = -6$, $\sigma (-6) = 1/(1 + e^{6}) = 1/404.43 = 0.002473$. The model is asserting with 99.75% confidence that this class-1 example is class 0 — about as wrong as it is possible to be, so we want a large gradient.
 
@@ -616,19 +664,19 @@ Two parameters worth knowing: $class_{weight}="balanced"$ reweights the loss for
 
    *Squared error.* $\mathbf{L} = (p - \mathbf{y})²$, so $\partial \mathbf{L}/\partial p = 2(p - \mathbf{y}) = -1.99505$, and by the chain rule $\partial \mathbf{L}/\partial \mathbf{z} = 2(p - \mathbf{y})\cdot \sigma '(\mathbf{z}) = 2(p - \mathbf{y})p(1 - p)$. Here $\sigma '(-6) = 0.002473 \times  0.997527 = 0.0024669$, so $\partial \mathbf{L}/\partial \mathbf{z} = -1.99505 \times  0.0024669 = -0.004921$.
 
-   The cross-entropy gradient is $0.99753/0.004921 \approx  203$ times larger. Squared error multiplies by $\sigma '$, which collapses toward zero exactly in the saturated region where the model is most confidently wrong — so the worse the mistake, the *slower* it is corrected. Cross-entropy's $-\log $ is designed so that its `1/p` factor cancels the $p(1 - p)$ from the sigmoid, leaving the clean $p - \mathbf{y}$. (Squared error on a sigmoid is also non-convex in `w`, adding local minima to the list of problems.)
+   The cross-entropy gradient is $0.99753/0.004921 \approx  203$ times larger. Squared error multiplies by $\sigma '$, which collapses toward zero exactly in the saturated region where the model is most confidently wrong — so the worse the mistake, the *slower* it is corrected. Cross-entropy's $-\log $ is designed so that its $1/p$ factor cancels the $p(1 - p)$ from the sigmoid, leaving the clean $p - \mathbf{y}$. (Squared error on a sigmoid is also non-convex in $\mathbf{w}$, adding local minima to the list of problems.)
 
-3. **Softmax with a temperature, by hand.** Given logits $\mathbf{z} = [3.0, 1.0, 0.0]$, compute the softmax probabilities (a) as given, and (b) after dividing every logit by a temperature `T = 3`. Explain the effect, and state what happens as $\mathbf{T} \rightarrow  0$ and $\mathbf{T} \rightarrow  ∞$.
+3. **Softmax with a temperature, by hand.** Given logits $\mathbf{z} = [3.0, 1.0, 0.0]$, compute the softmax probabilities (a) as given, and (b) after dividing every logit by a temperature $T = 3$. Explain the effect, and state what happens as $\mathbf{T} \rightarrow  0$ and $\mathbf{T} \rightarrow  ∞$.
 
    **Answer.**
 
-   *(a) `T = 1`.* Shift by the max first: $\mathbf{z} - 3 = [0, -2, -3]$. Exponentials: $e^0 = 1$, $e^{-2} = 0.135335$, $e^{-3} = 0.049787$. Sum $= 1.185122$. Probabilities: $1/1.185122 = 0.84379$, $0.135335/1.185122 = 0.11420$, $0.049787/1.185122 = 0.04201$. Check: $0.84379 + 0.11420 + 0.04201 = 1.00000$ ✓.
+   *(a) $T = 1$.* Shift by the max first: $\mathbf{z} - 3 = [0, -2, -3]$. Exponentials: $e^0 = 1$, $e^{-2} = 0.135335$, $e^{-3} = 0.049787$. Sum $= 1.185122$. Probabilities: $1/1.185122 = 0.84379$, $0.135335/1.185122 = 0.11420$, $0.049787/1.185122 = 0.04201$. Check: $0.84379 + 0.11420 + 0.04201 = 1.00000$ ✓.
 
-   *(b) `T = 3`.* Scaled logits are `[1.0, 0.3333, 0.0]`. Shift by the max: $[0, -0.66667, -1.0]$. Exponentials: `1`, $e^{-0.66667} = 0.513417$, $e^{-1} = 0.367879$. Sum $= 1.881296$. Probabilities: `0.53155`, `0.27291`, `0.19555`.
+   *(b) $T = 3$.* Scaled logits are `[1.0, 0.3333, 0.0]`. Shift by the max: $[0, -0.66667, -1.0]$. Exponentials: `1`, $e^{-0.66667} = 0.513417$, $e^{-1} = 0.367879$. Sum $= 1.881296$. Probabilities: `0.53155`, `0.27291`, `0.19555`.
 
-   *Effect.* Raising the temperature flattens the distribution: the top class fell from 0.844 to 0.532 and the bottom rose from 0.042 to 0.196 (0.04201 to 0.19555). The *ordering* is untouched — temperature never changes which class is the argmax — but the confidence is. As $\mathbf{T} \rightarrow  0$ the logit differences are amplified without bound and softmax approaches a **hard argmax**, putting probability 1 on the largest logit; as $\mathbf{T} \rightarrow  ∞$ all scaled logits approach 0 and softmax approaches the **uniform distribution** `[1/3, 1/3, 1/3]`. This is exactly the temperature knob used when sampling from language models (Part 6): low temperature gives deterministic, repetitive text; high temperature gives varied and eventually incoherent text.
+   *Effect.* Raising the temperature flattens the distribution: the top class fell from 0.844 to 0.532 and the bottom rose from 0.042 to 0.196 (0.04201 to 0.19555). The *ordering* is untouched — temperature never changes which class is the argmax — but the confidence is. As $\mathbf{T} \rightarrow  0$ the logit differences are amplified without bound and softmax approaches a **hard argmax**, putting probability 1 on the largest logit; as $\mathbf{T} \rightarrow  ∞$ all scaled logits approach 0 and softmax approaches the **uniform distribution** $[1/3, 1/3, 1/3]$. This is exactly the temperature knob used when sampling from language models (Part 6): low temperature gives deterministic, repetitive text; high temperature gives varied and eventually incoherent text.
 
-4. **Coding exercise: implement softmax regression from scratch** for `K` classes, train it on three 2D Gaussian blobs by gradient descent, and confirm that it reproduces $sklearn.linear_{model}.LogisticRegression$'s accuracy. Use the stable softmax (subtract the row max) and the categorical cross-entropy gradient $(1/n)Xᵀ(\mathbf{P} - \mathbf{Y})$ where `Y` is the one-hot label matrix.
+4. **Coding exercise: implement softmax regression from scratch** for $\mathbf{K}$ classes, train it on three 2D Gaussian blobs by gradient descent, and confirm that it reproduces $sklearn.linear_{model}.LogisticRegression$'s accuracy. Use the stable softmax (subtract the row max) and the categorical cross-entropy gradient $(1/n)Xᵀ(\mathbf{P} - \mathbf{Y})$ where $\mathbf{Y}$ is the one-hot label matrix.
 
    **Answer.**
 
@@ -685,21 +733,21 @@ Two parameters worth knowing: $class_{weight}="balanced"$ reweights the loss for
    P for the point (1.5, 1.0): [0.2448 0.522  0.2332]
    ```
 
-   What to notice. The epoch-0 loss is $ln 3 = 1.0986$, the `K`-class analogue of `ln 2` — with all weights zero, softmax returns `[1/3, 1/3, 1/3]` and the loss is $-ln(1/3)$. Accuracy at that point is 0.3333, i.e. chance. Both implementations then reach essentially the same accuracy (0.9944 from scratch, 0.9889 from sklearn: one misclassified training point versus two, out of 180), and they agree on the argmax class for the ambiguous test point — which is the confirmation that the from-scratch gradient $(1/n)Xᵀ(\mathbf{P} - \mathbf{Y})$ is correct.
+   What to notice. The epoch-0 loss is $ln 3 = 1.0986$, the $\mathbf{K}$-class analogue of $\ln  2$ — with all weights zero, softmax returns $[1/3, 1/3, 1/3]$ and the loss is $-ln(1/3)$. Accuracy at that point is 0.3333, i.e. chance. Both implementations then reach essentially the same accuracy (0.9944 from scratch, 0.9889 from sklearn: one misclassified training point versus two, out of 180), and they agree on the argmax class for the ambiguous test point — which is the confirmation that the from-scratch gradient $(1/n)Xᵀ(\mathbf{P} - \mathbf{Y})$ is correct.
 
-   Two details deserve attention. First, **accuracy is not monotone in the loss**: it goes 0.9889 at epoch 100, *down* to 0.9833 at epoch 1000, then up to 0.9944 at 2999, while the loss falls steadily from 0.0789 to 0.0212. Cross-entropy is a smooth surrogate for accuracy, not accuracy itself, and improving one can briefly hurt the other. Never diagnose a training run from accuracy alone. Second, the *probabilities* at the ambiguous point differ sharply — `[0.052, 0.822, 0.126]` from scratch versus `[0.245, 0.522, 0.233]` from sklearn. The from-scratch model is unregularized and has spent 3000 steps inflating its weights, so it is far more confident; sklearn's default `C=1.0` L2 penalty keeps the weights small and the probabilities humble. Since this point genuinely sits between the three blob centres, sklearn's hedged answer is the better-calibrated one — a concrete illustration that **the same argmax can come with wildly different confidence, and regularization is what governs it.**
+   Two details deserve attention. First, **accuracy is not monotone in the loss**: it goes 0.9889 at epoch 100, *down* to 0.9833 at epoch 1000, then up to 0.9944 at 2999, while the loss falls steadily from 0.0789 to 0.0212. Cross-entropy is a smooth surrogate for accuracy, not accuracy itself, and improving one can briefly hurt the other. Never diagnose a training run from accuracy alone. Second, the *probabilities* at the ambiguous point differ sharply — `[0.052, 0.822, 0.126]` from scratch versus `[0.245, 0.522, 0.233]` from sklearn. The from-scratch model is unregularized and has spent 3000 steps inflating its weights, so it is far more confident; sklearn's default $\mathbf{C}=1.0$ L2 penalty keeps the weights small and the probabilities humble. Since this point genuinely sits between the three blob centres, sklearn's hedged answer is the better-calibrated one — a concrete illustration that **the same argmax can come with wildly different confidence, and regularization is what governs it.**
 
 ## Key Takeaways
 
 - **Logistic regression is classification, not regression.** Linear regression fails at it for two reasons: its outputs leave `[0, 1]` (the 8-student example predicted −0.167 and 1.167), and correctly-classified points far from the boundary drag the line — one extra 20-hour passing student moved the boundary from 4.5 to 5.27 and broke a previously-correct prediction.
-- **The sigmoid $\sigma (\mathbf{z}) = 1/(1 + e^{-\mathbf{z}})$ is forced, not chosen.** Assume the log-odds $\log (p/(1-p))$ are linear in `x`, solve for `p`, and the sigmoid drops out. Memorize $\sigma (0)=0.5$, $\sigma (1)=0.731$, $\sigma (2)=0.881$, $\sigma (4)=0.982$, and the symmetry $\sigma (-\mathbf{z}) = 1 - \sigma (\mathbf{z})$.
-- **$\sigma '(\mathbf{z}) = \sigma (\mathbf{z})(1 - \sigma (\mathbf{z}))$**, maximal at 0.25 when `z = 0` and collapsing to near zero in the saturated tails. That collapse is why sigmoid activations cause vanishing gradients in deep networks, and why squared error is the wrong loss here.
-- **Binary cross-entropy is the negative log-probability assigned to the truth:** $-(1/n)\sum [\mathbf{y} \log  p + (1-\mathbf{y}) \log (1-p)]$. A confident correct prediction (0.9 when `y=1`) costs 0.105; a coin flip costs $ln 2 = 0.693$; a confident error (0.8 when `y=0`) costs 1.609. Confident mistakes are punished without bound.
-- **$ln 2 = 0.6931$ is the loss of a model that has learned nothing**, and `ln K` is its `K`-class equivalent. Every binary training log should start there and fall.
-- **The gradient collapses to $\nabla \mathbf{L} = (1/n)Xᵀ(p - \mathbf{y})$** — prediction minus truth, weighted by the features — identical in form to linear regression's. The `1/p` in the log's derivative exactly cancels the $p(1-p)$ from the sigmoid. There is no closed-form solution, but the loss is convex, so gradient descent always finds the global minimum.
+- **The sigmoid $\sigma (\mathbf{z}) = 1/(1 + e^{-\mathbf{z}})$ is forced, not chosen.** Assume the log-odds $\log (p/(1-p))$ are linear in $\mathbf{x}$, solve for $p$, and the sigmoid drops out. Memorize $\sigma (0)=0.5$, $\sigma (1)=0.731$, $\sigma (2)=0.881$, $\sigma (4)=0.982$, and the symmetry $\sigma (-\mathbf{z}) = 1 - \sigma (\mathbf{z})$.
+- **$\sigma '(\mathbf{z}) = \sigma (\mathbf{z})(1 - \sigma (\mathbf{z}))$**, maximal at 0.25 when $\mathbf{z} = 0$ and collapsing to near zero in the saturated tails. That collapse is why sigmoid activations cause vanishing gradients in deep networks, and why squared error is the wrong loss here.
+- **Binary cross-entropy is the negative log-probability assigned to the truth:** $-(1/n)\sum [\mathbf{y} \log  p + (1-\mathbf{y}) \log (1-p)]$. A confident correct prediction (0.9 when $\mathbf{y}=1$) costs 0.105; a coin flip costs $ln 2 = 0.693$; a confident error (0.8 when $\mathbf{y}=0$) costs 1.609. Confident mistakes are punished without bound.
+- **$ln 2 = 0.6931$ is the loss of a model that has learned nothing**, and $\ln  \mathbf{K}$ is its $\mathbf{K}$-class equivalent. Every binary training log should start there and fall.
+- **The gradient collapses to $\nabla \mathbf{L} = (1/n)Xᵀ(p - \mathbf{y})$** — prediction minus truth, weighted by the features — identical in form to linear regression's. The $1/p$ in the log's derivative exactly cancels the $p(1-p)$ from the sigmoid. There is no closed-form solution, but the loss is convex, so gradient descent always finds the global minimum.
 - **The decision boundary $wᵀx = 0$ is always a hyperplane.** The sigmoid bends probabilities, not boundaries. XOR is unlearnable without added features. Weight *magnitude* controls confidence and does not move the boundary, which is why separable data makes unregularized weights diverge — visible in the from-scratch run where the bias was still marching past −13 at epoch 2000.
-- **Softmax generalizes sigmoid to `K` classes:** $e^{z_k}/\sum ⱼe^{z_j}$, positive by exponentiation and summing to 1 by normalization. On logits `[2.0, 1.0, 0.1]` it gives `[0.659, 0.242, 0.099]`. It depends only on logit *differences*, so **always subtract the max before exponentiating** or you will get `NaN` on large logits.
-- **Always regularize in practice.** sklearn's default `C=1.0` (an L2 penalty) is what stops the weight divergence, and in the worked comparison it landed within 1% of the from-scratch answer. Standardize features first, since the penalty is applied to raw coefficient magnitudes.
+- **Softmax generalizes sigmoid to $\mathbf{K}$ classes:** $e^{z_k}/\sum ⱼe^{z_j}$, positive by exponentiation and summing to 1 by normalization. On logits `[2.0, 1.0, 0.1]` it gives `[0.659, 0.242, 0.099]`. It depends only on logit *differences*, so **always subtract the max before exponentiating** or you will get `NaN` on large logits.
+- **Always regularize in practice.** sklearn's default $\mathbf{C}=1.0$ (an L2 penalty) is what stops the weight divergence, and in the worked comparison it landed within 1% of the from-scratch answer. Standardize features first, since the penalty is applied to raw coefficient magnitudes.
 - **This chapter is the classification head of every neural network.** A linear layer plus softmax plus cross-entropy, with the gradient $p - \mathbf{y}$, is exactly what sits on top of a ResNet or a transformer. Part 4 changes what feeds *into* it, not what it is.
 
 ## Further Reading
@@ -707,6 +755,6 @@ Two parameters worth knowing: $class_{weight}="balanced"$ reweights the loss for
 - **Gareth James et al., *An Introduction to Statistical Learning*, Chapter 4** — logistic regression with the odds-ratio interpretation done carefully, plus LDA and QDA as the generative alternatives to this chapter's discriminative approach. Free online.
 - **Hastie, Tibshirani and Friedman, *The Elements of Statistical Learning*, Chapter 4.4** — the same model with the full maximum-likelihood development and the Newton-Raphson (IRLS) solver that classical statistics packages use instead of gradient descent. This is where to look if you want the likelihood argument made rigorous rather than intuitive. Free online.
 - **Andrew Ng's Machine Learning course, the logistic regression week** — the clearest available walkthrough of why squared error fails on a sigmoid and how the cross-entropy gradient ends up identical to linear regression's. Ng derives every step at a pace this chapter compresses.
-- **The scikit-learn User Guide, section 1.1.11 ("Logistic regression")** — which solver to use for which penalty and dataset size (`lbfgs`, `liblinear`, `saga`, $newton-cholesky$), how `C` and $class_{weight}$ interact, and the multinomial-versus-one-vs-rest distinction.
+- **The scikit-learn User Guide, section 1.1.11 ("Logistic regression")** — which solver to use for which penalty and dataset size (`lbfgs`, `liblinear`, `saga`, $newton-cholesky$), how $\mathbf{C}$ and $class_{weight}$ interact, and the multinomial-versus-one-vs-rest distinction.
 - **The scikit-learn documentation on probability calibration (`sklearn.calibration`)** — Platt scaling and isotonic regression, i.e. how a logistic regression is bolted onto other models to turn their scores into probabilities, with reliability diagrams for checking whether it worked.
 - **Chris Bishop, *Pattern Recognition and Machine Learning*, Chapter 4.3** — logistic regression as a member of the generalized linear model family, why the loss is convex, and the connection between the softmax and the exponential family. The reference for readers who want the structural reason the gradients of linear and logistic regression look the same.

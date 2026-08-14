@@ -22,75 +22,89 @@ The **convolutional layer** fixes both problems with a single idea: instead of o
 
 ### Step 2: The Convolution Operation, Derived and Worked by Hand
 
-**Step 2a — define the operation.** A 2D convolution slides a small kernel `K` (size $k_h \times  k_w$) over a larger input `X`, and at each position, computes the sum of elementwise products between the kernel and the patch of `X` it currently overlaps — this per-position sum is one output value. (Strictly, this elementwise-multiply-and-sum operation is *cross-correlation*; deep learning frameworks and this book both call it "convolution" by convention, since the kernel's weights are learned rather than fixed, and the distinction — whether the kernel is flipped before sliding — makes no practical difference to a network that learns its own kernel either way.)
+**Step 2a — define the operation.** A 2D convolution slides a small kernel $\mathbf{K}$ (size $k_h \times  k_w$) over a larger input $\mathbf{X}$, and at each position, computes the sum of elementwise products between the kernel and the patch of $\mathbf{X}$ it currently overlaps — this per-position sum is one output value. (Strictly, this elementwise-multiply-and-sum operation is *cross-correlation*; deep learning frameworks and this book both call it "convolution" by convention, since the kernel's weights are learned rather than fixed, and the distinction — whether the kernel is flipped before sliding — makes no practical difference to a network that learns its own kernel either way.)
 
-**Step 2b — set up a concrete example.** Take a $5\times 5$ input `X` and a $3\times 3$ kernel `K` (a simple vertical-edge detector: positive on the left column, zero in the middle, negative on the right):
+**Step 2b — set up a concrete example.** Take a $5\times 5$ input $\mathbf{X}$ and a $3\times 3$ kernel $\mathbf{K}$ (a simple vertical-edge detector: positive on the left column, zero in the middle, negative on the right):
 
-```
-X =                          K =
+
+$$
+\mathbf{X} =                          \mathbf{K} =
  1  2  3  0  1                1  0 -1
  0  1  2  3  1                1  0 -1
  1  0  1  2  0                1  0 -1
  2  1  0  1  3
  0  2  1  0  1
-```
+$$
+
 
 With stride `1` and no padding, the kernel can occupy `3` distinct row positions and `3` distinct column positions (a $5\times 5$ input minus a $3\times 3$ kernel leaves `2` positions of "slack" in each dimension, plus the starting position — $5 - 3 + 1 = 3$), so the output is $3\times 3$.
 
-**Step 2c — compute the top-left output cell by hand.** The kernel's top-left corner sits at `X`'s position `(0,0)`, covering the $3\times 3$ patch `[[1,2,3],[0,1,2],[1,0,1]]`. Elementwise multiply by $\mathbf{K} = [[1,0,-1],[1,0,-1],[1,0,-1]]$ and sum:
+**Step 2c — compute the top-left output cell by hand.** The kernel's top-left corner sits at $\mathbf{X}$'s position `(0,0)`, covering the $3\times 3$ patch `[[1,2,3],[0,1,2],[1,0,1]]`. Elementwise multiply by $\mathbf{K} = [[1,0,-1],[1,0,-1],[1,0,-1]]$ and sum:
 
-```
-(1·1 + 2·0 + 3·(-1)) + (0·1 + 1·0 + 2·(-1)) + (1·1 + 0·0 + 1·(-1))
+
+$$
+(1\cdot 1 + 2\cdot 0 + 3\cdot (-1)) + (0\cdot 1 + 1\cdot 0 + 2\cdot (-1)) + (1\cdot 1 + 0\cdot 0 + 1\cdot (-1))
 = (1 + 0 - 3) + (0 + 0 - 2) + (1 + 0 - 1)
 = (-2) + (-2) + (0) = -4
-```
+$$
+
 
 So the output's top-left cell is $-4$.
 
 **Step 2d — slide one column right and compute the next cell.** The patch is now `[[2,3,0],[1,2,3],[0,1,2]]`:
 
-```
-(2·1 + 3·0 + 0·(-1)) + (1·1 + 2·0 + 3·(-1)) + (0·1 + 1·0 + 2·(-1))
+
+$$
+(2\cdot 1 + 3\cdot 0 + 0\cdot (-1)) + (1\cdot 1 + 2\cdot 0 + 3\cdot (-1)) + (0\cdot 1 + 1\cdot 0 + 2\cdot (-1))
 = (2 + 0 + 0) + (1 + 0 - 3) + (0 + 0 - 2)
 = 2 + (-2) + (-2) = -2
-```
+$$
+
 
 **Step 2e — repeat this sliding-and-summing for every one of the 9 output positions.** Doing so (verified in code below) produces the full $3\times 3$ output:
 
-```
+
+$$
 -4  -2   4
  0  -4  -1
  1   0  -2
-```
+$$
+
 
 Every one of these `9` numbers is produced by the exact same two-step process as Steps 2c–2d: overlay the kernel at that position, multiply elementwise, sum. The kernel's weights ($+1, 0, -1$ in each row) never change; only *where* it is placed changes.
 
 ### Step 3: Stride and Padding
 
-**Step 3a — the general output-size formula.** For an input of size `n`, a kernel of size `f`, stride `s`, and padding `p` added to each side, the output size along that dimension is:
+**Step 3a — the general output-size formula.** For an input of size `n`, a kernel of size $f$, stride $s$, and padding $p$ added to each side, the output size along that dimension is:
 
-```
-output_size = floor((n - f + 2p) / s) + 1
-```
+
+$$
+output_{size} = floor((n - f + 2p) / s) + 1
+$$
+
 
 **Step 3b — stride, worked.** **Stride** controls how many positions the kernel moves between computations. Step 2 used stride `1` (move one cell at a time), giving $output = floor((5 - 3 + 0)/1) + 1 = 3$. Using stride `2` on the same $5\times 5$ input and $3\times 3$ kernel instead: $output = floor((5 - 3 + 0)/2) + 1 = floor(1) + 1 = 2$, a $2\times 2$ output. Concretely, sliding by `2` each time visits only positions `(0,0)`, `(0,2)`, `(2,0)`, `(2,2)`, skipping the in-between positions Step 2 computed — the top-left cell is still $-4$ (position `(0,0)`, identical patch to Step 2c), and the full $2\times 2$ result (verified below) is:
 
-```
+
+$$
 -4   4
  1  -2
-```
+$$
+
 
 Larger strides shrink the output faster and reduce computation, at the cost of coarser spatial resolution — a standard trade-off in CNN design.
 
-**Step 3c — padding, worked.** **Padding** adds a border of zeros around the input before convolving, most often used to control output size (e.g., to keep it equal to the input size — "same" padding) or to let the kernel see near the image's edges as fully as its interior. Using padding `p=1` (one ring of zeros around the $5\times 5$ input, making it effectively $7\times 7$) with stride `1`: $output = floor((5 - 3 + 2)/1) + 1 = floor(4) + 1 = 5$ — the output is now the *same size* as the original input. The full padded output (verified below):
+**Step 3c — padding, worked.** **Padding** adds a border of zeros around the input before convolving, most often used to control output size (e.g., to keep it equal to the input size — "same" padding) or to let the kernel see near the image's edges as fully as its interior. Using padding $p=1$ (one ring of zeros around the $5\times 5$ input, making it effectively $7\times 7$) with stride `1`: $output = floor((5 - 3 + 2)/1) + 1 = floor(4) + 1 = 5$ — the output is now the *same size* as the original input. The full padded output (verified below):
 
-```
+
+$$
 -3  -4   0   3   3
 -3  -4  -2   4   5
 -2   0  -4  -1   6
 -3   1   0  -2   3
 -3   1   2  -3   1
-```
+$$
+
 
 The center $3\times 3$ block of this $5\times 5$ result exactly matches Step 2e's unpadded output ($-4,-2,4 / 0,-4,-1 / 1,0,-2$), because those interior positions see the same real pixels either way — padding only changes what happens *near the border*, by giving the kernel zeros to multiply against instead of simply having nowhere to go.
 
@@ -107,7 +121,7 @@ The center $3\times 3$ block of this $5\times 5$ result exactly matches Step 2e'
 3  4  2  1
 ```
 
-**Step 4c — compute each output cell.** The top-left $2\times 2$ patch is `[[1,3],[5,6]]`; **max pooling** takes the largest value: $max(1,3,5,6) = 6$. The top-right patch `[[2,4],[1,2]]` gives `max = 4`. The bottom-left patch `[[1,2],[3,4]]` gives `max = 4`. The bottom-right patch `[[0,1],[2,1]]` gives `max = 2`. Assembling these four values into their positions gives the $2\times 2$ output:
+**Step 4c — compute each output cell.** The top-left $2\times 2$ patch is `[[1,3],[5,6]]`; **max pooling** takes the largest value: $max(1,3,5,6) = 6$. The top-right patch `[[2,4],[1,2]]` gives $max = 4$. The bottom-left patch `[[1,2],[3,4]]` gives $max = 4$. The bottom-right patch `[[0,1],[2,1]]` gives $max = 2$. Assembling these four values into their positions gives the $2\times 2$ output:
 
 ```
 6  4
@@ -262,7 +276,8 @@ print("avg pool 2x2 stride 2:\n", avg_pool2d(feature_map, size=2, stride=2))
 
 Output:
 
-```
+
+$$
 stride=1, padding=0:
  [[-4. -2.  4.]
  [ 0. -4. -1.]
@@ -282,7 +297,8 @@ max pool 2x2 stride 2:
 avg pool 2x2 stride 2:
  [[3.75 2.25]
  [2.5  1.  ]]
-```
+$$
+
 
 Every number matches the hand-worked derivation in Steps 2–4 exactly.
 
@@ -342,7 +358,8 @@ print("AvgPool2d:\n", avg_pool(fm_t).numpy().squeeze())
 
 Output:
 
-```
+
+$$
 Conv2d stride=1 padding=0:
  [[-4. -2.  4.]
  [ 0. -4. -1.]
@@ -362,7 +379,8 @@ MaxPool2d:
 AvgPool2d:
  [[3.75 2.25]
  [2.5  1.  ]]
-```
+$$
+
 
 `torch.nn.Conv2d` and `torch.nn.MaxPool2d`/`AvgPool2d` reproduce the from-scratch NumPy results exactly, once their weights are pinned to match — confirming that PyTorch's convolution is the same sliding-window, elementwise-multiply-and-sum operation derived by hand in Step 2, just implemented with far more optimized (and GPU-capable) code underneath.
 
@@ -375,10 +393,10 @@ AvgPool2d:
    **Answer:** Conv: $(5\times 5\times 3\times 32) + 32 = 2,400 + 32 = 2,432$ parameters. Fully-connected: $(32\times 32\times 3 \times  32) + 32 = 3,072 \times  32 + 32 = 98,304 + 32 = 98,336$ parameters — roughly $40\times $ more, despite producing a much less spatially-rich output (32 numbers total vs. a $28\times 28\times 32$ grid of feature-map values), which is the parameter-efficiency argument from Step 1 applied to a slightly different comparison.
 
 3. **Effect of stride and padding on output size.** For a $7\times 7$ input convolved with a $3\times 3$ kernel, compute the output size for (a) stride `1`, padding `0`; (b) stride `1`, padding `1`; (c) stride `2`, padding `0`.
-   **Answer:** Using $output = floor((n - f + 2p)/s) + 1$: (a) $floor((7-3+0)/1)+1 = 5$. (b) $floor((7-3+2)/1)+1 = 7$ (padding `1` with a $3\times 3$ kernel exactly preserves size — the general "same padding" rule $p = (f-1)/2$ for odd `f` and stride `1`). (c) $floor((7-3+0)/2)+1 = floor(2)+1 = 3$.
+   **Answer:** Using $output = floor((n - f + 2p)/s) + 1$: (a) $floor((7-3+0)/1)+1 = 5$. (b) $floor((7-3+2)/1)+1 = 7$ (padding `1` with a $3\times 3$ kernel exactly preserves size — the general "same padding" rule $p = (f-1)/2$ for odd $f$ and stride `1`). (c) $floor((7-3+0)/2)+1 = floor(2)+1 = 3$.
 
-4. **Coding exercise.** Extend the $From-Scratch Implementation$ code with a second $3\times 3$ kernel $K2 = [[-1,-1,-1],[0,0,0],[1,1,1]]$ (a horizontal-edge detector), run it over the same $5\times 5$ input `x` with stride `1`, padding `0`, and print the result alongside the original vertical-edge kernel's output. Confirm the two outputs differ (since they detect different patterns) and report both.
-   **Answer:** Running `conv2d(x, np.array([[-1,-1,-1],[0,0,0],[1,1,1]]), stride=1, padding=0)` on the same `x` gives $[[-4,-2,-1],[0,-4,-2],[1,0,-1]]$ (verified), which differs from the vertical-edge kernel's $[[-4,-2,4],[0,-4,-1],[1,0,-2]]$ in the last column at every row ($-1$ vs `4`, $-2$ vs $-1$, $-1$ vs $-2$) — confirming that different kernels extract different features from identical input, exactly as Step 5's "each channel is a different learned feature detector" claim requires.
+4. **Coding exercise.** Extend the $From-Scratch Implementation$ code with a second $3\times 3$ kernel $K2 = [[-1,-1,-1],[0,0,0],[1,1,1]]$ (a horizontal-edge detector), run it over the same $5\times 5$ input $\mathbf{x}$ with stride `1`, padding `0`, and print the result alongside the original vertical-edge kernel's output. Confirm the two outputs differ (since they detect different patterns) and report both.
+   **Answer:** Running `conv2d(x, np.array([[-1,-1,-1],[0,0,0],[1,1,1]]), stride=1, padding=0)` on the same $\mathbf{x}$ gives $[[-4,-2,-1],[0,-4,-2],[1,0,-1]]$ (verified), which differs from the vertical-edge kernel's $[[-4,-2,4],[0,-4,-1],[1,0,-2]]$ in the last column at every row ($-1$ vs `4`, $-2$ vs $-1$, $-1$ vs $-2$) — confirming that different kernels extract different features from identical input, exactly as Step 5's "each channel is a different learned feature detector" claim requires.
 
 ## Key Takeaways
 

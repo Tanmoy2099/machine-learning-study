@@ -18,7 +18,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Agglomerative Clustering** — a hierarchical clustering method that starts with every point as its own cluster and repeatedly merges the closest pair, producing a dendrogram of nested groupings. See [Clustering](03-classical-ml/08-clustering.md).
 
-**Attention** — a mechanism that lets a model look at every position in an input sequence and dynamically weight how much each position contributes to the current output, computed as $\text{softmax} (\mathbf{\mathbf{Q}}\mathbf{\mathbf{K}}^\mathbf{T}/\\sqrt {d_k} )\mathbf{V}$ over learned query, key, and value projections; it removes the fixed-size bottleneck of sequence-to-sequence RNNs. See [The Attention Mechanism](05-deep-learning-architectures/03-attention-mechanism.md).
+**Attention** — a mechanism that lets a model look at every position in an input sequence and dynamically weight how much each position contributes to the current output, computed as $\text{softmax} (\mathbf{Q}\mathbf{K}^\mathbf{T}/\\sqrt {d_k} )\mathbf{V}$ over learned query, key, and value projections; it removes the fixed-size bottleneck of sequence-to-sequence RNNs. See [The Attention Mechanism](05-deep-learning-architectures/03-attention-mechanism.md).
 
 **AUC** — the area under the ROC curve, equal to the probability that a randomly chosen positive example is scored above a randomly chosen negative one; 0.5 is random guessing and 1.0 is a perfect ranker. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
@@ -34,7 +34,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Bagging (Bootstrap Aggregating)** — an ensemble technique that trains many models in parallel on random bootstrap samples of the data and averages their predictions, cancelling out variance without changing bias. See [Ensemble Methods](03-classical-ml/05-ensemble-methods.md).
 
-**Batch Normalization** — a technique that normalizes a layer's pre-activations to zero mean and unit variance within each mini-batch, then applies a learned scale `γ` and shift $\beta $; it counters vanishing/exploding gradients and lets networks train at much greater depth. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
+**Batch Normalization** — a technique that normalizes a layer's pre-activations to zero mean and unit variance within each mini-batch, then applies a learned scale $\gamma$ and shift $\beta $; it counters vanishing/exploding gradients and lets networks train at much greater depth. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
 
 **Batch Inference** — scoring a large population of examples together on a schedule (hourly, nightly, weekly) by reading an input table and writing an output table, optimizing for throughput rather than the latency of any single prediction. See [Deployment Basics](07-practical-ml-engineering/03-deployment-basics.md).
 
@@ -68,7 +68,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Causal Language Modeling** — the self-supervised pretraining objective of predicting the next token given only the tokens before it, trained with cross-entropy loss against the true next token at every position; the objective behind GPT-style decoder-only models. See [Pretraining Objectives](06-large-language-models/02-pretraining-objectives.md).
 
-**Causal Masking** — the technique of zeroing out (setting to $-∞$ before softmax) every attention score from a query position to any key position that comes after it, so a decoder-only model's prediction at position `i` can never see positions `> i`; what makes autoregressive generation well-defined. See [GPT Architecture Deep Dive](06-large-language-models/03-gpt-architecture-deep-dive.md).
+**Causal Masking** — the technique of zeroing out (setting to $-∞$ before softmax) every attention score from a query position to any key position that comes after it, so a decoder-only model's prediction at position `i` can never see positions $> i$; what makes autoregressive generation well-defined. See [GPT Architecture Deep Dive](06-large-language-models/03-gpt-architecture-deep-dive.md).
 
 **Centroid** — the mean position of all points assigned to a cluster; k-means alternates between assigning points to their nearest centroid and recomputing centroids from the new assignments. See [Clustering](03-classical-ml/08-clustering.md).
 
@@ -128,7 +128,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Decision Tree** — a model that predicts by asking a sequence of if/else questions about feature values, splitting the data at each node to make the resulting groups as pure as possible, and predicting from the leaf an example lands in. See [Decision Trees](03-classical-ml/04-decision-trees.md).
 
-**Decoder** — the half of an encoder-decoder architecture (an autoencoder, a VAE, or a sequence-to-sequence model) that maps a compressed latent representation back to the original data space, e.g. reconstructing `x̂` from a latent code `z`. See [Autoencoders](05-deep-learning-architectures/05-autoencoders.md).
+**Decoder** — the half of an encoder-decoder architecture (an autoencoder, a VAE, or a sequence-to-sequence model) that maps a compressed latent representation back to the original data space, e.g. reconstructing `x̂` from a latent code $\mathbf{z}$. See [Autoencoders](05-deep-learning-architectures/05-autoencoders.md).
 
 **Dendrogram** — a tree diagram recording the order and distance at which agglomerative clustering merged points and clusters, which can be cut at any height to produce a chosen number of clusters. See [Clustering](03-classical-ml/08-clustering.md).
 
@@ -142,7 +142,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Dot Product** — the operation $\mathbf{u} \cdot  \mathbf{v} = \sum  u_i v_i$ that collapses two equal-length vectors into a single number representing a weighted total; geometrically it equals $||\mathbf{u}|| ||\mathbf{v}|| cos \theta $ and so measures similarity. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
-**Dropout** — a regularization technique that randomly zeroes each neuron's output with probability `p` on every training forward pass, rescaling survivors by $1/(1-p)$ so the expected signal stays constant; dropout is simply turned off at evaluation time. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
+**Dropout** — a regularization technique that randomly zeroes each neuron's output with probability $p$ on every training forward pass, rescaling survivors by $1/(1-p)$ so the expected signal stays constant; dropout is simply turned off at evaluation time. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
 
 **Data Parallelism** — a distributed-training strategy that replicates the entire model on every worker (GPU), splits the training data into disjoint shards, and has each worker compute a gradient on its own shard before averaging (all-reducing) the gradients across workers; because the full-batch gradient is exactly the mean of equal-sized shards' gradients, this recovers the identical full-batch gradient rather than approximating it. See [Distributed and Large-Scale Training](08-ml-interviews-and-systems/05-distributed-and-large-scale-training.md).
 
@@ -154,7 +154,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Eigenvector** — a nonzero vector whose direction a matrix leaves unchanged, being only stretched or shrunk by the corresponding eigenvalue. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
-**Elbow Method** — a heuristic for choosing the number of clusters `k` in k-means: plot within-cluster sum of squares (WCSS) against `k` and pick the point where the drop-off sharply flattens. See [Clustering](03-classical-ml/08-clustering.md).
+**Elbow Method** — a heuristic for choosing the number of clusters $k$ in k-means: plot within-cluster sum of squares (WCSS) against $k$ and pick the point where the drop-off sharply flattens. See [Clustering](03-classical-ml/08-clustering.md).
 
 **Embedding** — a dense, low-dimensional vector representation of a discrete object (a word, token, category, or item) learned so that objects with similar meaning or usage end up close together in the vector space; the modern replacement for one-hot encoding a high-cardinality category, and the mechanism by which raw token IDs enter every Transformer-based model. See [Tokenization](06-large-language-models/01-tokenization.md).
 
@@ -226,7 +226,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Identity Matrix** — the square matrix with 1s on its main diagonal and 0s elsewhere, which leaves any matrix unchanged when multiplied by it. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
-**Imputation** — filling in missing values with a substitute such as the column mean, median, or mode; mean imputation preserves the mean but shrinks the variance by the factor `k/n`. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
+**Imputation** — filling in missing values with a substitute such as the column mean, median, or mode; mean imputation preserves the mean but shrinks the variance by the factor $k/n$. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
 
 **In-Context Learning** — a pretrained language model's ability to perform a new task purely by conditioning on prompt text (instructions and/or examples), with no gradient update to any weight; the pretrained weights themselves are unchanged, only the context fed into the same fixed model changes. See [Prompting and In-Context Learning](06-large-language-models/07-prompting-and-in-context-learning.md).
 
@@ -250,9 +250,9 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Kernel Trick** — the technique of computing the effect of mapping data into a much higher-dimensional feature space, via a kernel function that returns the dot product in that space directly, without ever constructing the mapping explicitly; it lets SVMs fit nonlinear boundaries at linear-model cost. See [Support Vector Machines](03-classical-ml/06-support-vector-machines.md).
 
-**KV Cache** — a store of the Key and Value projections computed for every token already generated, reused at each new generation step instead of being recomputed, since a token's key/value never changes once computed; reduces the total key/value computation of generating `T` tokens from `O(T²)` to `O(T)`. See [Inference Optimization](06-large-language-models/09-inference-optimization.md).
+**KV Cache** — a store of the Key and Value projections computed for every token already generated, reused at each new generation step instead of being recomputed, since a token's key/value never changes once computed; reduces the total key/value computation of generating $T$ tokens from $O(T^2)$ to $O(T)$. See [Inference Optimization](06-large-language-models/09-inference-optimization.md).
 
-**KNN (K-Nearest Neighbors)** — a lazy learner that makes no training pass at all, instead storing the training data and, at prediction time, finding the `k` closest stored points to a query and voting (classification) or averaging (regression) their labels. See [K-Nearest Neighbors](03-classical-ml/03-k-nearest-neighbors.md).
+**KNN (K-Nearest Neighbors)** — a lazy learner that makes no training pass at all, instead storing the training data and, at prediction time, finding the $k$ closest stored points to a query and voting (classification) or averaging (regression) their labels. See [K-Nearest Neighbors](03-classical-ml/03-k-nearest-neighbors.md).
 
 ## L
 
@@ -264,7 +264,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Layer Normalization** — normalizing each token's (or example's) own vector to mean 0 and variance 1 across its features, then applying a learned scale and shift; unlike batch normalization it normalizes across features rather than across a batch, which is what makes it well suited to transformers. See [Transformers](05-deep-learning-architectures/04-transformers.md).
 
-**Leaky ReLU** — the activation $LeakyReLU(\mathbf{z}) = \mathbf{z}$ for `z > 0` and $\alpha \mathbf{z}$ otherwise, with a small constant $\alpha $ (commonly `0.01`), fixing plain ReLU's zero gradient for negative inputs by giving it a small nonzero slope instead. See [Activation Functions](04-neural-networks/03-activation-functions.md).
+**Leaky ReLU** — the activation $LeakyReLU(\mathbf{z}) = \mathbf{z}$ for $\mathbf{z} > 0$ and $\alpha \mathbf{z}$ otherwise, with a small constant $\alpha $ (commonly `0.01`), fixing plain ReLU's zero gradient for negative inputs by giving it a small nonzero slope instead. See [Activation Functions](04-neural-networks/03-activation-functions.md).
 
 **LLM-as-Judge** — using a separate (often more capable) language model to score or compare open-ended outputs in place of a fixed automatic metric or human annotator; flexible enough to judge qualities like helpfulness, but inherits the judge model's own biases and costs real inference compute per evaluation. See [Evaluating LLMs](06-large-language-models/08-evaluating-llms.md).
 
@@ -294,9 +294,9 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **MMLU (Massive Multitask Language Understanding)** — a benchmark of thousands of multiple-choice questions across 57 academic and professional subjects, scored by accuracy; measures broad factual and reasoning knowledge recognition rather than free-form generation ability. See [Evaluating LLMs](06-large-language-models/08-evaluating-llms.md).
 
-**MAE** — mean absolute error, $(1/n) \sum  |yᵢ - ŷᵢ|$; it is in the same units as `y`, treats every error proportionally, and is robust to outliers. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
+**MAE** — mean absolute error, $(1/n) \sum  |yᵢ - ŷᵢ|$; it is in the same units as $\mathbf{y}$, treats every error proportionally, and is robust to outliers. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
-**Margin** — the width of the empty "street" a support vector machine maximizes between the decision boundary and the closest points of each class, equal to `2/‖w‖`; a wider margin generally means better generalization. See [Support Vector Machines](03-classical-ml/06-support-vector-machines.md).
+**Margin** — the width of the empty "street" a support vector machine maximizes between the decision boundary and the closest points of each class, equal to $2/‖\mathbf{w}‖$; a wider margin generally means better generalization. See [Support Vector Machines](03-classical-ml/06-support-vector-machines.md).
 
 **Matrix** — a rectangular grid of numbers arranged in rows and columns, written *m*×*n* for *m* rows and *n* columns, and used to represent datasets and linear transformations. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
@@ -322,7 +322,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Multi-Head Attention** — running several independent scaled dot-product attention computations in parallel, each on its own lower-dimensional slice of the query/key/value space, then concatenating their outputs, so different heads can specialize in different kinds of relationships. See [The Attention Mechanism](05-deep-learning-architectures/03-attention-mechanism.md).
 
-**Matrix Factorization** — a recommendation technique that represents each user and each item as a compact `k`-dimensional latent vector and predicts a rating as their dot product, learned by gradient descent to minimize squared error between predicted and observed ratings; more memory-efficient at scale than a full user-user similarity matrix. See [Recommendation Systems](08-ml-interviews-and-systems/02-recommendation-systems.md).
+**Matrix Factorization** — a recommendation technique that represents each user and each item as a compact $k$-dimensional latent vector and predicts a rating as their dot product, learned by gradient descent to minimize squared error between predicted and observed ratings; more memory-efficient at scale than a full user-user similarity matrix. See [Recommendation Systems](08-ml-interviews-and-systems/02-recommendation-systems.md).
 
 **Mixed-Precision Training** — training with the bulk of the forward and backward pass (especially matrix multiplications) computed in 16-bit floating point (FP16/BF16) instead of 32-bit (FP32), halving memory for those tensors and running faster on GPU tensor cores, while keeping a master weight copy in FP32 and using loss scaling to avoid FP16's narrower dynamic range causing small gradients to underflow to zero. See [Distributed and Large-Scale Training](08-ml-interviews-and-systems/05-distributed-and-large-scale-training.md).
 
@@ -338,13 +338,13 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Norm (L1/L2)** — a measure of a vector's size: the L2 (Euclidean) norm is straight-line length $\sqrt (\sum  v_i²)$ and the L1 (Manhattan) norm is $\sum  |v_i|$; they later become L2 and L1 regularization. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
-**NDCG (Normalized Discounted Cumulative Gain)** — the standard metric for judging a ranked list against graded relevance labels, computed as `DCG / IDCG` where $DCG = \sum  relᵢ / log₂(i+1)$ discounts a relevant item's contribution by how late it appears in the ranking, and `IDCG` is the DCG of the ideal (sorted-by-relevance) ordering, so `NDCG = 1.0` exactly when the produced ranking is already ideal. See [Ranking and Search Systems](08-ml-interviews-and-systems/03-ranking-and-search-systems.md).
+**NDCG (Normalized Discounted Cumulative Gain)** — the standard metric for judging a ranked list against graded relevance labels, computed as $DCG / IDCG$ where $DCG = \sum  relᵢ / log₂(i+1)$ discounts a relevant item's contribution by how late it appears in the ranking, and `IDCG` is the DCG of the ideal (sorted-by-relevance) ordering, so $NDCG = 1.0$ exactly when the produced ranking is already ideal. See [Ranking and Search Systems](08-ml-interviews-and-systems/03-ranking-and-search-systems.md).
 
 ## O
 
 **Online (Real-Time) Inference** — a persistently running service that accepts one request and returns one prediction within a tight latency budget (milliseconds to low seconds), required whenever a decision blocks a user-facing action. See [Deployment Basics](07-practical-ml-engineering/03-deployment-basics.md).
 
-**One-Hot Encoding** — replacing a nominal categorical column of `C` categories with `C` binary columns, exactly one of which is 1 per row, so no false ordering or spacing is imposed. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
+**One-Hot Encoding** — replacing a nominal categorical column of $\mathbf{C}$ categories with $\mathbf{C}$ binary columns, exactly one of which is 1 per row, so no false ordering or spacing is imposed. See [Data, Features, and Preprocessing](02-ml-foundations/02-data-features-and-preprocessing.md).
 
 **Overfitting** — the failure mode in which a model achieves low training error by fitting the noise as well as the signal, and therefore generalizes badly; it is invisible without a held-out set. See [Bias, Variance, and Overfitting](02-ml-foundations/03-bias-variance-overfitting.md).
 
@@ -392,7 +392,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 ## R
 
-**R² (Coefficient of Determination)** — $1 - SS_{res}/SS_{tot}$, the fraction of the variance in `y` a regression model explains relative to always predicting the mean; 0 matches that baseline and negative values are worse than it. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
+**R² (Coefficient of Determination)** — $1 - SS_{res}/SS_{tot}$, the fraction of the variance in $\mathbf{y}$ a regression model explains relative to always predicting the mean; 0 matches that baseline and negative values are worse than it. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 **Random Forest** — a bagging ensemble of decision trees that also randomizes the subset of features considered at each split, decorrelating the trees so that averaging them removes more variance than bagging alone. See [Ensemble Methods](03-classical-ml/05-ensemble-methods.md).
 
@@ -416,9 +416,9 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Reparameterization Trick** — rewriting a VAE's random sampling step $\mathbf{z} ~ \mathbf{N}(\mu , \sigma ²)$ as $\mathbf{z} = \mu  + \sigma  ⊙ \epsilon $ with $\epsilon  ~ \mathbf{N}(0, \mathbf{I})$ drawn independently of the network's parameters, isolating all randomness in $\epsilon $ so gradients can backpropagate through $\mu $ and $\sigma $ via ordinary arithmetic. See [Autoencoders](05-deep-learning-architectures/05-autoencoders.md).
 
-**Residual Connection** — a sub-layer computed as $\mathbf{x} + f(\mathbf{x})$ rather than just `f(x)`, so `f` only has to learn the change needed on top of its input; it gives gradients a direct path through deep stacks of layers and is a standard component of transformer blocks. See [Transformers](05-deep-learning-architectures/04-transformers.md).
+**Residual Connection** — a sub-layer computed as $\mathbf{x} + f(\mathbf{x})$ rather than just $f(\mathbf{x})$, so $f$ only has to learn the change needed on top of its input; it gives gradients a direct path through deep stacks of layers and is a standard component of transformer blocks. See [Transformers](05-deep-learning-architectures/04-transformers.md).
 
-**RMSE** — root mean squared error, $\\sqrt {MSE} $; it is in the same units as `y` and is always at least as large as MAE, with the gap measuring how uneven the errors are. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
+**RMSE** — root mean squared error, $\\sqrt {MSE} $; it is in the same units as $\mathbf{y}$ and is always at least as large as MAE, with the gap measuring how uneven the errors are. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 **RMSProp** — an optimizer that keeps a running average of squared gradients per parameter and divides that parameter's step by the square root of the average, automatically shrinking steps for parameters with a history of large gradients. See [Optimizers](04-neural-networks/05-optimizers.md).
 
@@ -446,9 +446,9 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Sigmoid** — the S-shaped function $\sigma (\mathbf{z}) = 1/(1 + e^{-\mathbf{z}})$ that squashes any real number into `(0, 1)`, turning a linear score into a probability; logistic regression's output layer. See [Logistic Regression](03-classical-ml/02-logistic-regression.md) and [Activation Functions](04-neural-networks/03-activation-functions.md).
 
-**Silhouette Score** — a cluster-quality measure for each point, $s = (b - a)/max(a, b)$, where `a` is mean distance to its own cluster and `b` is mean distance to the nearest other cluster; averaged over all points, it helps choose the number of clusters `k` without knowing the true labels. See [Clustering](03-classical-ml/08-clustering.md).
+**Silhouette Score** — a cluster-quality measure for each point, $s = (b - a)/max(a, b)$, where `a` is mean distance to its own cluster and $b$ is mean distance to the nearest other cluster; averaged over all points, it helps choose the number of clusters $k$ without knowing the true labels. See [Clustering](03-classical-ml/08-clustering.md).
 
-**Softmax** — the generalization of sigmoid to `K` classes, $\text{softmax} (\mathbf{z})_k = e^{z_k} / \sum ⱼ e^{z_j}$, which turns a vector of raw scores (logits) into a probability distribution over classes. See [Logistic Regression](03-classical-ml/02-logistic-regression.md).
+**Softmax** — the generalization of sigmoid to $\mathbf{K}$ classes, $\text{softmax} (\mathbf{z})_k = e^{z_k} / \sum ⱼ e^{z_j}$, which turns a vector of raw scores (logits) into a probability distribution over classes. See [Logistic Regression](03-classical-ml/02-logistic-regression.md).
 
 **Special Tokens (BOS/EOS/PAD/UNK)** — reserved token IDs with fixed structural roles rather than ones learned from corpus frequency: `BOS`/`EOS` mark the start/end of a sequence (teaching a causal model when to stop generating), `PAD` fills sequences out to a common batch length, and `UNK` is a fallback for symbols the vocabulary cannot represent. See [Tokenization](06-large-language-models/01-tokenization.md).
 
@@ -470,7 +470,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Tanh** — the activation $\tanh (\mathbf{z}) = (e^\mathbf{z} - e^{-\mathbf{z}})/(e^\mathbf{z} + e^{-\mathbf{z}})$, a rescaling of sigmoid to the range $(-1, 1)$ with derivative $1 - tanh²(\mathbf{z})$. See [Activation Functions](04-neural-networks/03-activation-functions.md).
 
-**Target Encoding** — replacing a categorical value with a single number, `mean(y | category)` computed on training data, optionally smoothed toward the global mean and cross-fitted to avoid leaking a row's own label; the standard treatment for high-cardinality categoricals. See [Data Pipelines and Feature Engineering](07-practical-ml-engineering/01-data-pipelines-and-feature-engineering.md).
+**Target Encoding** — replacing a categorical value with a single number, $mean(\mathbf{y} | category)$ computed on training data, optionally smoothed toward the global mean and cross-fitted to avoid leaking a row's own label; the standard treatment for high-cardinality categoricals. See [Data Pipelines and Feature Engineering](07-practical-ml-engineering/01-data-pipelines-and-feature-engineering.md).
 
 **Tensor** — an array of numbers with any number of indices, generalizing scalars (0), vectors (1), and matrices (2) to higher dimensions such as batches of images. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
@@ -506,7 +506,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 ## W
 
-**WCSS (Within-Cluster Sum of Squares)** — the k-means objective, the total squared distance from every point to its assigned centroid, $\sum ᵢ ‖xᵢ - \mu _{c(i)}‖²$; also called inertia in scikit-learn. It always decreases as `k` grows, which is why choosing `k` needs the elbow method or silhouette score rather than raw WCSS. See [Clustering](03-classical-ml/08-clustering.md).
+**WCSS (Within-Cluster Sum of Squares)** — the k-means objective, the total squared distance from every point to its assigned centroid, $\sum ᵢ ‖xᵢ - \mu _{c(i)}‖²$; also called inertia in scikit-learn. It always decreases as $k$ grows, which is why choosing $k$ needs the elbow method or silhouette score rather than raw WCSS. See [Clustering](03-classical-ml/08-clustering.md).
 
 **Weight Decay** — the effect of L2 regularization rewritten as $\mathbf{w} ← \mathbf{w}(1-\alpha \lambda ) - \alpha \cdot \partial \mathbf{L}/\partial \mathbf{w}$: every update first multiplicatively shrinks each weight toward zero by a constant factor, before the usual gradient step is applied. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
 

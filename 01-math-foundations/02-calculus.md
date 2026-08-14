@@ -18,84 +18,98 @@ The chapter assumes you have never seen a derivative. Every symbol is defined wh
 
 A **function** is a rule that takes an input number and produces an output number. We write $f(\mathbf{x}) = x²$ to mean "the function named *f* takes an input, which we are calling *x*, and returns that input squared." Feeding in a specific number is called **evaluating**: $f(3) = 3² = 9$.
 
-Graphically, we draw the input *x* along a horizontal axis and the output `f(x)` along a vertical axis; the collection of all points `(x, f(x))` forms a curve. For $f(\mathbf{x}) = x²$ that curve is a U-shape (a parabola) with its lowest point at `x = 0`.
+Graphically, we draw the input *x* along a horizontal axis and the output $f(\mathbf{x})$ along a vertical axis; the collection of all points `(x, f(x))` forms a curve. For $f(\mathbf{x}) = x²$ that curve is a U-shape (a parabola) with its lowest point at $\mathbf{x} = 0$.
 
 Some functions used constantly in this book:
 
 - $f(\mathbf{x}) = c$ — a **constant** function, returning the same number no matter the input. Its graph is a flat horizontal line.
-- $f(\mathbf{x}) = \mathbf{x}^n$ — a **power** function. `x²` is *x* times itself; `x³` is *x* times itself three times; $\mathbf{x}^1 = \mathbf{x}$; $\mathbf{x}^0 = 1$.
+- $f(\mathbf{x}) = \mathbf{x}^n$ — a **power** function. $\mathbf{x}^2$ is *x* times itself; $\mathbf{x}^3$ is *x* times itself three times; $\mathbf{x}^1 = \mathbf{x}$; $\mathbf{x}^0 = 1$.
 - $f(\mathbf{x}) = e^\mathbf{x}$ — the **exponential** function, where *e* ≈ 2.71828 is a fixed constant (like *π*). It grows extremely fast and appears in the sigmoid and softmax functions later.
-- $f(\mathbf{x}) = ln(\mathbf{x})$ — the **natural logarithm**, the inverse of $e^\mathbf{x}$: if $e^a = b$, then $ln(b) = a$. Defined only for `x > 0`. It appears in every classification loss function in this book.
+- $f(\mathbf{x}) = ln(\mathbf{x})$ — the **natural logarithm**, the inverse of $e^\mathbf{x}$: if $e^a = b$, then $ln(b) = a$. Defined only for $\mathbf{x} > 0$. It appears in every classification loss function in this book.
 
 ### Slope: The Idea Behind the Derivative
 
 For a *straight line*, "how steep is it" is easy: pick two points on the line, and compute
 
-```
-slope = (change in output) / (change in input) = (y_2 − y_1) / (x_2 − x_1)
-```
+
+$$
+slope = (change in output) / (change in input) = (y_2 - y_1) / (x_2 - x_1)
+$$
+
 
 This is often said as "rise over run." A slope of 2 means the line goes up 2 units for every 1 unit right. A slope of −0.5 means it goes *down* half a unit for every unit right. A slope of 0 means flat.
 
-For a *curve*, steepness changes from point to point — the parabola `x²` is steeply downward on the left, flat at the bottom, and steeply upward on the right. So asking "what is the slope of `x²`" is not a well-formed question. The well-formed question is "what is the slope of `x²` *at the point x = 3*," and answering it is what the derivative does.
+For a *curve*, steepness changes from point to point — the parabola $\mathbf{x}^2$ is steeply downward on the left, flat at the bottom, and steeply upward on the right. So asking "what is the slope of $\mathbf{x}^2$" is not a well-formed question. The well-formed question is "what is the slope of $\mathbf{x}^2$ *at the point x = 3*," and answering it is what the derivative does.
 
 The trick: pick the point you care about, pick a second point a tiny distance *h* away, compute the ordinary slope between those two points, and then shrink *h* toward zero. As *h* shrinks, the line through the two points swings around until it just grazes the curve at your point — this grazing line is the **tangent line**, and its slope is the derivative.
 
 ### The Limit Definition of the Derivative
 
-**The formula.** The derivative of *f* at the point *x*, written `f'(x)` (read "f prime of x") or `df/dx`, is
+**The formula.** The derivative of *f* at the point *x*, written $f'(\mathbf{x})$ (read "f prime of x") or $\frac{df}{dx}$, is
 
-```
-f'(x) = lim_{h → 0}  ( f(x + h) − f(x) ) / h
-```
 
-The symbol $lim_{h\rightarrow 0}$ means "the value this expression approaches as *h* gets closer and closer to zero, without ever setting *h* exactly to zero" (setting it to zero would give 0/0, which is meaningless). The fraction inside is exactly rise-over-run between the point `x` and the nearby point $\mathbf{x} + h$.
+$$
+f'(\mathbf{x}) = lim_{h \rightarrow  0}  ( f(\mathbf{x} + h) - f(\mathbf{x}) ) / h
+$$
+
+
+The symbol $lim_{h\rightarrow 0}$ means "the value this expression approaches as *h* gets closer and closer to zero, without ever setting *h* exactly to zero" (setting it to zero would give 0/0, which is meaningless). The fraction inside is exactly rise-over-run between the point $\mathbf{x}$ and the nearby point $\mathbf{x} + h$.
 
 Two notations for the same thing, both used in this book and everywhere in ML:
-- `f'(x)` — Lagrange notation, compact, good for single-variable functions.
-- `df/dx` — Leibniz notation, read "the derivative of *f* with respect to *x*." Its virtue is that it names which variable you are differentiating with respect to, which becomes essential once there is more than one.
+- $f'(\mathbf{x})$ — Lagrange notation, compact, good for single-variable functions.
+- $\frac{df}{dx}$ — Leibniz notation, read "the derivative of *f* with respect to *x*." Its virtue is that it names which variable you are differentiating with respect to, which becomes essential once there is more than one.
 
 **Derivation, step by step: the derivative of $f(\mathbf{x}) = x²$.**
 
 **Step 1: Write down the definition with our specific function substituted in.**
 
-```
-f'(x) = lim_{h→0} ( (x + h)² − x² ) / h
-```
+
+$$
+f'(\mathbf{x}) = lim_{h\rightarrow 0} ( (\mathbf{x} + h)^2 - \mathbf{x}^2 ) / h
+$$
+
 
 **Step 2: Expand $(\mathbf{x} + h)²$.** Multiplying it out: $(\mathbf{x} + h)(\mathbf{x} + h) = \mathbf{x}\cdot \mathbf{x} + \mathbf{x}\cdot h + h\cdot \mathbf{x} + h\cdot h = x² + 2xh + h²$.
 
-```
-f'(x) = lim_{h→0} ( x² + 2xh + h² − x² ) / h
-```
 
-**Step 3: Cancel the `x²` terms.** We have $+x²$ and $-x²$ in the numerator, which sum to zero:
+$$
+f'(\mathbf{x}) = lim_{h\rightarrow 0} ( \mathbf{x}^2 + 2xh + h^2 - \mathbf{x}^2 ) / h
+$$
 
-```
-f'(x) = lim_{h→0} ( 2xh + h² ) / h
-```
 
-**Step 4: Factor `h` out of the numerator and cancel it with the denominator.** The numerator is $h(2x + h)$, so:
+**Step 3: Cancel the $\mathbf{x}^2$ terms.** We have $+x²$ and $-x²$ in the numerator, which sum to zero:
 
-```
-f'(x) = lim_{h→0} ( h(2x + h) ) / h = lim_{h→0} (2x + h)
-```
+
+$$
+f'(\mathbf{x}) = lim_{h\rightarrow 0} ( 2xh + h^2 ) / h
+$$
+
+
+**Step 4: Factor $h$ out of the numerator and cancel it with the denominator.** The numerator is $h(2x + h)$, so:
+
+
+$$
+f'(\mathbf{x}) = lim_{h\rightarrow 0} ( h(2x + h) ) / h = lim_{h\rightarrow 0} (2x + h)
+$$
+
 
 This cancellation is the crucial move: it is legal because *h* is close to zero but never actually zero, so dividing by it is allowed. Notice the awkward 0/0 has now disappeared.
 
-**Step 5: Now let `h` go to zero.** The expression $2x + h$ clearly approaches `2x`.
+**Step 5: Now let $h$ go to zero.** The expression $2x + h$ clearly approaches `2x`.
 
-```
-f'(x) = 2x
-```
 
-**Worked numeric example.** What is the slope of $f(\mathbf{x}) = x²$ at `x = 3`?
+$$
+f'(\mathbf{x}) = 2x
+$$
+
+
+**Worked numeric example.** What is the slope of $f(\mathbf{x}) = x²$ at $\mathbf{x} = 3$?
 
 **Step 1:** Apply the result just derived: $f'(\mathbf{x}) = 2x$.
 
-**Step 2:** Substitute `x = 3`: $f'(3) = 2 \times  3 = 6$.
+**Step 2:** Substitute $\mathbf{x} = 3$: $f'(3) = 2 \times  3 = 6$.
 
-**Step 3:** Interpret it. The curve at `x = 3` is rising at a rate of 6 vertical units per horizontal unit. Nudging *x* up by 0.01 should raise `f(x)` by roughly $6 \times  0.01 = 0.06$.
+**Step 3:** Interpret it. The curve at $\mathbf{x} = 3$ is rising at a rate of 6 vertical units per horizontal unit. Nudging *x* up by 0.01 should raise $f(\mathbf{x})$ by roughly $6 \times  0.01 = 0.06$.
 
 **Step 4:** Sanity-check that interpretation numerically. $f(3) = 9$ and $f(3.01) = 3.01² = 9.0601$. The actual rise is $9.0601 - 9 = 0.0601$, versus the predicted 0.06. Close, and the small excess (0.0001) is the curvature the straight-line approximation ignores.
 
@@ -124,23 +138,23 @@ Two companion rules, both easy to believe:
 - **Constant rule:** if $f(\mathbf{x}) = c$ then $f'(\mathbf{x}) = 0$. A flat line has zero slope; changing the input changes nothing.
 - **Constant-multiple and sum rules:** $d/dx [c \cdot  f(\mathbf{x})] = c \cdot  f'(\mathbf{x})$ and $d/dx [f(\mathbf{x}) + g(\mathbf{x})] = f'(\mathbf{x}) + g'(\mathbf{x})$. Constants ride along untouched, and sums differentiate term by term.
 
-**Derivation, step by step (for `n = 3`, to see the mechanism).**
+**Derivation, step by step (for $n = 3$, to see the mechanism).**
 
 **Step 1:** Start from the definition with $f(\mathbf{x}) = x³$: $f'(\mathbf{x}) = lim_{h\rightarrow 0} ((\mathbf{x}+h)³ - x³)/h$.
 
 **Step 2:** Expand $(\mathbf{x} + h)³$. Multiply $(\mathbf{x}+h)²= x² + 2xh + h²$ by $(\mathbf{x} + h)$ again: $x³ + 2x²h + xh² + x²h + 2xh² + h³ = x³ + 3x²h + 3xh² + h³$.
 
-**Step 3:** Subtract `x³`, which cancels the leading term: the numerator becomes $3x²h + 3xh² + h³$.
+**Step 3:** Subtract $\mathbf{x}^3$, which cancels the leading term: the numerator becomes $3x²h + 3xh² + h³$.
 
 **Step 4:** Factor out *h*: $h(3x² + 3xh + h²)$, and cancel against the denominator's *h*, leaving $3x² + 3xh + h²$.
 
-**Step 5:** Let $h \rightarrow  0$. Every term still containing an *h* vanishes, leaving $f'(\mathbf{x}) = 3x²$. That matches the rule: `n = 3` comes down front, and the exponent drops to 2.
+**Step 5:** Let $h \rightarrow  0$. Every term still containing an *h* vanishes, leaving $f'(\mathbf{x}) = 3x²$. That matches the rule: $n = 3$ comes down front, and the exponent drops to 2.
 
-**Step 6:** The same expansion for general *n* always produces one term $n\cdot \mathbf{x}^(n-1)\cdot h$ (from choosing the *h* exactly once) plus terms containing `h²` or higher; after dividing by *h* and letting $h \rightarrow  0$, only $n\cdot \mathbf{x}^(n-1)$ survives. Hence the general rule.
+**Step 6:** The same expansion for general *n* always produces one term $n\cdot \mathbf{x}^(n-1)\cdot h$ (from choosing the *h* exactly once) plus terms containing $h^2$ or higher; after dividing by *h* and letting $h \rightarrow  0$, only $n\cdot \mathbf{x}^(n-1)$ survives. Hence the general rule.
 
-**Worked numeric example.** Differentiate $f(\mathbf{x}) = 5x⁴ - 3x² + 7$ and evaluate the derivative at `x = 2`.
+**Worked numeric example.** Differentiate $f(\mathbf{x}) = 5x⁴ - 3x² + 7$ and evaluate the derivative at $\mathbf{x} = 2$.
 
-**Step 1: Differentiate the first term.** For `5x⁴`, the constant 5 rides along and the power rule handles `x⁴`: $5 \cdot  4x³ = 20x³$.
+**Step 1: Differentiate the first term.** For $5x^4$, the constant 5 rides along and the power rule handles $\mathbf{x}^4$: $5 \cdot  4x³ = 20x³$.
 
 **Step 2: Differentiate the second term.** For $-3x²$: $-3 \cdot  2x = -6x$.
 
@@ -148,9 +162,9 @@ Two companion rules, both easy to believe:
 
 **Step 4: Combine using the sum rule.** $f'(\mathbf{x}) = 20x³ - 6x + 0 = 20x³ - 6x$.
 
-**Step 5: Evaluate at `x = 2`.** $20 \cdot  2³ = 20 \cdot  8 = 160$, and $6 \cdot  2 = 12$, so $f'(2) = 160 - 12 = 148$.
+**Step 5: Evaluate at $\mathbf{x} = 2$.** $20 \cdot  2³ = 20 \cdot  8 = 160$, and $6 \cdot  2 = 12$, so $f'(2) = 160 - 12 = 148$.
 
-**Step 6: Interpret.** At `x = 2` this function is climbing steeply — 148 units of output per unit of input. Nudging *x* from 2 to 2.001 should raise the output by about $148 \times  0.001 = 0.148$. (Check: $f(2) = 80 - 12 + 7 = 75$, and $f(2.001) \approx  5(16.032...) - 3(4.004) + 7 \approx  75.148$.)
+**Step 6: Interpret.** At $\mathbf{x} = 2$ this function is climbing steeply — 148 units of output per unit of input. Nudging *x* from 2 to 2.001 should raise the output by about $148 \times  0.001 = 0.148$. (Check: $f(2) = 80 - 12 + 7 = 75$, and $f(2.001) \approx  5(16.032...) - 3(4.004) + 7 \approx  75.148$.)
 
 ### The Product Rule
 
@@ -168,31 +182,39 @@ Say it out loud as: "derivative of the first times the second, plus the first ti
 
 **Step 2:** Use a standard trick — add and subtract the same quantity, which changes nothing but lets us group terms. Insert $- \mathbf{u}(\mathbf{x})\mathbf{v}(\mathbf{x}+h) + \mathbf{u}(\mathbf{x})\mathbf{v}(\mathbf{x}+h)$ into the numerator:
 
-```
-u(x+h)v(x+h) − u(x)v(x+h) + u(x)v(x+h) − u(x)v(x)
-```
 
-**Step 3: Group the four terms into two pairs and factor each pair.** The first two share $\mathbf{v}(\mathbf{x}+h)$; the last two share `u(x)`:
+$$
+\mathbf{u}(\mathbf{x}+h)\mathbf{v}(\mathbf{x}+h) - \mathbf{u}(\mathbf{x})\mathbf{v}(\mathbf{x}+h) + \mathbf{u}(\mathbf{x})\mathbf{v}(\mathbf{x}+h) - \mathbf{u}(\mathbf{x})\mathbf{v}(\mathbf{x})
+$$
 
-```
-v(x+h)·[u(x+h) − u(x)]  +  u(x)·[v(x+h) − v(x)]
-```
 
-**Step 4: Divide the whole thing by `h`,** distributing it across both groups:
+**Step 3: Group the four terms into two pairs and factor each pair.** The first two share $\mathbf{v}(\mathbf{x}+h)$; the last two share $\mathbf{u}(\mathbf{x})$:
 
-```
-v(x+h) · [u(x+h) − u(x)]/h  +  u(x) · [v(x+h) − v(x)]/h
-```
 
-**Step 5: Let $h \rightarrow  0$ and read off each piece.** The bracket in the first group is the definition of `u'(x)`. The bracket in the second is the definition of `v'(x)`. And $\mathbf{v}(\mathbf{x}+h)$ approaches `v(x)`. So the whole expression approaches:
+$$
+\mathbf{v}(\mathbf{x}+h)\cdot [\mathbf{u}(\mathbf{x}+h) - \mathbf{u}(\mathbf{x})]  +  \mathbf{u}(\mathbf{x})\cdot [\mathbf{v}(\mathbf{x}+h) - \mathbf{v}(\mathbf{x})]
+$$
 
-```
-f'(x) = v(x)·u'(x) + u(x)·v'(x)
-```
+
+**Step 4: Divide the whole thing by $h$,** distributing it across both groups:
+
+
+$$
+\mathbf{v}(\mathbf{x}+h) \cdot  [\mathbf{u}(\mathbf{x}+h) - \mathbf{u}(\mathbf{x})]/h  +  \mathbf{u}(\mathbf{x}) \cdot  [\mathbf{v}(\mathbf{x}+h) - \mathbf{v}(\mathbf{x})]/h
+$$
+
+
+**Step 5: Let $h \rightarrow  0$ and read off each piece.** The bracket in the first group is the definition of $\mathbf{u}'(\mathbf{x})$. The bracket in the second is the definition of $\mathbf{v}'(\mathbf{x})$. And $\mathbf{v}(\mathbf{x}+h)$ approaches $\mathbf{v}(\mathbf{x})$. So the whole expression approaches:
+
+
+$$
+f'(\mathbf{x}) = \mathbf{v}(\mathbf{x})\cdot \mathbf{u}'(\mathbf{x}) + \mathbf{u}(\mathbf{x})\cdot \mathbf{v}'(\mathbf{x})
+$$
+
 
 which, reordered, is the product rule. The intuition: the product changes for two independent reasons — because *u* changed (with *v* along for the ride) and because *v* changed (with *u* along for the ride) — so you add the two contributions.
 
-**Worked numeric example.** Differentiate $f(\mathbf{x}) = (x² + 1)(3x - 2)$ and evaluate at `x = 2`.
+**Worked numeric example.** Differentiate $f(\mathbf{x}) = (x² + 1)(3x - 2)$ and evaluate at $\mathbf{x} = 2$.
 
 **Step 1: Name the two factors.** $\mathbf{u}(\mathbf{x}) = x² + 1$ and $\mathbf{v}(\mathbf{x}) = 3x - 2$.
 
@@ -200,19 +222,21 @@ which, reordered, is the product rule. The intuition: the product changes for tw
 
 **Step 3: Assemble with the product rule.**
 
-```
-f'(x) = u'v + uv' = (2x)(3x − 2) + (x² + 1)(3)
-```
+
+$$
+f'(\mathbf{x}) = \mathbf{u}'\mathbf{v} + uv' = (2x)(3x - 2) + (\mathbf{x}^2 + 1)(3)
+$$
+
 
 **Step 4: Expand and simplify.** $(2x)(3x - 2) = 6x² - 4x$, and $(x² + 1)(3) = 3x² + 3$. Adding: $f'(\mathbf{x}) = 9x² - 4x + 3$.
 
-**Step 5: Evaluate at `x = 2`.** $9 \cdot  4 = 36$, $4 \cdot  2 = 8$, so $f'(2) = 36 - 8 + 3 = 31$.
+**Step 5: Evaluate at $\mathbf{x} = 2$.** $9 \cdot  4 = 36$, $4 \cdot  2 = 8$, so $f'(2) = 36 - 8 + 3 = 31$.
 
 **Step 6: Verify by an independent route.** Expand the original product first: $(x² + 1)(3x - 2) = 3x³ - 2x² + 3x - 2$. Now differentiate term by term with the power rule: $9x² - 4x + 3 - 0 = 9x² - 4x + 3$. Identical to Step 4, confirming the product rule gave the right answer.
 
 ### The Chain Rule
 
-This is the rule that makes deep learning possible. It handles **composed** functions — a function applied to the output of another function, written `f(g(x))`.
+This is the rule that makes deep learning possible. It handles **composed** functions — a function applied to the output of another function, written $f(g(\mathbf{x}))$.
 
 ```
 if y = f(g(x))     then     dy/dx = f'(g(x)) · g'(x)
@@ -220,9 +244,11 @@ if y = f(g(x))     then     dy/dx = f'(g(x)) · g'(x)
 
 In Leibniz notation, letting $\mathbf{u} = g(\mathbf{x})$, it reads more memorably:
 
-```
-dy/dx = (dy/du) · (du/dx)
-```
+
+$$
+\frac{dy}{dx} = (\frac{dy}{du}) \cdot  (\frac{du}{dx})
+$$
+
 
 That form makes the meaning obvious: rates of change *multiply* along a chain.
 
@@ -236,33 +262,37 @@ That form makes the meaning obvious: rates of change *multiply* along a chain.
 
 **Step 4:** Then moving the accelerator by 1 unit adds 10 units of engine speed, and each of those 10 costs 3 fuel, for $10 \times  3 = 30$ extra fuel per unit of accelerator. So $dy/dx = 30 = (dy/du)(du/dx)$.
 
-**Step 5:** The algebraic version says the same thing. Write the change in *y* over the change in *x* as $(Δy/Δu) \cdot  (Δu/Δx)$ — legal, since the `Δu` factors cancel — and then let all the changes shrink to zero. Each ratio becomes its derivative, giving $dy/dx = (dy/du)(du/dx)$. (Making that cancellation rigorous requires care when $Δu = 0$; the careful version is the standard textbook proof, pointed to in Further Reading. The result is the **chain rule**, and we will use it constantly.)
+**Step 5:** The algebraic version says the same thing. Write the change in *y* over the change in *x* as $(Δy/Δu) \cdot  (Δu/Δx)$ — legal, since the $\Delta \mathbf{u}$ factors cancel — and then let all the changes shrink to zero. Each ratio becomes its derivative, giving $dy/dx = (dy/du)(du/dx)$. (Making that cancellation rigorous requires care when $Δu = 0$; the careful version is the standard textbook proof, pointed to in Further Reading. The result is the **chain rule**, and we will use it constantly.)
 
-**Step 6:** For longer chains, the rule simply extends: if `y` depends on `u`, `u` on `v`, and `v` on `x`, then $dy/dx = (dy/du)(du/dv)(dv/dx)$. This is exactly backpropagation through a 3-layer network — multiply the local rate of change at each layer, from the output backward to the input.
+**Step 6:** For longer chains, the rule simply extends: if $\mathbf{y}$ depends on $\mathbf{u}$, $\mathbf{u}$ on $\mathbf{v}$, and $\mathbf{v}$ on $\mathbf{x}$, then $dy/dx = (dy/du)(du/dv)(dv/dx)$. This is exactly backpropagation through a 3-layer network — multiply the local rate of change at each layer, from the output backward to the input.
 
-**Worked numeric example 1.** Differentiate $f(\mathbf{x}) = (3x² + 1)⁵$ and evaluate at `x = 1`.
+**Worked numeric example 1.** Differentiate $f(\mathbf{x}) = (3x² + 1)⁵$ and evaluate at $\mathbf{x} = 1$.
 
 **Step 1: Identify the inner and outer functions.** The inner function is $\mathbf{u} = g(\mathbf{x}) = 3x² + 1$. The outer function is $f(\mathbf{u}) = u⁵$. (Test: to compute the value by hand, you would compute $3x²+1$ *first*, then raise it to the fifth power — the thing you do first is the inner function.)
 
-**Step 2: Differentiate the outer function with respect to `u`.** By the power rule, $df/du = 5u⁴$.
+**Step 2: Differentiate the outer function with respect to $\mathbf{u}$.** By the power rule, $df/du = 5u⁴$.
 
-**Step 3: Differentiate the inner function with respect to `x`.** $du/dx = 6x$ (the power rule on `3x²` gives `6x`; the constant 1 gives 0).
+**Step 3: Differentiate the inner function with respect to $\mathbf{x}$.** $du/dx = 6x$ (the power rule on $3x^2$ gives `6x`; the constant 1 gives 0).
 
-**Step 4: Multiply them, then substitute the inner function back in for `u`.**
+**Step 4: Multiply them, then substitute the inner function back in for $\mathbf{u}$.**
 
-```
-df/dx = 5u⁴ · 6x = 30x·(3x² + 1)⁴
-```
 
-**Step 5: Evaluate at `x = 1`.** First the inner value: $\mathbf{u} = 3(1)² + 1 = 4$. Then $u⁴ = 4⁴ = 256$. Then $df/dx = 30 \cdot  1 \cdot  256 = 7680$.
+$$
+\frac{df}{dx} = 5u^4 \cdot  6x = 30x\cdot (3x^2 + 1)^4
+$$
+
+
+**Step 5: Evaluate at $\mathbf{x} = 1$.** First the inner value: $\mathbf{u} = 3(1)² + 1 = 4$. Then $u⁴ = 4⁴ = 256$. Then $df/dx = 30 \cdot  1 \cdot  256 = 7680$.
 
 **Step 6: Sanity-check the magnitude.** $f(1) = 4⁵ = 1024$, and $f(1.001) = (3(1.002001) + 1)⁵ = (4.006003)⁵ \approx  1031.7$. The rise is about 7.7 for a step of 0.001, i.e. a rate of about 7700 — matching 7680 to the accuracy this crude check can offer.
 
 **Worked numeric example 2: the derivative of the sigmoid function.** You will need this exact result in Part 3 (logistic regression) and Part 4 (neural networks), so it is worth doing now. The **sigmoid** is
 
-```
-σ(x) = 1 / (1 + e^(−x))
-```
+
+$$
+\sigma (\mathbf{x}) = 1 / (1 + e^(-\mathbf{x}))
+$$
+
 
 It squashes any real number into the range between 0 and 1, which is why it is used to turn a model's raw score into a probability. You need one memorized fact: **the derivative of $e^\mathbf{x}$ is $e^\mathbf{x}$** — the exponential function is its own derivative, which is what makes *e* special.
 
@@ -274,86 +304,104 @@ It squashes any real number into the range between 0 and 1, which is why it is u
 
 **Step 4: Multiply.**
 
-```
-dσ/dx = (−1/u²) · (−e^(−x)) = e^(−x) / (1 + e^(−x))²
-```
+
+$$
+d\sigma /dx = (-1/\mathbf{u}^2) \cdot  (-e^(-\mathbf{x})) = e^(-\mathbf{x}) / (1 + e^(-\mathbf{x}))^2
+$$
+
 
 The two minus signs cancel, so the sigmoid's slope is always positive — it never decreases.
 
 **Step 5: Rewrite it in the famous compact form.** Split the fraction as a product:
 
-```
-e^(−x) / (1 + e^(−x))²  =  [ 1 / (1 + e^(−x)) ] · [ e^(−x) / (1 + e^(−x)) ]
-```
+
+$$
+e^(-\mathbf{x}) / (1 + e^(-\mathbf{x}))^2  =  [ 1 / (1 + e^(-\mathbf{x})) ] \cdot  [ e^(-\mathbf{x}) / (1 + e^(-\mathbf{x})) ]
+$$
+
 
 The first bracket is exactly $\sigma (\mathbf{x})$. For the second bracket, note that $e^(-\mathbf{x}) = (1 + e^(-\mathbf{x})) - 1$, so
 
-```
-e^(−x) / (1 + e^(−x)) = 1 − 1/(1 + e^(−x)) = 1 − σ(x)
-```
+
+$$
+e^(-\mathbf{x}) / (1 + e^(-\mathbf{x})) = 1 - 1/(1 + e^(-\mathbf{x})) = 1 - \sigma (\mathbf{x})
+$$
+
 
 Therefore:
 
-```
-σ'(x) = σ(x) · (1 − σ(x))
-```
+
+$$
+\sigma '(\mathbf{x}) = \sigma (\mathbf{x}) \cdot  (1 - \sigma (\mathbf{x}))
+$$
+
 
 This is a remarkably convenient result: once you have computed the sigmoid's *value*, its derivative costs one subtraction and one multiplication. Neural network code exploits this constantly.
 
-**Step 6: Evaluate at `x = 0`.** $e^0 = 1$, so $\sigma (0) = 1/(1+1) = 0.5$. Then $\sigma '(0) = 0.5 \times  (1 - 0.5) = 0.25$. Cross-check with the un-simplified form: $e^0 / (1 + e^0)² = 1 / 4 = 0.25$ ✓. The sigmoid is steepest at `x = 0` — where the model is most uncertain — and flattens toward 0 slope far out in either direction, which is the origin of the "vanishing gradient" problem discussed in Part 4.
+**Step 6: Evaluate at $\mathbf{x} = 0$.** $e^0 = 1$, so $\sigma (0) = 1/(1+1) = 0.5$. Then $\sigma '(0) = 0.5 \times  (1 - 0.5) = 0.25$. Cross-check with the un-simplified form: $e^0 / (1 + e^0)² = 1 / 4 = 0.25$ ✓. The sigmoid is steepest at $\mathbf{x} = 0$ — where the model is most uncertain — and flattens toward 0 slope far out in either direction, which is the origin of the "vanishing gradient" problem discussed in Part 4.
 
 ### Partial Derivatives
 
-Real models have many parameters, not one. A function of several inputs, like `f(x, y)`, has a different slope in each input direction. A **partial derivative** measures the slope with respect to *one* input while **holding all the others fixed**. The notation swaps the straight `d` for a curly $\partial $ (read "partial" or "del"):
+Real models have many parameters, not one. A function of several inputs, like $f(\mathbf{x}, \mathbf{y})$, has a different slope in each input direction. A **partial derivative** measures the slope with respect to *one* input while **holding all the others fixed**. The notation swaps the straight $d$ for a curly $\partial $ (read "partial" or "del"):
 
-```
-∂f/∂x     the partial derivative of f with respect to x
-∂f/∂y     the partial derivative of f with respect to y
-```
+
+$$
+\partial f/\partial \mathbf{x}     the partial derivative of f with respect to \mathbf{x}
+\partial f/\partial \mathbf{y}     the partial derivative of f with respect to \mathbf{y}
+$$
+
 
 **The formula.** Nothing new is needed:
 
-```
-∂f/∂x = lim_{h→0} ( f(x + h, y) − f(x, y) ) / h
-```
+
+$$
+\partial f/\partial \mathbf{x} = lim_{h\rightarrow 0} ( f(\mathbf{x} + h, \mathbf{y}) - f(\mathbf{x}, \mathbf{y}) ) / h
+$$
+
 
 Note that only *x* moves; *y* appears unchanged in both terms. That is the entire content of "holding *y* fixed."
 
 **Derivation, step by step (why the mechanical rule is "treat other variables as constants").**
 
-**Step 1:** In the limit above, *y* never changes — it is the same number in $f(\mathbf{x}+h, \mathbf{y})$ and in `f(x, y)`.
+**Step 1:** In the limit above, *y* never changes — it is the same number in $f(\mathbf{x}+h, \mathbf{y})$ and in $f(\mathbf{x}, \mathbf{y})$.
 
 **Step 2:** From the point of view of this computation, then, *y* is not a variable at all; it is a fixed number that happens to be spelled with a letter.
 
 **Step 3:** So every ordinary single-variable rule applies unchanged, with *y* treated exactly like the constant 7 or the constant −2.
 
-**Step 4:** Practically: to compute $\frac{\partial f}{\partial x}$, mentally replace every *y* with a number, differentiate normally with respect to *x*, then put the *y* back. A term with no *x* in it at all (like `3y²`) is entirely constant and differentiates to 0.
+**Step 4:** Practically: to compute $\frac{\partial f}{\partial x}$, mentally replace every *y* with a number, differentiate normally with respect to *x*, then put the *y* back. A term with no *x* in it at all (like $3y^2$) is entirely constant and differentiates to 0.
 
 **Worked numeric example.** Let
 
-```
-f(x, y) = x²y + 3y² + 2x
-```
+
+$$
+f(\mathbf{x}, \mathbf{y}) = \mathbf{x}^2y + 3y^2 + 2x
+$$
+
 
 Compute both partial derivatives and evaluate them at the point $(\mathbf{x}, \mathbf{y}) = (2, 3)$.
 
 **Step 1: Compute ∂f/∂x, treating y as a constant.**
-- Term `x²y`: the *y* is a constant multiplier, so this is (constant)·`x²`, whose derivative is (constant)·`2x` = `2xy`.
-- Term `3y²`: contains no *x* at all, so it is entirely constant. Derivative: `0`.
+- Term $\mathbf{x}^2y$: the *y* is a constant multiplier, so this is (constant)·$\mathbf{x}^2$, whose derivative is (constant)·`2x` = `2xy`.
+- Term $3y^2$: contains no *x* at all, so it is entirely constant. Derivative: `0`.
 - Term `2x`: derivative is `2`.
 
-```
-∂f/∂x = 2xy + 0 + 2 = 2xy + 2
-```
+
+$$
+\partial f/\partial \mathbf{x} = 2xy + 0 + 2 = 2xy + 2
+$$
+
 
 **Step 2: Compute ∂f/∂y, treating x as a constant.**
-- Term `x²y`: the `x²` is a constant multiplier on `y`, whose derivative is 1, giving `x²`.
-- Term `3y²`: power rule gives $3 \cdot  2y = 6y$.
+- Term $\mathbf{x}^2y$: the $\mathbf{x}^2$ is a constant multiplier on $\mathbf{y}$, whose derivative is 1, giving $\mathbf{x}^2$.
+- Term $3y^2$: power rule gives $3 \cdot  2y = 6y$.
 - Term `2x`: contains no *y*, so it is constant. Derivative: `0`.
 
-```
-∂f/∂y = x² + 6y + 0 = x² + 6y
-```
+
+$$
+\partial f/\partial \mathbf{y} = \mathbf{x}^2 + 6y + 0 = \mathbf{x}^2 + 6y
+$$
+
 
 **Step 3: Evaluate ∂f/∂x at (2, 3).** $2(2)(3) + 2 = 12 + 2 = 14$.
 
@@ -367,9 +415,11 @@ Compute both partial derivatives and evaluate them at the point $(\mathbf{x}, \m
 
 Collecting all the partial derivatives of a multi-input function into a single vector gives the **gradient**, written $\nabla f$ (the symbol $\nabla $ is called "nabla" or "del"):
 
-```
-∇f(x_1, x_2, ..., x_n) = [ ∂f/∂x_1 , ∂f/∂x_2 , ... , ∂f/∂x_n ]
-```
+
+$$
+\nabla f(x_1, x_2, \dots, x_n) = [ \partial f/\partial x_1 , \partial f/\partial x_2 , \dots , \partial f/\partial x_n ]
+$$
+
 
 The gradient is a *vector* — exactly the object from the linear algebra chapter — with one component per input variable. It is evaluated at a point, and it changes from point to point.
 
@@ -377,15 +427,19 @@ The gradient is a *vector* — exactly the object from the linear algebra chapte
 
 **Step 1: Write the gradient symbolically** by stacking the partials computed above:
 
-```
-∇f(x, y) = [ 2xy + 2 , x² + 6y ]
-```
+
+$$
+\nabla f(\mathbf{x}, \mathbf{y}) = [ 2xy + 2 , \mathbf{x}^2 + 6y ]
+$$
+
 
 **Step 2: Evaluate at (2, 3)** using the numbers from Step 3 and Step 4 above:
 
-```
-∇f(2, 3) = [ 14 , 22 ]
-```
+
+$$
+\nabla f(2, 3) = [ 14 , 22 ]
+$$
+
 
 **Step 3: Evaluate at a different point, (0, 0),** to see that the gradient varies: $\partial f/\partial \mathbf{x} = 2(0)(0) + 2 = 2$ and $\partial f/\partial \mathbf{y} = 0² + 6(0) = 0$, so $\nabla f(0, 0) = [2, 0]$. At the origin the function is completely flat in the *y* direction and rising in the *x* direction.
 
@@ -395,7 +449,7 @@ The gradient is a *vector* — exactly the object from the linear algebra chapte
 
 Here is the fact that all of training depends on:
 
-> **The gradient $\nabla f$ evaluated at a point gives the direction in which `f` increases fastest from that point, and its length is that fastest rate of increase.** Consequently $-\nabla f$ is the direction of fastest *decrease*.
+> **The gradient $\nabla f$ evaluated at a point gives the direction in which $f$ increases fastest from that point, and its length is that fastest rate of increase.** Consequently $-\nabla f$ is the direction of fastest *decrease*.
 
 This is a **named classical result** (the *directional derivative theorem*, sometimes stated via the Cauchy-Schwarz inequality). We will not prove it — see Further Reading for a full treatment — but here is why it is believable, step by step.
 
@@ -405,9 +459,11 @@ This is a **named classical result** (the *directional derivative theorem*, some
 
 **Step 3:** The total change is the sum of those contributions, which is exactly a dot product:
 
-```
-rate of change in direction d  =  ∇f · d
-```
+
+$$
+rate of change in direction d  =  \nabla f \cdot  d
+$$
+
 
 This quantity is called the **directional derivative**.
 
@@ -433,7 +489,7 @@ This quantity is called the **directional derivative**.
 
 **Training any model at all.** Every model in this book is trained by computing the gradient of a loss function with respect to the model's parameters and stepping against it. Linear regression, logistic regression, neural networks, and multi-billion-parameter language models all use the identical loop: forward pass to compute loss, backward pass to compute gradients, update parameters, repeat.
 
-**Backpropagation (Part 4).** Backprop is the chain rule with bookkeeping. A network computes $loss(layer_3(layer_2(layer_1(\mathbf{x}))))$; to get the derivative of the loss with respect to a weight in layer 1, you multiply together the local derivatives of the loss, layer 3, layer 2, and layer 1 — exactly `(dL/du)(du/dv)(dv/dw)`. Every automatic differentiation framework (PyTorch, JAX, TensorFlow) is an implementation of this chapter's chain rule that keeps track of the graph for you.
+**Backpropagation (Part 4).** Backprop is the chain rule with bookkeeping. A network computes $loss(layer_3(layer_2(layer_1(\mathbf{x}))))$; to get the derivative of the loss with respect to a weight in layer 1, you multiply together the local derivatives of the loss, layer 3, layer 2, and layer 1 — exactly $(\frac{dL}{du})(\frac{du}{dv})(\frac{dv}{dw})$. Every automatic differentiation framework (PyTorch, JAX, TensorFlow) is an implementation of this chapter's chain rule that keeps track of the graph for you.
 
 **Activation function design (Parts 4-5).** Whether an activation function is usable depends entirely on its derivative. The sigmoid's derivative $\sigma (1-\sigma )$ peaks at 0.25 and approaches 0 in both tails; multiply many such factors together through a deep chain and the gradient shrinks toward nothing — the **vanishing gradient problem**. ReLU was adopted largely because its derivative is exactly 1 for positive inputs, so it does not shrink the chain. That whole design argument is a calculus argument.
 
@@ -704,40 +760,40 @@ The important conceptual point: **PyTorch is not doing anything this chapter did
 
 Do each on paper first, then check.
 
-1. **Derivative from the limit definition.** Using the definition $f'(\mathbf{x}) = lim_{h\rightarrow 0} (f(\mathbf{x}+h) - f(\mathbf{x}))/h$, find the derivative of $f(\mathbf{x}) = 4x² - \mathbf{x}$, showing every step. Then evaluate it at `x = 5`.
+1. **Derivative from the limit definition.** Using the definition $f'(\mathbf{x}) = lim_{h\rightarrow 0} (f(\mathbf{x}+h) - f(\mathbf{x}))/h$, find the derivative of $f(\mathbf{x}) = 4x² - \mathbf{x}$, showing every step. Then evaluate it at $\mathbf{x} = 5$.
 
    **Answer.**
    **Step 1:** Substitute into the definition: $lim_{h\rightarrow 0} [ 4(\mathbf{x}+h)² - (\mathbf{x}+h) - (4x² - \mathbf{x}) ] / h$.
    **Step 2:** Expand $4(\mathbf{x}+h)² = 4(x² + 2xh + h²) = 4x² + 8xh + 4h²$.
-   **Step 3:** The numerator becomes $4x² + 8xh + 4h² - \mathbf{x} - h - 4x² + \mathbf{x}$. The `4x²` terms cancel and the `x` terms cancel, leaving $8xh + 4h² - h$.
+   **Step 3:** The numerator becomes $4x² + 8xh + 4h² - \mathbf{x} - h - 4x² + \mathbf{x}$. The $4x^2$ terms cancel and the $\mathbf{x}$ terms cancel, leaving $8xh + 4h² - h$.
    **Step 4:** Factor out *h*: $h(8x + 4h - 1)$. Cancel with the denominator: $8x + 4h - 1$.
    **Step 5:** Let $h \rightarrow  0$: $f'(\mathbf{x}) = 8x - 1$.
-   **Step 6:** At `x = 5`: $f'(5) = 40 - 1$ = **39**. (Cross-check with the power rule: $d/dx[4x²] = 8x$ and $d/dx[-\mathbf{x}] = -1$ ✓.)
+   **Step 6:** At $\mathbf{x} = 5$: $f'(5) = 40 - 1$ = **39**. (Cross-check with the power rule: $d/dx[4x²] = 8x$ and $d/dx[-\mathbf{x}] = -1$ ✓.)
 
 2. **Partial derivatives by hand.** For $f(\mathbf{x}, \mathbf{y}) = 3x²y³ - 4xy + 5y$, compute $\frac{\partial f}{\partial x}$ and $\frac{\partial f}{\partial y}$, then evaluate the gradient at the point $(\mathbf{x}, \mathbf{y}) = (1, 2)$. Which variable is the function more sensitive to there?
 
    **Answer.**
-   **Step 1: ∂f/∂x, treating y as a constant.** The term `3x²y³` is (constant `3y³`) times `x²`, giving `6xy³`. The term $-4xy$ is (constant $-4y$) times `x`, giving $-4y$. The term `5y` has no *x*, giving `0`. So $\partial f/\partial \mathbf{x} = 6xy³ - 4y$.
-   **Step 2: ∂f/∂y, treating x as a constant.** The term `3x²y³` is (constant `3x²`) times `y³`, giving `9x²y²`. The term $-4xy$ is (constant $-4x$) times `y`, giving $-4x$. The term `5y` gives `5`. So $\partial f/\partial \mathbf{y} = 9x²y² - 4x + 5$.
+   **Step 1: ∂f/∂x, treating y as a constant.** The term $3x^2y^3$ is (constant $3y^3$) times $\mathbf{x}^2$, giving $6xy^3$. The term $-4xy$ is (constant $-4y$) times $\mathbf{x}$, giving $-4y$. The term `5y` has no *x*, giving `0`. So $\partial f/\partial \mathbf{x} = 6xy³ - 4y$.
+   **Step 2: ∂f/∂y, treating x as a constant.** The term $3x^2y^3$ is (constant $3x^2$) times $\mathbf{y}^3$, giving $9x^2y^2$. The term $-4xy$ is (constant $-4x$) times $\mathbf{y}$, giving $-4x$. The term `5y` gives `5`. So $\partial f/\partial \mathbf{y} = 9x²y² - 4x + 5$.
    **Step 3: Evaluate ∂f/∂x at (1, 2).** $6(1)(8) - 4(2) = 48 - 8$ = **40**.
    **Step 4: Evaluate ∂f/∂y at (1, 2).** $9(1)(4) - 4(1) + 5 = 36 - 4 + 5$ = **37**.
    **Step 5:** So $\nabla f(1, 2) = [40, 37]$. The function is slightly *more* sensitive to *x* (rate 40) than to *y* (rate 37) at this point. Note that sensitivity is a property of the point, not the function overall — at a different point the ranking can flip.
 
-3. **Chain rule by hand.** Differentiate $f(\mathbf{x}) = (2x³ - 5)⁴$ and evaluate at `x = 2`. Then differentiate $g(\mathbf{x}) = e^(3x² )$ and evaluate at `x = 0`.
+3. **Chain rule by hand.** Differentiate $f(\mathbf{x}) = (2x³ - 5)⁴$ and evaluate at $\mathbf{x} = 2$. Then differentiate $g(\mathbf{x}) = e^(3x² )$ and evaluate at $\mathbf{x} = 0$.
 
    **Answer, part 1.**
    **Step 1:** Inner $\mathbf{u} = 2x³ - 5$, outer $f = u⁴$.
    **Step 2:** $df/du = 4u³$.
    **Step 3:** $du/dx = 6x²$.
    **Step 4:** Multiply and substitute back: $f'(\mathbf{x}) = 4(2x³ - 5)³ \cdot  6x² = 24x²(2x³ - 5)³$.
-   **Step 5:** At `x = 2`: the inner value is $2(8) - 5 = 11$, so $11³ = 1331$, and $24 \cdot  4 = 96$. Then $f'(2) = 96 \times  1331$ = **127,776**.
+   **Step 5:** At $\mathbf{x} = 2$: the inner value is $2(8) - 5 = 11$, so $11³ = 1331$, and $24 \cdot  4 = 96$. Then $f'(2) = 96 \times  1331$ = **127,776**.
 
    **Answer, part 2.**
    **Step 1:** Inner $\mathbf{u} = 3x²$, outer $g = e^\mathbf{u}$.
    **Step 2:** $dg/du = e^\mathbf{u}$ (the exponential is its own derivative).
    **Step 3:** $du/dx = 6x$.
    **Step 4:** $g'(\mathbf{x}) = e^(3x²) \cdot  6x = 6x\cdot e^(3x²)$.
-   **Step 5:** At `x = 0`: $6(0)\cdot e^0 = 0 \times  1$ = **0**. That is correct and worth understanding: $e^(3x²)$ is symmetric around `x = 0` and bottoms out there, so it is momentarily flat — a slope of exactly 0 at a minimum.
+   **Step 5:** At $\mathbf{x} = 0$: $6(0)\cdot e^0 = 0 \times  1$ = **0**. That is correct and worth understanding: $e^(3x²)$ is symmetric around $\mathbf{x} = 0$ and bottoms out there, so it is momentarily flat — a slope of exactly 0 at a minimum.
 
 4. **Conceptual: why the gradient, not just any downhill direction?** A colleague proposes training a model by picking, at each step, whichever *single* parameter has the largest partial derivative and updating only that one. Explain, using the directional-derivative argument from this chapter, why moving along the full negative gradient reduces the loss faster. Use the point `(2, 3)` with $\nabla f = [14, 22]$ as your concrete example.
 
@@ -791,13 +847,13 @@ Do each on paper first, then check.
 
    Output: the correct gradient reports $numeric=14.0000, analytical=14.0000$ and $numeric=22.0000, analytical=22.0000$, both OK, returning `True`. The buggy version reports component 0 as $numeric=14.0000, analytical=12.0000$, a relative error of about $7.7e-2$, far above the tolerance — `FAIL`, returning `False`. Note that the *second* component still passes, which is the practical value of checking component-wise: it localizes the bug to the term involving *x*. This exact technique is how you validate hand-derived backpropagation code in Part 4.
 
-6. **Conceptual: the sigmoid and vanishing gradients.** Using $\sigma '(\mathbf{x}) = \sigma (\mathbf{x})(1 - \sigma (\mathbf{x}))$, compute the sigmoid's derivative at `x = 0`, `x = 4`, and `x = 8` (use $\sigma (4) \approx  0.982$ and $\sigma (8) \approx  0.99966$). Then explain what happens to the product of ten such derivatives chained together at `x = 8`, and why that motivated replacing sigmoid with ReLU in deep networks.
+6. **Conceptual: the sigmoid and vanishing gradients.** Using $\sigma '(\mathbf{x}) = \sigma (\mathbf{x})(1 - \sigma (\mathbf{x}))$, compute the sigmoid's derivative at $\mathbf{x} = 0$, $\mathbf{x} = 4$, and $\mathbf{x} = 8$ (use $\sigma (4) \approx  0.982$ and $\sigma (8) \approx  0.99966$). Then explain what happens to the product of ten such derivatives chained together at $\mathbf{x} = 8$, and why that motivated replacing sigmoid with ReLU in deep networks.
 
    **Answer.**
-   **Step 1:** At `x = 0`: $\sigma  = 0.5$, so $\sigma ' = 0.5 \times  0.5$ = **0.25** — the maximum possible value of the sigmoid's derivative.
-   **Step 2:** At `x = 4`: $\sigma ' = 0.982 \times  0.018$ = **0.0177**.
-   **Step 3:** At `x = 8`: $\sigma ' = 0.99966 \times  0.00034$ ≈ **0.00034**.
-   **Step 4:** By the chain rule, a gradient passing back through ten stacked sigmoid layers gets multiplied by one such factor per layer. At `x = 8` that is $0.00034¹⁰ \approx  2 \times  10⁻³⁵$ — numerically indistinguishable from zero in 32-bit floating point.
+   **Step 1:** At $\mathbf{x} = 0$: $\sigma  = 0.5$, so $\sigma ' = 0.5 \times  0.5$ = **0.25** — the maximum possible value of the sigmoid's derivative.
+   **Step 2:** At $\mathbf{x} = 4$: $\sigma ' = 0.982 \times  0.018$ = **0.0177**.
+   **Step 3:** At $\mathbf{x} = 8$: $\sigma ' = 0.99966 \times  0.00034$ ≈ **0.00034**.
+   **Step 4:** By the chain rule, a gradient passing back through ten stacked sigmoid layers gets multiplied by one such factor per layer. At $\mathbf{x} = 8$ that is $0.00034¹⁰ \approx  2 \times  10⁻³⁵$ — numerically indistinguishable from zero in 32-bit floating point.
    **Step 5:** A gradient of zero means the parameter update is zero, so early layers stop learning entirely no matter how wrong they are. This is the **vanishing gradient problem**. ReLU (`max(0, x)`) has derivative exactly 1 whenever its input is positive, so chaining ten of them multiplies the gradient by $1¹⁰ = 1$ — the signal passes through undiminished. That single derivative fact is the main reason deep networks switched to ReLU, and you will see it again in Part 4.
 
 ## Key Takeaways

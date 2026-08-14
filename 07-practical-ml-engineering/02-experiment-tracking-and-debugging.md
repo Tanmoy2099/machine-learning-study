@@ -38,7 +38,7 @@ A model that fails to learn almost always announces itself through the training 
 
 **Step 1: Is the loss decreasing at all?** Print or plot the training loss every epoch. If it is flat, compute what a "doing nothing" baseline loss would be and compare.
 
-**Worked sub-example.** For binary cross-entropy with labels `{0, 1}`, a model that has learned nothing and outputs a constant `p = 0.5` for every example has loss $-ln(0.5) = ln(2) \approx  0.6931$ regardless of the true label — verified directly: $-ln(0.5) = -(-0.6931) = 0.6931$. If five straight epochs of training loss read `0.693, 0.693, 0.693, 0.693, 0.693`, the model is outputting the constant prior and gradients are not updating the weights at all. That single number, `ln(2)`, is worth memorizing as the "no-signal" fingerprint of binary classification, the same way a 10-class balanced classifier's no-signal accuracy is `10%` and its no-signal cross-entropy is $ln(10) \approx  2.303$.
+**Worked sub-example.** For binary cross-entropy with labels `{0, 1}`, a model that has learned nothing and outputs a constant $p = 0.5$ for every example has loss $-ln(0.5) = ln(2) \approx  0.6931$ regardless of the true label — verified directly: $-ln(0.5) = -(-0.6931) = 0.6931$. If five straight epochs of training loss read `0.693, 0.693, 0.693, 0.693, 0.693`, the model is outputting the constant prior and gradients are not updating the weights at all. That single number, `ln(2)`, is worth memorizing as the "no-signal" fingerprint of binary classification, the same way a 10-class balanced classifier's no-signal accuracy is `10%` and its no-signal cross-entropy is $ln(10) \approx  2.303$.
 
 **Step 2: If the loss is flat, suspect the optimizer is not actually stepping.** Common causes: the learning rate is effectively zero (a typo, or a scheduler that decayed it to nothing before training started), gradients are not flowing to some or all parameters (a frozen layer left frozen by mistake, or a detached tensor breaking the computational graph — [Backpropagation](../04-neural-networks/02-backpropagation.md)), or the loss function is not actually connected to the model's output (a common copy-paste bug: computing loss against the wrong tensor).
 
@@ -46,13 +46,13 @@ A model that fails to learn almost always announces itself through the training 
 
 **Worked sub-example: gradient descent on $\mathbf{L}(\mathbf{w}) = w²$,** starting at $w₀ = 10$, so $dL/dw = 2w$.
 
-At a reasonable learning rate $\alpha  = 0.1$, the update is $\mathbf{w} ← \mathbf{w} - 0.1\cdot (2w) = 0.8w$, shrinking `w` by 20% each step:
+At a reasonable learning rate $\alpha  = 0.1$, the update is $\mathbf{w} ← \mathbf{w} - 0.1\cdot (2w) = 0.8w$, shrinking $\mathbf{w}$ by 20% each step:
 
 | step | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|---|
 | w | 10.0 | 8.0 | 6.4 | 5.12 | 4.096 | 3.2768 | 2.62144 |
 
-Each entry is `0.8` times the previous one ($10 \times  0.8 = 8$, $8 \times  0.8 = 6.4$, ...), and the loss `w²` shrinks monotonically toward 0 — healthy convergence.
+Each entry is `0.8` times the previous one ($10 \times  0.8 = 8$, $8 \times  0.8 = 6.4$, ...), and the loss $\mathbf{w}^2$ shrinks monotonically toward 0 — healthy convergence.
 
 At an excessive learning rate $\alpha  = 1.1$, the update is $\mathbf{w} ← \mathbf{w} - 1.1\cdot (2w) = \mathbf{w}(1 - 2.2) = -1.2w$, which **overshoots past zero and grows in magnitude** every step because $|-1.2| > 1$:
 
@@ -97,9 +97,9 @@ A **hyperparameter** is any setting chosen before training rather than learned d
 | 3 | 0.0873 | 76 | 0.1549 |
 | 4 | 0.0728 | 99 | 0.4128 |
 
-**Step 1: Compare best-of-4.** Random search's best trial (trial 3, loss `0.1549`) beats grid search's best (`0.56`) with the identical budget of 4 evaluations, because trial 3's $n_{estimators}=76$ happens to land much closer to the true optimum `n=80` than either grid value (`50` or `100`) — a value the grid could never produce since it only ever tries `50` or `100`.
+**Step 1: Compare best-of-4.** Random search's best trial (trial 3, loss `0.1549`) beats grid search's best (`0.56`) with the identical budget of 4 evaluations, because trial 3's $n_{estimators}=76$ happens to land much closer to the true optimum $n=80$ than either grid value (`50` or `100`) — a value the grid could never produce since it only ever tries `50` or `100`.
 
-**Step 2: The general reason random search tends to win under a fixed budget.** With `k` hyperparameters and a grid of `m` values each, grid search spends `mᵏ` evaluations but only ever tests `m` *distinct* values of any single hyperparameter — the other $k-1$ dimensions are moved while one is held at one of only `m` settings. Random sampling, for the same total budget, tests as many distinct values along *every* dimension as there are trials, so it explores each individual hyperparameter's effect more finely — which matters most for exactly the hyperparameters (like $learning_{rate}$ above, with its coefficient of `100`) that the loss is most sensitive to, since sensitivity is rarely known in advance.
+**Step 2: The general reason random search tends to win under a fixed budget.** With $k$ hyperparameters and a grid of $m$ values each, grid search spends `mᵏ` evaluations but only ever tests $m$ *distinct* values of any single hyperparameter — the other $k-1$ dimensions are moved while one is held at one of only $m$ settings. Random sampling, for the same total budget, tests as many distinct values along *every* dimension as there are trials, so it explores each individual hyperparameter's effect more finely — which matters most for exactly the hyperparameters (like $learning_{rate}$ above, with its coefficient of `100`) that the loss is most sensitive to, since sensitivity is rarely known in advance.
 
 **Bayesian optimization** goes a step further: instead of choosing the next combination to try independently of past results (as both grid and random search do), it fits a probabilistic model (commonly a Gaussian process) of "hyperparameters → validation loss" using every trial run so far, and uses that model to choose the next combination expected to be most informative — typically balancing trying combinations predicted to be good (exploitation) against combinations the model is most uncertain about (exploration). It usually finds a strong combination in fewer total trials than random search, at the cost of being sequential (each new trial depends on all previous ones, so it parallelizes far less easily than grid or random search, which can run every combination simultaneously) and more complex to implement and reason about.
 
@@ -301,39 +301,41 @@ print("Too-high learning rate (1.1):", [round(w, 4) for w in gradient_descent_tr
 
 Output:
 
-```
-Grid search results (also written to JSON):
-  run-01: lr=0.01, n_estimators=50 -> val_loss=1.0600
-  run-02: lr=0.01, n_estimators=100 -> val_loss=0.5600
-  run-03: lr=0.1, n_estimators=50 -> val_loss=1.1500
-  run-04: lr=0.1, n_estimators=100 -> val_loss=0.6500
 
-Best logged run: run-02 (lr=0.01, n_estimators=100, val_loss=0.56)
+$$
+Grid search results (also written to JSON):
+  run-01: lr=0.01, n_{estimators}=50 -> val_{loss}=1.0600
+  run-02: lr=0.01, n_{estimators}=100 -> val_{loss}=0.5600
+  run-03: lr=0.1, n_{estimators}=50 -> val_{loss}=1.1500
+  run-04: lr=0.1, n_{estimators}=100 -> val_{loss}=0.6500
+
+Best logged run: run-02 (lr=0.01, n_{estimators}=100, val_{loss}=0.56)
 Example JSON record:
 {
-  "code_version": "a1b2c3d",
-  "data_version": "2026-01-15",
+  "code_{version}": "a1b2c3d",
+  "data_{version}": "2026-01-15",
   "metrics": {
-    "val_loss": 0.56
+    "val_{loss}": 0.56
   },
   "params": {
-    "learning_rate": 0.01,
-    "n_estimators": 100
+    "learning_{rate}": 0.01,
+    "n_{estimators}": 100
   },
-  "run_id": "run-02",
+  "run_{id}": "run-02",
   "timestamp": "2026-08-09T04:33:48.247724+00:00"
 }
 
 Random search, 4 trials, seed=42:
-  lr=0.0797, n_estimators=60 -> val_loss=0.4879
-  lr=0.0495, n_estimators=54 -> val_loss=0.6760
-  lr=0.0873, n_estimators=76 -> val_loss=0.1549
-  lr=0.0728, n_estimators=99 -> val_loss=0.4128
-Best random trial: lr=0.0873, n_estimators=76, val_loss=0.1549
+  lr=0.0797, n_{estimators}=60 -> val_{loss}=0.4879
+  lr=0.0495, n_{estimators}=54 -> val_{loss}=0.6760
+  lr=0.0873, n_{estimators}=76 -> val_{loss}=0.1549
+  lr=0.0728, n_{estimators}=99 -> val_{loss}=0.4128
+Best random trial: lr=0.0873, n_{estimators}=76, val_{loss}=0.1549
 
 Good learning rate (0.1): [10.0, 8.0, 6.4, 5.12, 4.096, 3.2768, 2.6214]
 Too-high learning rate (1.1): [10.0, -12.0, 14.4, -17.28, 20.736, -24.8832, 29.8598]
-```
+$$
+
 
 Every number matches The Math: the four grid losses `1.06, 0.56, 1.15, 0.65`, the four random-search results down to four decimal places, and both learning-rate traces exactly (the `timestamp` field is `datetime.now()` at logging time and will differ on every run; every other field is deterministic).
 
@@ -382,15 +384,17 @@ print(f"\nBest run: {best_run_id[:8]} with val_loss={best_loss}")
 
 Output (MLflow's own setup-logging lines, e.g. `INFO mlflow.store.db.utils: Creating initial MLflow database tables...`, printed to stderr on first use of a fresh SQLite store, are omitted below for brevity):
 
-```
-run_id    learning_rate   n_estimators  val_loss  
+
+$$
+run_{id}    learning_{rate}   n_{estimators}  val_{loss}  
 6e633ced  0.01            50            1.06      
 e3e3fc05  0.01            100           0.56      
 42c45266  0.1             50            1.15      
 d4f5f808  0.1             100           0.65      
 
-Best run: e3e3fc05 with val_loss=0.56
-```
+Best run: e3e3fc05 with val_{loss}=0.56
+$$
+
 
 (Run IDs are randomly generated hex strings assigned by MLflow at $start_{run}()$ time — the exact hexadecimal shown here will differ on every execution, but the four $val_{loss}$ values and which run wins are exactly the grid-search numbers from The Math and the From-Scratch Implementation, reproduced through a real experiment-tracking backend instead of hand-written JSON.)
 
@@ -398,7 +402,7 @@ Best run: e3e3fc05 with val_loss=0.56
 
 1. **Diagnose the flatline.** A binary classifier's training loss reads `0.6931, 0.6931, 0.6932, 0.6931, 0.6930` over five epochs, and accuracy stays at exactly 51% (the majority class's share of the dataset). What is the model doing, and name two concrete causes to check first.
 
-   **Answer.** $0.6931 \approx  ln(2)$, the loss of a model outputting a constant `~0.5` for every input regardless of the true label — the model has not learned anything past its initialization; the tiny fluctuations (`0.6932`, `0.6930`) are floating-point noise from an essentially frozen set of weights, not real learning. The 51% accuracy confirms this: it matches "always predict the majority class," which is what a constant-probability-around-0.5 output rounds to under a 0.5 threshold whenever the classes are close to balanced. **First checks:** (1) the learning rate — verify it is not zero or being decayed to zero before the first optimizer step (a scheduler bug, or an accidental $lr=1e-8$); (2) whether gradients are actually reaching the parameters — check that the loss tensor is connected to the model's output in the computational graph (a common bug: computing loss against a detached copy of the output, or against the wrong variable name after a refactor) and that no relevant layer has been accidentally frozen ($requires_{grad}=False$, or an optimizer that was constructed before some parameters existed).
+   **Answer.** $0.6931 \approx  ln(2)$, the loss of a model outputting a constant $~0.5$ for every input regardless of the true label — the model has not learned anything past its initialization; the tiny fluctuations (`0.6932`, `0.6930`) are floating-point noise from an essentially frozen set of weights, not real learning. The 51% accuracy confirms this: it matches "always predict the majority class," which is what a constant-probability-around-0.5 output rounds to under a 0.5 threshold whenever the classes are close to balanced. **First checks:** (1) the learning rate — verify it is not zero or being decayed to zero before the first optimizer step (a scheduler bug, or an accidental $lr=1e-8$); (2) whether gradients are actually reaching the parameters — check that the loss tensor is connected to the model's output in the computational graph (a common bug: computing loss against a detached copy of the output, or against the wrong variable name after a refactor) and that no relevant layer has been accidentally frozen ($requires_{grad}=False$, or an optimizer that was constructed before some parameters existed).
 
 2. **Diagnose the explosion.** Training loss reads `2.31, 1.87, 1.02, 15.4, 8.3e6, NaN` over six epochs. What is the most likely cause, and what is the first thing to try?
 
@@ -408,14 +412,14 @@ Best run: e3e3fc05 with val_loss=0.56
 
    **Answer.** An offline score this far above any known benchmark is evidence of a leak, not of a breakthrough — this chapter's Step 4 and the previous chapter's central theme. **Order of checks:** (1) verify the train/validation split does not overlap — duplicate or near-duplicate rows (the same loan application appearing in both sets, or heavily correlated rows from the same customer) let the model partially memorize validation examples during training; (2) check every preprocessing step (scaling, imputation, target encoding) was fit on the training set only and not on the full dataset before splitting — [Data Pipelines and Feature Engineering](01-data-pipelines-and-feature-engineering.md)'s central leak; (3) check the feature set for a column that is a disguised proxy for the label or only known after the outcome — the classic example for loan default is a $days_{past}_due$ or $write_{off}_amount$ column that is only populated for loans that already defaulted, which trivially predicts the label using information that would not exist yet at prediction time; (4) only after ruling out 1-3 should you consider that the task might genuinely be easier on this particular dataset than the published benchmark's, which is the least likely explanation and should be the last one reached for.
 
-4. **Grid vs. random by hand.** A validation-loss surface is $loss(a, b) = 4\cdot (a - 3)² + (b - 20)²$ with true minimum at $a=3, b=20$. Compute the grid search over `a ∈ {1, 5}`, `b ∈ {10, 30}` (4 combinations) by hand, then explain, without computing it, why a random sample of `a` from `Uniform(1,5)` and `b` from `Uniform(10,30)` has a chance of beating the grid's best value that the grid itself has no chance of achieving.
+4. **Grid vs. random by hand.** A validation-loss surface is $loss(a, b) = 4\cdot (a - 3)² + (b - 20)²$ with true minimum at $a=3, b=20$. Compute the grid search over `a ∈ {1, 5}`, `b ∈ {10, 30}` (4 combinations) by hand, then explain, without computing it, why a random sample of `a` from `Uniform(1,5)` and $b$ from `Uniform(10,30)` has a chance of beating the grid's best value that the grid itself has no chance of achieving.
 
    **Answer.**
    **Step 1: $a=1, b=10$.** $4(1-3)² = 4\cdot 4 = 16$. $(10-20)² = 100$. Total $= 116$.
    **Step 2: $a=1, b=30$.** `16` again. $(30-20)² = 100$. Total $= 116$.
    **Step 3: $a=5, b=10$.** $4(5-3)² = 4\cdot 4 = 16$. $(10-20)² = 100$. Total $= 116$.
    **Step 4: $a=5, b=30$.** `16` and `100` again. Total $= 116$.
-   **Step 5: All four grid combinations tie at 116**, because `1` and `5` are equally far (distance 2) from the true optimum `a=3`, and `10` and `30` are equally far (distance 10) from `b=20` — a coincidence of this particular grid's symmetry, and a vivid illustration that grid search can pick corners that are all equally mediocre. **Why random search can do strictly better:** any sampled `a` strictly between `1` and `5` other than exactly `3` already has $(a-3)²$ smaller than `4` (the grid's value), and likewise for `b` between `10` and `30` closer to `20` than the grid's endpoints — so a random draw has a continuum of values available between the grid's four corners, some of which land closer to `(3, 20)` than any corner does, while the grid, having fixed only `{1,5}` and `{10,30}` in advance, can *never* produce a lower loss than `116` no matter how many times you rerun it with the same grid — it is not that random search sometimes gets lucky, it is that the grid has a hard floor the random sampler does not share.
+   **Step 5: All four grid combinations tie at 116**, because `1` and `5` are equally far (distance 2) from the true optimum $a=3$, and `10` and `30` are equally far (distance 10) from $b=20$ — a coincidence of this particular grid's symmetry, and a vivid illustration that grid search can pick corners that are all equally mediocre. **Why random search can do strictly better:** any sampled `a` strictly between `1` and `5` other than exactly `3` already has $(a-3)²$ smaller than `4` (the grid's value), and likewise for $b$ between `10` and `30` closer to `20` than the grid's endpoints — so a random draw has a continuum of values available between the grid's four corners, some of which land closer to `(3, 20)` than any corner does, while the grid, having fixed only `{1,5}` and `{10,30}` in advance, can *never* produce a lower loss than `116` no matter how many times you rerun it with the same grid — it is not that random search sometimes gets lucky, it is that the grid has a hard floor the random sampler does not share.
 
 5. **Coding exercise.** Extend this chapter's $log_{run}$/$load_{all}_runs$/$best_{run}$ functions with a new function $compare_{runs}(log_{dir}, param_{name})$ that loads all logged runs, groups them by every *other* logged hyperparameter's value, and for each group prints how $val_{loss}$ changed as $param_{name}$ varied — a simple form of "what did changing this one knob do, holding the others fixed." Run it on the four grid-search runs already logged in this chapter ($log_{dir}="/tmp/experiment_{\log }_demo"$) with $param_{name}="n_{estimators}"$, and interpret the result.
 
@@ -456,16 +460,18 @@ Best run: e3e3fc05 with val_loss=0.56
 
    Output (using the four runs logged earlier in this chapter):
 
-   ```
-   holding {'learning_rate': 0.01} fixed:
-     n_estimators=50 -> val_loss=1.06
-     n_estimators=100 -> val_loss=0.56
-     change in val_loss as n_estimators increases: [-0.5]
-   holding {'learning_rate': 0.1} fixed:
-     n_estimators=50 -> val_loss=1.15
-     n_estimators=100 -> val_loss=0.65
-     change in val_loss as n_estimators increases: [-0.5]
-   ```
+   
+$$
+holding {'learning_{rate}': 0.01} fixed:
+     n_{estimators}=50 -> val_{loss}=1.06
+     n_{estimators}=100 -> val_{loss}=0.56
+     change in val_{loss} as n_{estimators} increases: [-0.5]
+   holding {'learning_{rate}': 0.1} fixed:
+     n_{estimators}=50 -> val_{loss}=1.15
+     n_{estimators}=100 -> val_{loss}=0.65
+     change in val_{loss} as n_{estimators} increases: [-0.5]
+$$
+
 
    **Interpretation.** Holding $learning_{rate}$ fixed at either value, increasing $n_{estimators}$ from 50 to 100 lowers $val_{loss}$ by exactly `0.5` both times — a consistent, additive effect, which matches the underlying formula $100(lr-0.05)² + 0.001(n-80)²$ being separable (a sum of a term depending only on `lr` and a term depending only on `n`), so changing `n` by a fixed amount changes the loss by the same amount regardless of `lr`'s value. This is exactly the kind of pattern a one-hyperparameter-at-a-time comparison is built to surface, and it is also why, in general (for a non-separable loss surface, where the two hyperparameters interact), the same comparison would show *different* deltas in each group — which is itself a diagnostic: if changing one hyperparameter's effect depends on another's value, the two interact, and a search strategy that varies them independently (as a naive one-at-a-time sweep does) will not find the joint optimum, which is one more reason grid and random search vary all hyperparameters jointly rather than one at a time.
 

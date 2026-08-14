@@ -344,14 +344,16 @@ print("recall:", recall_score(test_labels, test_preds))
 
 Output:
 
-```
+
+$$
 test probs: [0.6666 0.4679 0.4241 0.6189]
 test preds: [1 0 0 1]
 test labels: [1, 0, 0, 1]
 accuracy: 1.0
 precision: 1.0
 recall: 1.0
-```
+$$
+
 
 **Reading the tradeoff.** The `sklearn` version gets all four test messages right, including the tricky "are you free for a call tomorrow" (probability `0.4679`, correctly below the 0.5 decision threshold), where the from-scratch bag-of-words model got it wrong. Two real mechanical differences explain the gap, not luck: **TF-IDF weighting** downweights words that appear in many documents (the word "free" appears in more than half the training messages, so its TF-IDF weight is heavily discounted relative to rarer, more spam-specific terms), whereas the from-scratch version used plain binary presence/absence with equal weight per word; and `sklearn`'s `LogisticRegression` applies L2 regularization with a well-tuned default strength via a proper convex solver, while the from-scratch version used a fixed learning rate and a fixed number of gradient-descent epochs that may not have fully converged. In an interview, the honest answer is not "the library version is definitionally correct" — it is that TF-IDF plus a well-regularized solver is a *better default choice* than naive binary bag-of-words on this data, and this is exactly the kind of concrete tradeoff worth naming (Step 3's "model choice" is bigger than picking an algorithm name; it includes feature representation and regularization strategy). In production, the rule-based fast path from the from-scratch section is typically kept regardless of which classifier backs the ML stage, since it is cheaper than any ML inference and remains a useful high-precision safety net.
 
@@ -405,10 +407,12 @@ recall: 1.0
 
    Output:
 
-   ```
-   rule_score('guaranteed free entry act now') = 0.8000
+   
+$$
+rule_{score}('guaranteed free entry act now') = 0.8000
    caught by rule stage: True
-   ```
+$$
+
 
    Tokenizing "guaranteed free entry act now" gives 5 tokens, of which 4 (`guaranteed`, `free`, `act`, `now`) are in the updated $SPAM_{KEYWORDS}$ set, giving $rule_{score} = 4/5 = 0.8$, which is above the `0.6` threshold. The message is caught entirely by the cheap rule stage and never needs to reach the retrained logistic regression model — the intended behavior of a hybrid system: expanding the keyword list is a fast, cheap way to catch new spam patterns without waiting for a model retrain cycle.
 

@@ -2,7 +2,7 @@
 
 ## Intuition
 
-Every model in this book eats the same thing: a matrix of numbers. Rows are examples, columns are features. `X` has shape $n \times  d$ — *n* examples, *d* features — exactly the matrix from [Linear Algebra](../01-math-foundations/01-linear-algebra.md), and `y` is the vector of labels.
+Every model in this book eats the same thing: a matrix of numbers. Rows are examples, columns are features. $\mathbf{X}$ has shape $n \times  d$ — *n* examples, *d* features — exactly the matrix from [Linear Algebra](../01-math-foundations/01-linear-algebra.md), and $\mathbf{y}$ is the vector of labels.
 
 The world does not arrive in that shape. It arrives as a CSV with a `city` column containing the string `"Boston"`, a `bonus` column that is blank for two people, a `salary` column measured in tens of thousands, and an $experience$ column measured in single digits. Turning that into a clean numeric matrix — and doing it in a way that does not silently cheat — is **preprocessing**, and it is where practitioners spend most of their time.
 
@@ -72,13 +72,13 @@ Two values of `bonus` are missing. The options, in the order you should consider
 
 **Derivation: mean imputation shrinks the variance by the factor (observed count / total count).**
 
-**Step 1:** Let `k` be the number of observed values with mean $\mu $ and population variance $\sigma ² = (1/k) \sum _{observed} (xᵢ - \mu )²$. Let `n` be the total number of rows, so $n - k$ are missing.
+**Step 1:** Let $k$ be the number of observed values with mean $\mu $ and population variance $\sigma ² = (1/k) \sum _{observed} (xᵢ - \mu )²$. Let `n` be the total number of rows, so $n - k$ are missing.
 
 **Step 2:** Fill every missing value with $\mu $. The new sum is $(sum of observed) + (n - k)\mu  = k\mu  + (n - k)\mu  = n\mu $, so the new mean is $n\mu /n = \mu $. **The mean is unchanged** — that is the appeal of mean imputation.
 
 **Step 3:** Compute the new sum of squared deviations. Observed rows contribute the same $\sum  (xᵢ - \mu )² = k\sigma ²$ as before. Each imputed row contributes $(\mu  - \mu )² = 0$. Total: $k\sigma ² + 0 = k\sigma ²$.
 
-**Step 4:** The new variance divides that by `n` instead of `k`: $\sigma ²_new = k\sigma ²/n = (k/n)\cdot \sigma ²$.
+**Step 4:** The new variance divides that by `n` instead of $k$: $\sigma ²_new = k\sigma ²/n = (k/n)\cdot \sigma ²$.
 
 **Step 5: Verify numerically.** Observed bonuses have mean 14, and deviations $-9, -6, -4, 1, 6, 12$, whose squares are `81, 36, 16, 1, 36, 144`, summing to `314`. So $\sigma ² = 314/6 \approx  52.333$ and $\sigma  \approx  7.234$. After imputing two 14s: $\sigma ²_new = 314/8 = 39.25$, and $\sigma _new \approx  6.265$. The predicted ratio is $k/n = 6/8 = 0.75$, and indeed $39.25/52.333 = 0.75$ ✓. The standard deviation shrank by $\\sqrt {0} .75 \approx  0.866$, about 13%.
 
@@ -88,9 +88,11 @@ The practical reading: mean imputation makes your data look less variable and yo
 
 **Standardization** (also called **z-score normalization**) rescales a column to mean 0 and standard deviation 1:
 
-```
-z = (x − μ) / σ
-```
+
+$$
+\mathbf{z} = (\mathbf{x} - \mu ) / \sigma
+$$
+
 
 where $\mu $ is the column mean and $\sigma $ its standard deviation, both from [Probability and Statistics](../01-math-foundations/03-probability-and-statistics.md).
 
@@ -104,11 +106,11 @@ where $\mu $ is the column mean and $\sigma $ its standard deviation, both from 
 
 **Step 4:** So $Var(\mathbf{Z}) = (1/\sigma )² Var(\mathbf{X}) = Var(\mathbf{X})/\sigma ² = \sigma ²/\sigma ² = 1$, and the standard deviation is $\\sqrt {1}  = 1$. Dividing by the standard deviation **rescales** the column.
 
-**Step 5:** Note what standardization does *not* do. It does not change the shape of the distribution — a skewed column stays skewed, a bimodal column stays bimodal, and outliers stay outliers (a point 6σ away is still at `z = 6`). It only moves and stretches the axis. If you need to change the shape, that is a different tool: a log transform, a power transform, or quantile binning.
+**Step 5:** Note what standardization does *not* do. It does not change the shape of the distribution — a skewed column stays skewed, a bimodal column stays bimodal, and outliers stay outliers (a point 6σ away is still at $\mathbf{z} = 6$). It only moves and stretches the axis. If you need to change the shape, that is a different tool: a log transform, a power transform, or quantile binning.
 
 **Worked example on the $experience$ column.**
 
-**Step 1: List the values.** `2, 4, 4, 4, 5, 5, 7, 9`, so `n = 8`.
+**Step 1: List the values.** `2, 4, 4, 4, 5, 5, 7, 9`, so $n = 8$.
 
 **Step 2: Mean.** $(2 + 4 + 4 + 4 + 5 + 5 + 7 + 9)/8 = 40/8 = 5$.
 
@@ -145,17 +147,19 @@ Before scaling, salary spans 46 to 74 while experience spans 2 to 9 — a range 
 
 **Min-max normalization** maps a column onto the interval `[0, 1]`:
 
-```
-x' = (x − min) / (max − min)
-```
+
+$$
+\mathbf{x}' = (\mathbf{x} - min) / (max - min)
+$$
+
 
 **Derivation: why the output lands exactly in [0, 1].**
 
-**Step 1:** Let $m = min$ and $\mathbf{M} = max$ over the column, and write $\mathbf{R} = \mathbf{M} - m$ for the range. Assume `R > 0` (if `R = 0` the column is constant and carries no information; drop it or the formula divides by zero).
+**Step 1:** Let $m = min$ and $\mathbf{M} = max$ over the column, and write $\mathbf{R} = \mathbf{M} - m$ for the range. Assume $R > 0$ (if $R = 0$ the column is constant and carries no information; drop it or the formula divides by zero).
 
-**Step 2:** For every value, $m \leq  \mathbf{x} \leq  \mathbf{M}$. Subtract `m` throughout: $0 \leq  \mathbf{x} - m \leq  \mathbf{M} - m = \mathbf{R}$.
+**Step 2:** For every value, $m \leq  \mathbf{x} \leq  \mathbf{M}$. Subtract $m$ throughout: $0 \leq  \mathbf{x} - m \leq  \mathbf{M} - m = \mathbf{R}$.
 
-**Step 3:** Divide throughout by `R`, which is positive so the inequalities keep their direction: $0 \leq  (\mathbf{x} - m)/\mathbf{R} \leq  1$.
+**Step 3:** Divide throughout by $R$, which is positive so the inequalities keep their direction: $0 \leq  (\mathbf{x} - m)/\mathbf{R} \leq  1$.
 
 **Step 4:** The endpoints are attained: the smallest value maps to $(m - m)/\mathbf{R} = 0$ and the largest to $(\mathbf{M} - m)/\mathbf{R} = 1$. So the output uses the full interval.
 
@@ -163,7 +167,7 @@ x' = (x − min) / (max − min)
 
 **Worked example on $experience$.**
 
-**Step 1:** `min = 2`, `max = 9`, so $\mathbf{R} = 9 - 2 = 7$.
+**Step 1:** `min = 2`, $max = 9$, so $\mathbf{R} = 9 - 2 = 7$.
 
 **Step 2:** Apply $\mathbf{x}' = (\mathbf{x} - 2)/7$ to each value:
 
@@ -178,7 +182,7 @@ x' = (x − min) / (max − min)
 | 7 | 5 | 5/7 ≈ 0.7143 |
 | 9 | 7 | 7/7 = 1.0000 |
 
-**Step 3: On `salary`.** `min = 46`, `max = 74`, `R = 28`. Values become `0`, $4/28 = 1/7 \approx  0.1429$, `0.1429`, $12/28 = 3/7 \approx  0.4286$, $16/28 = 4/7 \approx  0.5714$, $24/28 = 6/7 \approx  0.8571$, `0.8571`, $28/28 = 1$.
+**Step 3: On `salary`.** `min = 46`, $max = 74$, $R = 28$. Values become `0`, $4/28 = 1/7 \approx  0.1429$, `0.1429`, $12/28 = 3/7 \approx  0.4286$, $16/28 = 4/7 \approx  0.5714$, $24/28 = 6/7 \approx  0.8571$, `0.8571`, $28/28 = 1$.
 
 **Which to use.** Standardization is the default: it is unbounded, so a single extreme outlier does not compress everything else, and it is what most models implicitly assume. Min-max is preferred when you need a guaranteed bounded range — image pixels scaled to `[0, 1]`, or inputs to a layer that saturates. Min-max is fragile in exactly one way worth remembering: **it is defined by the two most extreme points in the column**, so one erroneous value of 10,000 crushes every real value into a sliver near 0. When outliers are a concern, robust scaling — subtract the median, divide by the interquartile range — beats both.
 
@@ -186,13 +190,13 @@ x' = (x − min) / (max − min)
 
 **The problem with integer encoding.** Map Austin → 0, Boston → 1, Chicago → 2. A linear model computes $\mathbf{w} \cdot  \mathbf{x}$, so it will learn a single weight $w_{city}$ and predict $w_{city} \cdot  0$, $w_{city} \cdot  1$, $w_{city} \cdot  2$ for the three cities. You have forced the model to believe that Boston's effect is exactly halfway between Austin's and Chicago's, and that Chicago's is exactly twice Boston's. Those constraints are pure fiction introduced by the arbitrary alphabetical order in which you happened to assign the integers. Distance-based models suffer the same way: `|Austin − Chicago| = 2` but `|Austin − Boston| = 1`, so the encoding claims Austin is more similar to Boston than to Chicago.
 
-**The fix.** Replace one column holding `C` categories with `C` binary columns, exactly one of which is 1 per row. Formally, category `k` maps to the standard basis vector $e_k ∈ ℝ^\mathbf{C}$ from Part 1 — a vector of zeros with a single 1 in position `k`.
+**The fix.** Replace one column holding $\mathbf{C}$ categories with $\mathbf{C}$ binary columns, exactly one of which is 1 per row. Formally, category $k$ maps to the standard basis vector $e_k ∈ ℝ^\mathbf{C}$ from Part 1 — a vector of zeros with a single 1 in position $k$.
 
 **Derivation: why one-hot removes the false structure.**
 
 **Step 1:** Under one-hot the model has one weight per category, $w_{Austin}$, $w_{Boston}$, $w_{Chicago}$, rather than one weight for the whole column.
 
-**Step 2:** For a row in city `k`, the contribution to $\mathbf{w} \cdot  \mathbf{x}$ is $\sum _j w_j\cdot x_j = w_k\cdot 1 + (others)\cdot 0 = w_k$. Each category contributes its own weight and nothing else.
+**Step 2:** For a row in city $k$, the contribution to $\mathbf{w} \cdot  \mathbf{x}$ is $\sum _j w_j\cdot x_j = w_k\cdot 1 + (others)\cdot 0 = w_k$. Each category contributes its own weight and nothing else.
 
 **Step 3:** Those weights are free to take any values independently. No arithmetic relationship among them is imposed, so no false ordering or spacing exists.
 
@@ -217,7 +221,7 @@ x' = (x − min) / (max − min)
 
 **Step 3: Check the row sums.** Every row sums to exactly 1 — that is what "one-hot" means. Column sums are `3, 3, 2`, matching the counts of Austin, Boston, and Chicago in the table ✓ (and totalling 8, the number of rows ✓).
 
-**Step 4: Note the redundancy.** Because the row sums are always 1, any one column is determined by the other two: `city_Chicago = 1 − city_Austin − city_Boston`. The three columns are linearly dependent, and if the model also has an intercept term, the design matrix is singular — the "dummy variable trap." For linear regression with an intercept you therefore **drop one column** ($drop_{first}=True$), leaving $\mathbf{C} - 1$ columns with the dropped category absorbed into the intercept as the reference level. For regularized models, trees, and neural networks, keeping all `C` is fine and usually preferred, since the redundancy is harmless and the encoding stays symmetric.
+**Step 4: Note the redundancy.** Because the row sums are always 1, any one column is determined by the other two: `city_Chicago = 1 − city_Austin − city_Boston`. The three columns are linearly dependent, and if the model also has an intercept term, the design matrix is singular — the "dummy variable trap." For linear regression with an intercept you therefore **drop one column** ($drop_{first}=True$), leaving $\mathbf{C} - 1$ columns with the dropped category absorbed into the intercept as the reference level. For regularized models, trees, and neural networks, keeping all $\mathbf{C}$ is fine and usually preferred, since the redundancy is harmless and the encoding stays symmetric.
 
 **Step 5: Know the failure mode.** One-hot encoding a column with 50,000 distinct values (user IDs, product SKUs, ZIP codes) produces 50,000 mostly-zero columns. That is **high cardinality**, and the alternatives are target encoding (replace each category with the mean label for that category, computed on training folds only), hashing, grouping rare categories into an `"other"` bucket, or — the modern answer — a learned **embedding**, a dense low-dimensional vector per category trained along with the model. Embeddings are covered extensively in Part 6 (Large Language Models), and reappear in Part 8's treatment of recommendation systems.
 
@@ -502,7 +506,8 @@ print("\nfinal design matrix shape:", X.shape)
 
 Output:
 
-```
+
+$$
 experience: mu=5.0, sigma=2.0
 salary:     mu=60.0, sigma=10.0
 experience_z: [-1.5 -0.5 -0.5 -0.5  0.   0.   1.   2. ]
@@ -512,12 +517,12 @@ experience minmax: [0.     0.2857 0.2857 0.2857 0.4286 0.4286 0.7143 1.    ]
 
 bonus fill value: 14.0
 bonus filled:    [ 5.  8. 14. 10. 14. 15. 20. 26.]
-bonus_missing:   [0. 0. 1. 0. 1. 0. 0. 0.]
+bonus_{missing}:   [0. 0. 1. 0. 1. 0. 0. 0.]
 variance before imputing: 52.3333  (over 6 values)
 variance after  imputing: 39.2500  (over 8)
 shrink factor: 0.7500   predicted k/n = 6/8 = 0.7500
 
-city_Austin  city_Boston  city_Chicago
+city_{Austin}  city_{Boston}  city_{Chicago}
 [[1. 0. 0.]
  [0. 1. 0.]
  [1. 0. 0.]
@@ -531,7 +536,8 @@ row sums (must all be 1):      [1. 1. 1. 1. 1. 1. 1. 1.]
 unseen 'Denver' -> [[0. 0. 0.]]
 
 final design matrix shape: (8, 7)
-```
+$$
+
 
 Every number matches the hand computation: $\mu  = 5, \sigma  = 2$ for experience, $\mu  = 60, \sigma  = 10$ for salary, the fill value 14, and the variance shrink factor of exactly $6/8 = 0.75$ predicted by the derivation.
 
@@ -612,7 +618,8 @@ print("test  column means (NOT 0 -- correct!):", X_test_p[:, :3].mean(axis=0).ro
 
 Key output:
 
-```
+
+$$
 means_ : [ 5. 60.]
 scale_ : [ 2. 10.]
 [[-1.5 -1.4]
@@ -629,7 +636,8 @@ pandas .std(ddof=0):    2.0
 
 mean fill  : [14.]
 median fill: [12.5]
-```
+$$
+
 
 $scaler.mean_$ and $scaler.scale_$ are the hand-computed $\mu  = 5, 60$ and $\sigma  = 2, 10$; the transformed matrix is the z-score table from The Math, column for column. `SimpleImputer` reproduces the fill values 14 and 12.5.
 
@@ -644,7 +652,7 @@ Two habits worth adopting from this code. First, **always use a `Pipeline`**: th
    **Step 2: Deviations.** $-4, -2, 0, 2, 4$. They sum to 0 ✓.
    **Step 3: Squared deviations.** `16, 4, 0, 4, 16`, summing to `40`.
    **Step 4: Variance and standard deviation.** $\sigma ² = 40/5 = 8$, so $\sigma  = \\sqrt {8}  = 2\\sqrt {2} $ ≈ **2.8284**.
-   **Step 5: z-scores.** Divide each deviation by 2.8284: $-4/2.8284$ = **−1.4142**, $-2/2.8284$ = **−0.7071**, `0/2.8284` = **0**, `0.7071`, `1.4142`. (Exactly $-\\sqrt {2} , -\\sqrt {2} /2, 0, \\sqrt {2} /2, \\sqrt {2} $.)
+   **Step 5: z-scores.** Divide each deviation by 2.8284: $-4/2.8284$ = **−1.4142**, $-2/2.8284$ = **−0.7071**, $0/2.8284$ = **0**, `0.7071`, `1.4142`. (Exactly $-\\sqrt {2} , -\\sqrt {2} /2, 0, \\sqrt {2} /2, \\sqrt {2} $.)
    **Step 6: Check the mean.** $(-1.4142 - 0.7071 + 0 + 0.7071 + 1.4142)/5 = 0/5$ = **0** ✓ — the symmetry makes them cancel in pairs.
    **Step 7: Check the standard deviation.** Squares: `2, 0.5, 0, 0.5, 2`, summing to `5`. Variance $= 5/5 = 1$, so $\sigma $ = **1** ✓.
    **(e) Step 8:** Use the *frozen* training constants: $\mathbf{z} = (30 - 14)/2.8284 = 16/2.8284$ = **5.657**. A z-score of 5.66 is a legitimate output — it correctly says "this value is wildly outside anything seen in training," which is useful information a downstream monitor should act on. Recomputing $\mu $ and $\sigma $ to include it would (i) change the meaning of every previously produced z-score, so the model's learned weights would no longer correspond to the same feature; (ii) leak information from prediction-time data into the transform; and (iii) be impossible in production anyway, where predictions arrive one row at a time and there is no batch to compute statistics over.
@@ -659,7 +667,7 @@ Two habits worth adopting from this code. First, **always use a `Pipeline`**: th
    (d) **Nominal categorical, low cardinality.** Plain one-hot, four columns. Drop one only if you are fitting an unregularized linear model with an intercept.
    (e) **Ordinal categorical**, but so commonly treated as numerical that both are defensible. Treating it as a number assumes the 1→2 gap equals the 4→5 gap, which is empirically false for star ratings (they cluster at 1 and 5). One-hot is the safer choice; it costs four extra columns and lets the model learn the real shape.
    (f) **Nominal categorical, extreme cardinality — do not one-hot.** Two million columns is a non-starter. Either drop it (an ID with no repeats carries no generalizable signal and is a pure memorization hazard) or, if users recur and you want per-user personalization, use a learned embedding, which is exactly how recommender systems work.
-   (g) **Numerical-looking but cyclic**, and the trap is that raw integers put hour 23 and hour 0 at distance 23 when they are one hour apart. Encode as two features, `sin(2πh/24)` and `cos(2πh/24)`, which places consecutive hours adjacent on a circle. Alternatively bucket into `night/morning/afternoon/evening` and one-hot.
+   (g) **Numerical-looking but cyclic**, and the trap is that raw integers put hour 23 and hour 0 at distance 23 when they are one hour apart. Encode as two features, $\sin (2\pi h/24)$ and $\cos (2\pi h/24)$, which places consecutive hours adjacent on a circle. Alternatively bucket into $night/morning/afternoon/evening$ and one-hot.
 
 3. **Diagnose the split.** Each team reports a problem. Name the cause and the fix.
    (a) Predicting equipment failure from sensor logs, random 80/20 split, validation AUC 0.97, production performance barely better than chance.
@@ -673,10 +681,10 @@ Two habits worth adopting from this code. First, **always use a `Pipeline`**: th
    (c) **The split is not random.** 12% on a balanced 10-class problem is barely above the 10% chance rate, while training is at 99% — the signature of a train and test set that contain different classes. Almost certainly the file was sorted by label and sliced positionally. **Fix:** shuffle before splitting, use a fixed seed, stratify, and verify by printing the class distribution of each split — a two-line check that would have caught this immediately.
    (d) **The validation set is too small**, so its score is dominated by sampling noise, and picking the per-run winner is selecting for luck. **Fix:** use k-fold cross-validation (Chapter 4) to average over several validation sets, enlarge the validation set, and fix the random seed so run-to-run variation reflects model differences rather than split differences. The deeper problem is that repeatedly choosing the validation winner overfits the validation set, which is why the test set must stay untouched.
 
-4. **Imputation arithmetic.** A column has values `[4, 8, NaN, 12, NaN, NaN, 16, 20]`. (a) What does mean imputation fill? (b) What does median imputation fill? (c) Compute the population variance before and after mean imputation and confirm the `k/n` shrink formula. (d) What does the missingness-indicator column look like, and give a concrete situation where it is more predictive than the imputed values themselves?
+4. **Imputation arithmetic.** A column has values `[4, 8, NaN, 12, NaN, NaN, 16, 20]`. (a) What does mean imputation fill? (b) What does median imputation fill? (c) Compute the population variance before and after mean imputation and confirm the $k/n$ shrink formula. (d) What does the missingness-indicator column look like, and give a concrete situation where it is more predictive than the imputed values themselves?
 
    **Answer.**
-   **Step 1: Observed values.** `4, 8, 12, 16, 20` — `k = 5` observed, `n = 8` total, 3 missing.
+   **Step 1: Observed values.** `4, 8, 12, 16, 20` — $k = 5$ observed, $n = 8$ total, 3 missing.
    **Step 2: (a) Mean.** $(4 + 8 + 12 + 16 + 20)/5 = 60/5$ = **12**.
    **Step 3: (b) Median.** Sorted: `4, 8, 12, 16, 20`. Odd count, so the middle value: **12**. (Mean and median coincide here because the observed values are perfectly symmetric.)
    **Step 4: (c) Variance before.** Deviations from 12: $-8, -4, 0, 4, 8$; squares `64, 16, 0, 16, 64` summing to `160`. $\sigma ² = 160/5$ = **32**, $\sigma  \approx  5.657$.
@@ -765,22 +773,24 @@ Two habits worth adopting from this code. First, **always use a `Pipeline`**: th
 
    Output:
 
-   ```
-   CORRECT  (fit on train only): mu = [ 4. 56.]  sigma = [1.     8.2462]
+   
+$$
+CORRECT  (fit on train only): mu = [ 4. 56.]  sigma = [1.     8.2462]
    LEAKY    (fit on train+test): mu = [ 5. 58.]  sigma = [2.     8.4853]
    train col means (should be ~0): [0. 0.]
    test  col means (should NOT be 0): [4.     0.8489]
    features: ['num0', 'num1', 'cat0_Austin', 'cat0_Boston', 'cat0_Chicago']
-   ```
+$$
+
 
    **What to read from this.** The correct fit gives $\mu  = [4, 56]$: experience $(2+4+4+4+5+5)/6 = 24/6 = 4$ and salary $(46+50+50+58+62+70)/6 = 336/6 = 56$, computed from the six training rows only. The leaky fit gives $\mu  = [5, 58]$ — different numbers, because the test rows influenced them ($(24+7+9)/8 = 40/8 = 5$). The test rows then come out with column means of `4.0` and `0.85` rather than `0`, which is exactly right: unseen data has no reason to be centered, and if it were, that would be the symptom of the bug. Two further details the code handles deliberately: the `Denver` test row hits a category the encoder never saw and produces an all-zero one-hot block rather than crashing or shifting columns, and the `NaN` in the test row is filled with the *training* mean (56.0), never a test-set statistic.
 
 ## Key Takeaways
 
-- Every model consumes an $n \times  d$ numeric matrix `X` plus a label vector `y`. Preprocessing is the work of getting real data into that shape without cheating.
+- Every model consumes an $n \times  d$ numeric matrix $\mathbf{X}$ plus a label vector $\mathbf{y}$. Preprocessing is the work of getting real data into that shape without cheating.
 - **Categorical features** must be encoded. Nominal → **one-hot** (one binary column per category, row sums always 1), because integer encoding invents a false ordering and false distances. Ordinal → integer encoding is legitimate. High cardinality → bucketing, target encoding, or a learned embedding, never 50,000 one-hot columns.
 - **Missing values** need a decision, and the first step is finding out *why* they are missing. Mean/median/mode imputation is the default; always consider adding a **missingness-indicator column**, because whether a value was recorded is often predictive on its own.
-- Mean imputation preserves the mean exactly but multiplies the variance by `k/n` (observed count over total). With 6 of 8 observed the variance shrinks by 25%; with 5 of 8, by 37.5%.
+- Mean imputation preserves the mean exactly but multiplies the variance by $k/n$ (observed count over total). With 6 of 8 observed the variance shrinks by 25%; with 5 of 8, by 37.5%.
 - **Standardization** $\mathbf{z} = (\mathbf{x} - \mu )/\sigma $ gives mean 0 and standard deviation 1 and is the default scaler. **Min-max** $(\mathbf{x} - min)/(max - min)$ gives a guaranteed `[0, 1]` range but is defined by the two most extreme values, so one outlier ruins it. Neither changes the *shape* of a distribution.
 - Worked numbers to hold onto: $experience = [2,4,4,4,5,5,7,9]$ has $\mu  = 5$, $\sigma  = 2$, and z-scores $[-1.5, -0.5, -0.5, -0.5, 0, 0, 1, 2]$; $salary = [46,50,50,58,62,70,70,74]$ has $\mu  = 60$, $\sigma  = 10$.
 - Scaling is **required** for distance-based models (k-NN, k-means, SVM), for regularized linear models, and for anything trained by gradient descent. It is **irrelevant** for decision trees and their ensembles, which only compare features to thresholds.
@@ -792,7 +802,7 @@ Two habits worth adopting from this code. First, **always use a `Pipeline`**: th
 ## Further Reading
 
 - **Aurélien Géron, *Hands-On Machine Learning*, Chapter 2 ("End-to-End Machine Learning Project")** — the single best practical walkthrough of this chapter's material on a real dataset, including stratified sampling, custom transformers, and `Pipeline`/`ColumnTransformer` in depth.
-- **The scikit-learn User Guide, sections 6.3 (Preprocessing) and 3.1 (Cross-validation)** — the authoritative reference for every transformer named here, with the exact conventions (`ddof=0`, $handle_{unknown}$, $drop='first'$) that cause cross-tool discrepancies.
+- **The scikit-learn User Guide, sections 6.3 (Preprocessing) and 3.1 (Cross-validation)** — the authoritative reference for every transformer named here, with the exact conventions ($ddof=0$, $handle_{unknown}$, $drop='first'$) that cause cross-tool discrepancies.
 - **Shachar Kaufman et al., "Leakage in Data Mining: Formulation, Detection, and Avoidance" (KDD 2011)** — the paper that named the problem, with case studies of leaked competition datasets. Readable and unsettling; the best cure for optimism about a suspiciously high score.
 - **Max Kuhn and Kjell Johnson, *Feature Engineering and Selection*** (free online) — book-length treatment of encodings, transformations, and missing data, with clear guidance on when each technique helps and when it does not.
 - **Roderick Little and Donald Rubin, *Statistical Analysis with Missing Data*** — the rigorous source for the missing-completely-at-random / missing-at-random / missing-not-at-random taxonomy that determines whether dropping rows is safe. Consult when imputation choices actually matter for a decision.

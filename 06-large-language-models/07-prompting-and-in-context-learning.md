@@ -4,7 +4,7 @@
 
 Every technique so far in Part 6 — pretraining (Chapter 2), the GPT architecture (Chapter 3), fine-tuning and PEFT (Chapter 5), RLHF (Chapter 6) — changes what a model *is*: its weights get updated, permanently, by gradient descent. This chapter is about a completely different lever: changing what a model *does* on a single call, without touching a single weight, purely by changing the text you put in front of it. That text is the **prompt**, and the fact that a large pretrained language model can perform a new task — one it was never explicitly trained to do — just by being shown instructions or a few examples in its input is called **in-context learning**.
 
-The simplest case is **zero-shot prompting**: describe the task in natural language and ask for the answer directly, e.g. `"Classify the sentiment of this review: 'I loved every minute of this film.'"` No examples are given; the model must infer what's wanted purely from the instruction and whatever it absorbed about the task during pretraining. **Few-shot prompting** adds a handful of worked examples before the actual query — `"Review: ... Sentiment: Positive\n\nReview: ... Sentiment: Negative\n\nReview: <new review>\nSentiment:"` — and the model, having just been shown the input/output pattern twice, extends the pattern to the new input. Nothing about the model's weights changed between the zero-shot and few-shot call; only the tokens fed into its context window changed, yet the few-shot version is often dramatically more reliable at picking the correct output format and label.
+The simplest case is **zero-shot prompting**: describe the task in natural language and ask for the answer directly, e.g. `"Classify the sentiment of this review: 'I loved every minute of this film.'"` No examples are given; the model must infer what's wanted purely from the instruction and whatever it absorbed about the task during pretraining. **Few-shot prompting** adds a handful of worked examples before the actual query — $"Review: \dots Sentiment: Positive\n\nReview: \dots Sentiment: Negative\n\nReview: <new review>\nSentiment:"$ — and the model, having just been shown the input/output pattern twice, extends the pattern to the new input. Nothing about the model's weights changed between the zero-shot and few-shot call; only the tokens fed into its context window changed, yet the few-shot version is often dramatically more reliable at picking the correct output format and label.
 
 Why does this work at all? A causal language model (Chapter 2) is trained to do exactly one thing: predict the next token given everything before it. During pretraining on a huge, diverse text corpus, "everything before it" sometimes looks like a worked example, a Q&A pair, a step-by-step solution, or an instruction followed by a response — the model has seen millions of such patterns and has learned, in its weights, a general capability to continue whatever structure appears in its context. Few-shot examples in a prompt do not teach the model anything new about the world; they narrow down, among all the things the model learned to do during pretraining, which specific pattern-continuation behavior to invoke right now. This is an intuitive account of *why* in-context learning works, not a formal learning-theory proof — the precise mechanism by which large-scale next-token pretraining gives rise to this capability is an active research question, and this chapter treats it as an empirically observed phenomenon rather than something derived from first principles, consistent with this book's applied-rigor scope.
 
@@ -18,9 +18,9 @@ Why does this work at all? A causal language model (Chapter 2) is trained to do 
 
 **Step 1b — zero-shot.** The context is $c_0 = instruction + query$. The model generates from $\mathbf{P}(response | c_0)$. There is no demonstration of the desired input/output mapping in the context — the model must rely entirely on whatever association between the instruction's wording and the task it acquired during pretraining.
 
-**Step 1c — few-shot (k-shot).** The context is $c_k = (x_1, y_1), (x_2, y_2), ..., (x_k, y_k), x_{query}$, where each $(x_i, y_i)$ is a worked input/output example in a fixed format, and $x_{query}$ is the new input in that same format with the output left blank. The model generates from $\mathbf{P}(response | c_k)$. Because $c_k$ contains `k` literal instances of the exact input format followed immediately by the exact output format, the model's next-token prediction after $x_{query}$ is conditioned on having just seen that pattern repeated `k` times — it strongly favors continuing the pattern (producing something in the same format as $y_1, ..., y_k$) over any other continuation, even before considering whether the label itself is correct.
+**Step 1c — few-shot (k-shot).** The context is $c_k = (x_1, y_1), (x_2, y_2), ..., (x_k, y_k), x_{query}$, where each $(x_i, y_i)$ is a worked input/output example in a fixed format, and $x_{query}$ is the new input in that same format with the output left blank. The model generates from $\mathbf{P}(response | c_k)$. Because $c_k$ contains $k$ literal instances of the exact input format followed immediately by the exact output format, the model's next-token prediction after $x_{query}$ is conditioned on having just seen that pattern repeated $k$ times — it strongly favors continuing the pattern (producing something in the same format as $y_1, ..., y_k$) over any other continuation, even before considering whether the label itself is correct.
 
-**Step 1d — what changes between zero-shot and few-shot, precisely.** Only the conditioning context `c`; the model's parameters, and therefore the function $\mathbf{P}(\cdot  | \cdot )$ itself, are identical in both cases. This is the defining property of in-context learning: task adaptation happens entirely inside the forward pass, via the context, with zero gradient updates and zero change to any stored weight — contrast this with fine-tuning (Chapter 5), where task adaptation happens by permanently changing the weights via gradient descent on a training set, and the adapted model behaves differently on *every future call*, prompt or no prompt.
+**Step 1d — what changes between zero-shot and few-shot, precisely.** Only the conditioning context $c$; the model's parameters, and therefore the function $\mathbf{P}(\cdot  | \cdot )$ itself, are identical in both cases. This is the defining property of in-context learning: task adaptation happens entirely inside the forward pass, via the context, with zero gradient updates and zero change to any stored weight — contrast this with fine-tuning (Chapter 5), where task adaptation happens by permanently changing the weights via gradient descent on a training set, and the adapted model behaves differently on *every future call*, prompt or no prompt.
 
 ### Step 2: Worked Example — Zero-Shot vs. Few-Shot on a Real Small Model
 
@@ -35,7 +35,7 @@ Sentiment:
 
 Running this through GPT-2 and taking its greedy continuation (verified in the Library Implementation section below) produces `" 'I'm so glad I"` — GPT-2 does not even attempt a sentiment label; it just continues the quoted-review pattern with more prose, because the zero-shot prompt gives it no demonstration of what a "Sentiment:" completion is supposed to look like.
 
-**Step 2c — the few-shot prompt (`k=2`).**
+**Step 2c — the few-shot prompt ($k=2$).**
 
 ```
 Review: 'I loved every minute of this film.'
@@ -48,7 +48,7 @@ Review: 'This movie was a total waste of time.'
 Sentiment:
 ```
 
-Running this through the identical model produces `" Negative"` as the greedy continuation — the correct label, in the correct format, immediately. Nothing about GPT-2's weights changed between Step 2b and Step 2c; the only difference is that the context in Step 2c contains two literal `Review: ... \nSentiment: <label>` pairs, which is enough for the model's next-token distribution after `Sentiment:` to concentrate on plausible sentiment words rather than continuing the review's prose.
+Running this through the identical model produces `" Negative"` as the greedy continuation — the correct label, in the correct format, immediately. Nothing about GPT-2's weights changed between Step 2b and Step 2c; the only difference is that the context in Step 2c contains two literal $Review: \dots \nSentiment: <label>$ pairs, which is enough for the model's next-token distribution after `Sentiment:` to concentrate on plausible sentiment words rather than continuing the review's prose.
 
 ### Step 3: Chain-of-Thought, Worked Before/After
 
@@ -61,10 +61,12 @@ A: The answer is
 
 **Step 3b — the chain-of-thought prompt (reasoning demonstrated, then the arithmetic left for the model to complete).**
 
-```
-Q: Roger has 5 tennis balls. He buys 2 more cans of tennis balls. Each can has 3 tennis balls. How many tennis balls does he have now?
-A: Roger started with 5 balls. 2 cans of 3 tennis balls each is 2 * 3 = 6 tennis balls. 5 + 6 =
-```
+
+$$
+\mathbf{Q}: Roger has 5 tennis balls. He buys 2 more cans of tennis balls. Each can has 3 tennis balls. How many tennis balls does he have now?
+\mathbf{A}: Roger started with 5 balls. 2 cans of 3 tennis balls each is 2 * 3 = 6 tennis balls. 5 + 6 =
+$$
+
 
 **Step 3c — running both through GPT-2 (greedy decoding, verified below).** The direct prompt (Step 3a) continues with `" 5. Roger has 5 tennis balls. He buys"` — GPT-2 confidently states an answer (`5`) that is simply wrong, with no arithmetic shown, and then starts hallucinating a restatement of the question. The chain-of-thought prompt (Step 3b) continues with `" 6 tennis balls. Roger bought 2 tennis balls."` — the model's very next tokens are conditioned on the string $"5 + 6 ="$ that the CoT prompt placed immediately before generation, so its first move is to try to complete that specific sum (getting `6`, which is itself still wrong — the correct sum is `11`).
 
@@ -72,7 +74,7 @@ A: Roger started with 5 balls. 2 cans of 3 tennis balls each is 2 * 3 = 6 tennis
 
 ### Step 4: The Token-Budget Cost Tradeoff — Prompting vs. Fine-Tuning
 
-**Step 4a — the cost that few-shot prompting pays on every single call.** A fine-tuned model (Chapter 5) bakes the task-specific behavior into its weights once, at training time; every inference call afterward pays no additional token cost for that adaptation. A few-shot-prompted model pays for its `k` demonstration examples *every single time it is called*, because the demonstrations are not stored anywhere — they must be retransmitted in the context on every request.
+**Step 4a — the cost that few-shot prompting pays on every single call.** A fine-tuned model (Chapter 5) bakes the task-specific behavior into its weights once, at training time; every inference call afterward pays no additional token cost for that adaptation. A few-shot-prompted model pays for its $k$ demonstration examples *every single time it is called*, because the demonstrations are not stored anywhere — they must be retransmitted in the context on every request.
 
 **Step 4b — worked example, using GPT-2's actual tokenizer (Chapter 1).** Tokenizing the two prompts from Step 2 with GPT-2's tokenizer (verified in code below): the zero-shot prompt is **16 tokens**; the two-shot prompt is **53 tokens** — an overhead of **37 tokens per request** purely for the demonstrations ($53 - 16 = 37$). At a hypothetical (illustrative, not any specific real vendor's) input price of $0.002 per 1,000 tokens, that overhead is negligible per call ($37/1000 \times  $0.002 \approx  $0.000074$) but compounds directly with volume: across 1,000,000 requests, the few-shot overhead alone is $37 \times  1,000,000 = 37,000,000$ extra input tokens, costing an extra $37,000,000/1,000 \times  $0.002 = $74.00$ — money spent solely on re-explaining the task on every call, which a one-time fine-tuning or LoRA run (Chapter 5) would have avoided after its initial (fixed, one-time) training cost.
 
@@ -176,7 +178,8 @@ print(f"few-shot overhead:     {fs_tokens - zs_tokens} tokens per request")
 
 Output:
 
-```
+
+$$
 === zero-shot prompt ===
 Review: 'This movie was a total waste of time.'
 Sentiment:
@@ -194,7 +197,8 @@ Sentiment:
 zero-shot token count: 16
 few-shot token count:  53
 few-shot overhead:     37 tokens per request
-```
+$$
+
 
 This exactly reproduces the token counts used in Step 4b's cost tradeoff (16, 53, and an overhead of 37 tokens per request).
 
@@ -245,12 +249,14 @@ print("CoT completion:   ", repr(complete(cot_prompt, max_new_tokens=10)))
 
 Output:
 
-```
+
+$$
 zero-shot completion: " 'I'm so glad I"
 few-shot completion:  ' Negative\n\nReview: '
 direct completion: ' 5. Roger has 5 tennis balls. He buys'
 CoT completion:    ' 6 tennis balls. Roger bought 2 tennis balls.'
-```
+$$
+
 
 These are the exact completions quoted in Steps 2c, 2b, 3c: the few-shot prompt immediately produces the correct label `Negative` (then trails off into starting a new "Review:" block, which is expected — nothing stops greedy decoding at the label, since GPT-2 was not trained with an explicit stop condition for this task format); the zero-shot prompt does not attempt a label at all; the CoT prompt's first tokens complete the specific sum placed just before generation, while the direct prompt's first token is an unsupported guess.
 
@@ -259,14 +265,14 @@ These are the exact completions quoted in Steps 2c, 2b, 3c: the few-shot prompt 
 1. **Predict the effect of a chain-of-thought prompt.** For the question `"A bakery made 48 muffins. They packed them into boxes of 6 muffins each, then sold 3 of the boxes. How many muffins are left unsold?"`, write (a) a direct prompt asking for the answer immediately, and (b) a chain-of-thought prompt that walks through the division and subtraction before asking for the final number. Predict, before running either, which prompt structure conditions the model's final-answer token on more of the necessary intermediate arithmetic.
    **Answer:** (a) Direct: `"Q: A bakery made 48 muffins... How many muffins are left unsold?\nA: The answer is"`. (b) CoT: $"\mathbf{Q}: ...\nA: The bakery made 48 muffins, packed into boxes of 6, giving 48 / 6 = 8 boxes. They sold 3 boxes, leaving 8 - 3 = 5 boxes. 5 boxes of 6 muffins each is 5 * 6 ="$. Prediction: prompt (b) conditions the model's very next tokens on the already-computed intermediate values `8` and `5`, so the only remaining computation the model must perform is the single multiplication $5 * 6$, whereas prompt (a) requires the model to implicitly perform the division, subtraction, *and* multiplication correctly in one step to produce a bare final number — (b) decomposes the problem into a strictly easier next-token prediction, by the same mechanism worked through in Step 3 of the Math section, independent of whether any specific model gets the final arithmetic right.
 
-2. **Zero-shot vs. few-shot, applied.** A team wants a model to output structured JSON (`{"category": "...", "urgency": "low"|"medium"|"high"}`) for incoming support tickets, using only prompting (no fine-tuning). Explain why a zero-shot prompt asking "output the category and urgency as JSON" is likely to be less reliable than a few-shot prompt showing 2-3 complete ticket-to-JSON examples, in terms of what the model is conditioning on in each case.
-   **Answer:** A zero-shot prompt gives the model only a natural-language *description* of the desired JSON shape; the model must infer the exact key names, value formatting (quotes, casing of `"low"/"medium"/"high"`), and overall structure purely from how it interpreted that description, which leaves room for it to invent slightly different field names or formatting on different calls. A few-shot prompt with 2-3 complete examples shows the *literal* target string exactly as it should appear, so the model's next-token predictions for a new ticket are conditioned on having just seen the exact keys, quote style, and value vocabulary reproduced twice — per Step 1c's mechanism, it strongly favors reproducing that same literal structure, which is far more reliable for a strict downstream JSON parser than working from a natural-language description alone.
+2. **Zero-shot vs. few-shot, applied.** A team wants a model to output structured JSON (${"category": "\dots", "urgency": "low"|"medium"|"high"}$) for incoming support tickets, using only prompting (no fine-tuning). Explain why a zero-shot prompt asking "output the category and urgency as JSON" is likely to be less reliable than a few-shot prompt showing 2-3 complete ticket-to-JSON examples, in terms of what the model is conditioning on in each case.
+   **Answer:** A zero-shot prompt gives the model only a natural-language *description* of the desired JSON shape; the model must infer the exact key names, value formatting (quotes, casing of $"low"/"medium"/"high"$), and overall structure purely from how it interpreted that description, which leaves room for it to invent slightly different field names or formatting on different calls. A few-shot prompt with 2-3 complete examples shows the *literal* target string exactly as it should appear, so the model's next-token predictions for a new ticket are conditioned on having just seen the exact keys, quote style, and value vocabulary reproduced twice — per Step 1c's mechanism, it strongly favors reproducing that same literal structure, which is far more reliable for a strict downstream JSON parser than working from a natural-language description alone.
 
 3. **Token-budget tradeoff, applied.** A company's few-shot prompt for a classification task uses 5 examples and costs 220 tokens of overhead per request (over the zero-shot version). The task is called 50,000 times per day. Using an illustrative input price of $0.002 per 1,000 tokens, compute the extra daily and annual (365-day) cost attributable purely to the few-shot overhead, and state one condition under which fine-tuning to eliminate this overhead would clearly pay for itself.
    **Answer:** Daily extra tokens: $220 \times  50,000 = 11,000,000$ tokens. Daily extra cost: $11,000,000 / 1,000 \times  $0.002 = $22.00$. Annual extra cost: $$22.00 \times  365 = $8,030.00$. Fine-tuning (or LoRA, Chapter 5) to bake in the task and drop the 5 examples would clearly pay for itself once its one-time training cost (plus any added serving cost for a custom model) is below this recurring $8,030/year figure — which is the case whenever request volume is high and stable enough, exactly the condition named in Step 4c.
 
 4. **Coding exercise.** Using this chapter's $format_{few}_shot_{prompt}$ and $count_{tokens}$ functions, build a 3-shot prompt (add one more example of your choosing to the `examples` list from the From-Scratch Implementation) for the same query, and report its token count and the marginal token cost of the third example (the difference versus the 2-shot version's 53 tokens).
-   **Answer:** Adding a third example, e.g. `{"input": "A forgettable, mediocre film.", "output": "Negative"}`, and calling $format_{few}_shot_{prompt}(examples_{with}_3, query)$ then $count_{tokens}(...)$ gives a 3-shot prompt of **70 tokens** (verified by running the code: the added block `"Review: 'A forgettable, mediocre film.'\nSentiment: Negative\n\n"` contributes $70 - 53 = 17$ marginal tokens) — each additional demonstration adds a roughly constant per-example token cost, confirming Step 4's claim that few-shot overhead grows directly with `k`, the number of shots, and must be paid again on every single request.
+   **Answer:** Adding a third example, e.g. `{"input": "A forgettable, mediocre film.", "output": "Negative"}`, and calling $format_{few}_shot_{prompt}(examples_{with}_3, query)$ then $count_{tokens}(...)$ gives a 3-shot prompt of **70 tokens** (verified by running the code: the added block `"Review: 'A forgettable, mediocre film.'\nSentiment: Negative\n\n"` contributes $70 - 53 = 17$ marginal tokens) — each additional demonstration adds a roughly constant per-example token cost, confirming Step 4's claim that few-shot overhead grows directly with $k$, the number of shots, and must be paid again on every single request.
 
 ## Key Takeaways
 

@@ -30,7 +30,7 @@ This chapter's "math" is the template applied three times, not a new derivation 
 
 **Step 3: Model choice.** Given the sub-100ms constraint from Step 1, this is architecturally another instance of **retrieval-then-ranking** ([Chapter 3](03-ranking-and-search-systems.md)), compressed to fit an even tighter budget: a **trie or prefix index** does retrieval — an O(prefix length) lookup returning every historical query starting with the typed prefix, which is far cheaper than any learned retrieval step — and a lightweight **ranking** pass (often just historical frequency, blended with the user's own recent search history and a personalization term) orders that short candidate list; there is typically no budget left for a heavy cross-encoder ranking stage per keystroke the way Case Study 1's feed ranker has, which is the direct, load-bearing consequence of Step 1's tighter latency number.
 
-**Step 4: Evaluation metrics.** *Offline:* **NDCG** again ([Chapter 3](03-ranking-and-search-systems.md)), evaluated against held-out query logs — given a user typed prefix `p` and eventually issued full query `q`, was `q` ranked highly among the suggestions shown for `p`? Mean Reciprocal Rank (the position of the one correct completion, averaged over many prefixes) is also a natural fit here specifically because there is usually exactly one "correct" completion per historical example, unlike the graded, multi-relevant-item feed-ranking setting. *Online:* suggestion-click-through rate, and — the more important number — whether the overall time-to-successful-search improves, since a candidate should recognize that a high click rate on suggestions could simply mean the box is doing part of the user's job for them without saving any real time if the suggestions themselves are low quality.
+**Step 4: Evaluation metrics.** *Offline:* **NDCG** again ([Chapter 3](03-ranking-and-search-systems.md)), evaluated against held-out query logs — given a user typed prefix $p$ and eventually issued full query $q$, was $q$ ranked highly among the suggestions shown for $p$? Mean Reciprocal Rank (the position of the one correct completion, averaged over many prefixes) is also a natural fit here specifically because there is usually exactly one "correct" completion per historical example, unlike the graded, multi-relevant-item feed-ranking setting. *Online:* suggestion-click-through rate, and — the more important number — whether the overall time-to-successful-search improves, since a candidate should recognize that a high click rate on suggestions could simply mean the box is doing part of the user's job for them without saving any real time if the suggestions themselves are low quality.
 
 **Step 5: Serving and monitoring.** The trie/prefix index is typically precomputed in a batch job and refreshed periodically (query popularity shifts slowly for most queries, but must react quickly to breaking-news-style spikes — a genuine tension worth naming). Given the volume, this endpoint is usually served from an in-memory, heavily cached layer rather than hitting a database or a model per keystroke. *Monitor* for **trending-query lag** (a real-world event making a previously rare query suddenly common, which a stale index misses) and for **query safety** — autocomplete has historically been a well-known vector for surfacing offensive or harmful completions, which is precisely why a production system layers a content filter (a smaller instance of Case Study 3's problem) on top of the frequency-based ranking before anything is shown to a user.
 
@@ -110,7 +110,7 @@ This chapter is a synthesis of techniques this book has already derived and impl
 
 **Case Study 1 (news feed ranking)** proposes a pairwise-loss ranker exactly as derived in [Chapter 3](03-ranking-and-search-systems.md)'s $pairwise_{rank}_loss$ function. Recapping its verified output on the two-document worked example from that chapter: a correct-order pair ($s_i=1.5, s_j=0.5$) gives $P_{ij}=0.7311, loss=0.3133$, while a backwards-order pair ($s_i=0.5, s_j=1.5$) gives $P_{ij}=0.2689, loss=1.3133$ — the same `dcg`/`ndcg` functions from that chapter ($DCG=6.1487, IDCG=6.3235, NDCG=0.9724$ on its worked 5-item list) are the offline metric this case study's Step 4 calls for directly.
 
-**Case Study 2 (search autocomplete)** proposes a prefix/trie structure over subword-tokenized queries, drawing on [Tokenization](../06-large-language-models/01-tokenization.md)'s $train_{bpe}$/$bpe_{encode}$ functions. Recapping its verified output: trained on the toy corpus `{"low": 5, "lower": 2, "newest": 6, "widest": 3}`, BPE learns the merges `[('e','s'), ('es','t'), ('est','</w>'), ('l','o')]` and correctly encodes even an unseen word, `lowest`, as `['lo', 'w', 'est</w>']` — the exact mechanism a subword-aware autocomplete index needs to handle a query prefix it has never seen as a complete word.
+**Case Study 2 (search autocomplete)** proposes a prefix/trie structure over subword-tokenized queries, drawing on [Tokenization](../06-large-language-models/01-tokenization.md)'s $train_{bpe}$/$bpe_{encode}$ functions. Recapping its verified output: trained on the toy corpus `{"low": 5, "lower": 2, "newest": 6, "widest": 3}`, BPE learns the merges $[('e','s'), ('es','t'), ('est','</\mathbf{w}>'), ('l','o')]$ and correctly encodes even an unseen word, `lowest`, as $['lo', '\mathbf{w}', 'est</\mathbf{w}>']$ — the exact mechanism a subword-aware autocomplete index needs to handle a query prefix it has never seen as a complete word.
 
 ```python
 # Recap only -- this exact function is defined and verified in
@@ -139,10 +139,12 @@ print("verified prior output: lowest -> ['lo', 'w', 'est</w>']")
 
 Output:
 
-```
-Case Study 2 depends on bpe_encode from 06-large-language-models/01-tokenization.md
-verified prior output: lowest -> ['lo', 'w', 'est</w>']
-```
+
+$$
+Case Study 2 depends on bpe_{encode} from 06-large-language-models/01-tokenization.md
+verified prior output: lowest -> ['lo', '\mathbf{w}', 'est</\mathbf{w}>']
+$$
+
 
 **Case Study 3 (content moderation)** proposes exactly [Chapter 1](01-ml-system-design-fundamentals.md)'s hybrid rule-plus-logistic-regression spam filter, generalized from "spam" to "policy-violating," and [Logistic Regression](../03-classical-ml/02-logistic-regression.md)'s from-scratch gradient-descent fit for the underlying classifier. Recapping its verified output on that chapter's two-Gaussian-blob toy dataset: training accuracy `0.9500`, final binary cross-entropy loss `0.1272`, and decision boundary $x2 = -1.0619 * x1 + 6.1147$ — the same numerically stable $\text{sigmoid} $ and gradient-descent loop this case study's Step 3 model is built from.
 
@@ -150,7 +152,7 @@ verified prior output: lowest -> ['lo', 'w', 'est</w>']
 
 Per the same synthesis principle, this section points to the library implementations already written for the model each case study proposes, rather than duplicating them.
 
-**Case Study 1** reuses [Chapter 3](03-ranking-and-search-systems.md)'s `xgboost` `rank:pairwise` example almost unchanged (a real production feed ranker is far more often a gradient-boosted tree or a neural ranker than logistic regression, precisely because ranking quality benefits from modeling feature interactions) — that chapter's verified run reached `NDCG = 1.0` on its 5-document toy query after 20 boosting rounds, with $set_{group}$ marking which documents share a query exactly as a feed ranker's query is "this one user's current session."
+**Case Study 1** reuses [Chapter 3](03-ranking-and-search-systems.md)'s `xgboost` `rank:pairwise` example almost unchanged (a real production feed ranker is far more often a gradient-boosted tree or a neural ranker than logistic regression, precisely because ranking quality benefits from modeling feature interactions) — that chapter's verified run reached $NDCG = 1.0$ on its 5-document toy query after 20 boosting rounds, with $set_{group}$ marking which documents share a query exactly as a feed ranker's query is "this one user's current session."
 
 **Case Study 2** has no single dominant "library" the way the other two do — production autocomplete systems are more often built on custom-engineered trie/FST (finite-state transducer) data structures than a generic ML library, since the problem is closer to fast structured lookup than model inference; where a fine-tuned text encoder is used, it draws on [Fine-Tuning and PEFT](../06-large-language-models/05-fine-tuning-and-peft.md) rather than a new implementation defined here.
 
@@ -174,9 +176,11 @@ print("Case Study 3 reuses TfidfVectorizer + LogisticRegression from Chapter 1's
 
 Output:
 
-```
+
+$$
 Case Study 3 reuses TfidfVectorizer + LogisticRegression from Chapter 1's Library Implementation.
-```
+$$
+
 
 ## Exercises
 
@@ -223,12 +227,14 @@ Case Study 3 reuses TfidfVectorizer + LogisticRegression from Chapter 1's Librar
 
    Output:
 
-   ```
-   DCG  = 3.7541423768611586
+   
+$$
+DCG  = 3.7541423768611586
    ideal order = [3, 2, 1, 0]
    IDCG = 4.7618595071429155
    NDCG = 0.7883773914853737
-   ```
+$$
+
 
    $NDCG \approx  0.7884$, well below `1.0`, correctly flags this as a suboptimal ranking: the ideal order would show the relevance-3 post first, not second, and the relevance-0 post is buried in the middle rather than last, both of which cost real DCG since [Chapter 3](03-ranking-and-search-systems.md)'s discount $1/log2(position+1)$ penalizes a high-relevance item for appearing later. This is exactly the metric this case study's Step 4 calls for, applied to a slightly different (and less ideal) hypothetical ranking than the fully worked example in [Chapter 3](03-ranking-and-search-systems.md).
 

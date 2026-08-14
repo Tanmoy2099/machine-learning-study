@@ -12,7 +12,7 @@ A model pretrained on next-token prediction (Chapter 2 of this part) has learned
 
 **Step 1a — Stage 1: Supervised Fine-Tuning (SFT).** Starting from a pretrained base model, SFT continues training (ordinary cross-entropy loss, exactly as in Chapter 2) on a curated dataset of high-quality prompt-response pairs, written or selected specifically to demonstrate the *style* of a good assistant response (helpful, appropriately formatted, on-topic). This is the fine-tuning method from the previous chapter, applied specifically to instruction-following data; it gets the model much closer to "assistant-like" behavior, but SFT alone still just imitates the specific demonstrations it saw — it has no signal about *which* of two plausible responses is *better*, only examples of *acceptable* ones.
 
-**Step 1b — Stage 2: Reward Model Training.** Human annotators are shown a prompt and two (or more) candidate responses from the SFT model, and asked which they prefer. This produces a dataset of $(prompt, chosen_{response}, rejected_{response})$ triples — comparisons, not absolute scores (comparisons are far easier and more consistent for humans to produce than absolute quality ratings). A separate model, the **reward model**, is trained on this comparison data to output a scalar score `r(prompt, response)` such that `r(chosen) > r(rejected)` for as many comparisons as possible — derived in full in Step 2 below.
+**Step 1b — Stage 2: Reward Model Training.** Human annotators are shown a prompt and two (or more) candidate responses from the SFT model, and asked which they prefer. This produces a dataset of $(prompt, chosen_{response}, rejected_{response})$ triples — comparisons, not absolute scores (comparisons are far easier and more consistent for humans to produce than absolute quality ratings). A separate model, the **reward model**, is trained on this comparison data to output a scalar score $r(prompt, response)$ such that $r(chosen) > r(rejected)$ for as many comparisons as possible — derived in full in Step 2 below.
 
 **Step 1c — Stage 3: RL Policy Optimization.** The SFT model (now called the **policy**) is further updated so that, for prompts sampled from a distribution, it produces responses the reward model scores highly — treating text generation as a sequential decision process and the reward model's score as the reward signal in a reinforcement-learning loop. Because directly maximizing a learned reward model's score without any restraint can find responses that game the reward model rather than genuinely improving quality (a well-known reinforcement-learning failure mode called **reward hacking**), this stage constrains the policy to stay close to the SFT model it started from — explained conceptually in Step 3.
 
@@ -30,19 +30,23 @@ flowchart LR
 
 **Step 2b — the Bradley-Terry preference model.** The standard approach (used in the InstructGPT/ChatGPT RLHF recipe) models the *probability* that a human prefers $y_{chosen}$ over $y_{rejected}$ as a function of the *difference* in their reward scores, using the **Bradley-Terry model** of pairwise comparisons (a named, empirically-motivated statistical model for ranking data from pairwise comparisons, not derived here — see Further Reading):
 
-```
-P(y_chosen preferred over y_rejected) = sigmoid(r_theta(y_chosen) - r_theta(y_rejected))
-```
+
+$$
+\mathbf{P}(y_{chosen} preferred over y_{rejected}) = \text{sigmoid} (r_{theta}(y_{chosen}) - r_{theta}(y_{rejected}))
+$$
+
 
 Larger score differences push this probability toward `1` (near-certain preference); a difference of `0` gives probability `0.5` (a coin flip), matching the intuition that if the reward model currently scores two responses identically, it should currently be predicting the comparison as a toss-up.
 
 **Step 2c — the loss.** Training the reward model to make its predicted preference probability match the observed human choice (which is always "chosen was preferred," by construction of the dataset) is exactly binary cross-entropy with the true label fixed at `1`:
 
-```
-L = -log( sigmoid( r_theta(y_chosen) - r_theta(y_rejected) ) )
-```
 
-Minimizing `L` over the whole preference dataset pushes $r_{theta}(y_{chosen}) - r_{theta}(y_{rejected})$ to be as large (positive) as possible for every comparison — i.e., pushes the reward model to separate preferred from rejected responses by as wide a margin as the data supports.
+$$
+L = -\log ( \text{sigmoid} ( r_{theta}(y_{chosen}) - r_{theta}(y_{rejected}) ) )
+$$
+
+
+Minimizing $L$ over the whole preference dataset pushes $r_{theta}(y_{chosen}) - r_{theta}(y_{rejected})$ to be as large (positive) as possible for every comparison — i.e., pushes the reward model to separate preferred from rejected responses by as wide a margin as the data supports.
 
 **Step 2d — worked numeric example.** Suppose the reward model currently scores two candidate responses to some prompt as $r_{chosen} = 2.3$ and $r_{rejected} = 0.4$ (the human preferred the first response, hence the labeling).
 
@@ -62,7 +66,7 @@ This loss is small because the reward model already scores the chosen response s
 
 **Step 1:** convert logits to probabilities via softmax: $probs_{before} = \text{softmax} ([0.5, 0.2]) \approx  [0.574443, 0.425557]$.
 **Step 2:** the reward model scores the two completions $[1.0, -0.5]$ — the first is clearly better. Compute a baseline (the average reward, a standard variance-reduction device in policy-gradient methods) as $baseline = mean([1.0, -0.5]) = 0.25$, and each completion's **advantage** (how much better or worse than average) as $advantage = reward - baseline = [0.75, -0.75]$.
-**Step 3:** nudge each logit in the direction of its advantage, scaled by a step size `lr = 0.3`: $logits_{after} = logits + lr \times  advantage = [0.5 + 0.3\times 0.75, 0.2 + 0.3\times (-0.75)] = [0.725, -0.025]$.
+**Step 3:** nudge each logit in the direction of its advantage, scaled by a step size $lr = 0.3$: $logits_{after} = logits + lr \times  advantage = [0.5 + 0.3\times 0.75, 0.2 + 0.3\times (-0.75)] = [0.725, -0.025]$.
 **Step 4:** recompute probabilities: $probs_{after} = \text{softmax} ([0.725, -0.025]) \approx  [0.679179, 0.320821]$.
 
 The higher-reward completion's probability rose from `0.574443` to `0.679179` (a gain of $+0.104736$), and the lower-reward completion's probability fell by the same amount — the policy shifted probability mass toward the response the reward model scored higher, exactly PPO's intended qualitative effect, achieved here through a deliberately simplified update rule rather than PPO's actual clipped-surrogate-objective gradient (which additionally clips how large this nudge is allowed to be per update — the "proximal" restraint from Step 3a).
@@ -161,9 +165,10 @@ print(f"prob change (lower-reward completion):  {probs_after[1] - probs_before[1
 
 Output:
 
-```
+
+$$
 diff = 1.9
-P(chosen preferred) = sigmoid(diff) = 0.869892
+\mathbf{P}(chosen preferred) = \text{sigmoid} (diff) = 0.869892
 loss = 0.139387
 
 probs before update: [0.57444252 0.42555748]
@@ -171,7 +176,8 @@ advantage: [ 0.75 -0.75]
 probs after update:  [0.6791787 0.3208213]
 prob change (higher-reward completion): +0.104736
 prob change (lower-reward completion):  -0.104736
-```
+$$
+
 
 ## Library Implementation
 
@@ -215,11 +221,13 @@ print("accuracy:", result.metrics["accuracy"])
 
 Output:
 
-```
-train_loss: 0.6925677061080933
-mean_reward: -0.01007080078125
+
+$$
+train_{loss}: 0.6925677061080933
+mean_{reward}: -0.01007080078125
 accuracy: 0.5
-```
+$$
+
 
 The loss ($\approx 0.693 = ln(2)$) and `accuracy: 0.5` are exactly what is expected from a single gradient step on two examples starting from a randomly-initialized scalar reward head (`score.weight` was reported as newly initialized when loading $sshleifer/tiny-gpt2$ for sequence classification) — the model has not yet learned to separate chosen from rejected, matching the untrained-baseline $\text{sigmoid} (0)=0.5$ case worked in Step 2b.
 
@@ -260,11 +268,13 @@ print("logps/rejected:", result.metrics["logps/rejected"])
 
 Output:
 
-```
-train_loss: 0.6931471824645996
+
+$$
+train_{loss}: 0.6931471824645996
 logps/chosen: -59.5753173828125
 logps/rejected: -70.38050842285156
-```
+$$
+
 
 `DPOTrainer` internally computes the sequence log-probabilities of the chosen and rejected responses under the current policy ($logps/chosen$, $logps/rejected$ above) and the reference (SFT) model, then applies exactly the kind of preference loss derived conceptually in Step 4 — no separate reward-model training run or RL rollout loop was needed to produce this training step, unlike the `RewardTrainer`+PPO route.
 
@@ -300,7 +310,7 @@ logps/rejected: -70.38050842285156
        loss, p, diff = pairwise_preference_loss(k * 2.0, k * 0.0)
        print(f"k={k}: diff={diff}, p={p:.6f}, loss={loss:.6f}")
    ```
-   Running this gives $k=1: diff=2.0, p=0.880797, loss=0.126928$; $k=2: diff=4.0, p=0.982014, loss=0.018150$; $k=5: diff=10.0, p=0.999955, loss=0.0000454$; $k=10: diff=20.0, p\approx 1.0 (to float precision), loss\approx 2.06e-9$. As the score gap widens (larger `k`), the predicted preference probability approaches `1` and the loss shrinks toward `0` — confirming that the loss keeps rewarding the reward model for pushing chosen/rejected scores further apart, with ever-diminishing marginal loss reduction (the same diminishing-returns shape seen with the sigmoid saturating), which is exactly why reward models trained on this loss tend to produce well-separated, confident scores rather than stopping at "just barely correct."
+   Running this gives $k=1: diff=2.0, p=0.880797, loss=0.126928$; $k=2: diff=4.0, p=0.982014, loss=0.018150$; $k=5: diff=10.0, p=0.999955, loss=0.0000454$; $k=10: diff=20.0, p\approx 1.0 (to float precision), loss\approx 2.06e-9$. As the score gap widens (larger $k$), the predicted preference probability approaches `1` and the loss shrinks toward `0` — confirming that the loss keeps rewarding the reward model for pushing chosen/rejected scores further apart, with ever-diminishing marginal loss reduction (the same diminishing-returns shape seen with the sigmoid saturating), which is exactly why reward models trained on this loss tend to produce well-separated, confident scores rather than stopping at "just barely correct."
 
 ## Key Takeaways
 

@@ -18,30 +18,34 @@ Two questions decide whether it works in practice. **How big should each step be
 
 ### Objective Functions and Loss Functions
 
-An **objective function** is any function you are trying to make as large or as small as possible. When the goal is to minimize it and it measures error, we call it a **loss function** or **cost function**, usually written `L`.
+An **objective function** is any function you are trying to make as large or as small as possible. When the goal is to minimize it and it measures error, we call it a **loss function** or **cost function**, usually written $L$.
 
 The setup, with every symbol defined:
 
-- `x` is an input (one data point), and `y` is its correct answer, the **label**.
-- `ŷ` (read "y-hat") is the model's prediction for that input. The hat means "estimated."
-- `w` denotes the model's parameters — a single number in the simplest case, a vector $\mathbf{w} = [w_1, \dots, w_n]$ in general. The prediction depends on them: $ŷ = f(\mathbf{x}; \mathbf{w})$, read "f of x, parameterized by w."
-- `L(w)` is the loss: one number summarizing how wrong the predictions are across the whole training set, as a function of the parameters.
+- $\mathbf{x}$ is an input (one data point), and $\mathbf{y}$ is its correct answer, the **label**.
+- $ŷ$ (read "y-hat") is the model's prediction for that input. The hat means "estimated."
+- $\mathbf{w}$ denotes the model's parameters — a single number in the simplest case, a vector $\mathbf{w} = [w_1, \dots, w_n]$ in general. The prediction depends on them: $ŷ = f(\mathbf{x}; \mathbf{w})$, read "f of x, parameterized by w."
+- $L(w)$ is the loss: one number summarizing how wrong the predictions are across the whole training set, as a function of the parameters.
 
 A concrete example you will meet properly in Part 3, **mean squared error**:
 
-```
-L(w) = (1/n) Σ_{i=1}^{n} ( y_i − ŷ_i )²
-```
+
+$$
+L(\mathbf{w}) = (1/n) \sum _{i=1}^{n} ( y_i - ŷ_i )^2
+$$
+
 
 Reading it with the tools from earlier chapters: for each of the *n* training examples, take the gap between the true answer and the prediction, square it so that overshooting and undershooting are penalized identically and large errors count disproportionately, then average over all examples using the $\sum $ notation from the linear algebra chapter.
 
-The key conceptual move — and it trips up nearly everyone the first time — is that **the loss is a function of the parameters, not of the data**. The data is fixed; you collected it and it is not going to change. What varies, and what we differentiate with respect to, is `w`. When you picture the loss "landscape," the horizontal axes are parameter values and the vertical axis is the loss.
+The key conceptual move — and it trips up nearly everyone the first time — is that **the loss is a function of the parameters, not of the data**. The data is fixed; you collected it and it is not going to change. What varies, and what we differentiate with respect to, is $\mathbf{w}$. When you picture the loss "landscape," the horizontal axes are parameter values and the vertical axis is the loss.
 
 For this chapter we use a deliberately simple loss so that every number can be checked by hand:
 
-```
-L(w) = w² − 4w + 5
-```
+
+$$
+L(\mathbf{w}) = \mathbf{w}^2 - 4w + 5
+$$
+
 
 This has one parameter, *w*, and it is a parabola. Two facts about it will let us verify everything.
 
@@ -51,9 +55,9 @@ This has one parameter, *w*, and it is a parabola. Two facts about it will let u
 
 **Step 2:** Since $w² - 4w = (\mathbf{w} - 2)² - 4$, substitute: $\mathbf{L}(\mathbf{w}) = (\mathbf{w} - 2)² - 4 + 5 = (\mathbf{w} - 2)² + 1$.
 
-**Step 3: Read off the minimum.** A square is never negative, so $(\mathbf{w} - 2)²$ is at least 0, and it equals 0 exactly when `w = 2`. Therefore the smallest possible loss is $0 + 1 = 1$, achieved at `w = 2`.
+**Step 3: Read off the minimum.** A square is never negative, so $(\mathbf{w} - 2)²$ is at least 0, and it equals 0 exactly when $\mathbf{w} = 2$. Therefore the smallest possible loss is $0 + 1 = 1$, achieved at $\mathbf{w} = 2$.
 
-**Step 4: Confirm with calculus.** By the power and sum rules from the calculus chapter, $\mathbf{L}'(\mathbf{w}) = 2w - 4$. Setting the derivative to zero — the flat point — gives $2w - 4 = 0$, so `w = 2`. And $\mathbf{L}(2) = 4 - 8 + 5 = 1$ ✓. Both routes agree: the true minimum is at $\mathbf{w}* = 2$ with `L = 1`.
+**Step 4: Confirm with calculus.** By the power and sum rules from the calculus chapter, $\mathbf{L}'(\mathbf{w}) = 2w - 4$. Setting the derivative to zero — the flat point — gives $2w - 4 = 0$, so $\mathbf{w} = 2$. And $\mathbf{L}(2) = 4 - 8 + 5 = 1$ ✓. Both routes agree: the true minimum is at $\mathbf{w}* = 2$ with $L = 1$.
 
 Knowing the exact answer in advance is the point: every iteration of gradient descent below can be checked against it.
 
@@ -61,9 +65,11 @@ Knowing the exact answer in advance is the point: every iteration of gradient de
 
 **The update rule:**
 
-```
-w ← w − α · ∇L(w)
-```
+
+$$
+\mathbf{w} \leftarrow  \mathbf{w} - \alpha  \cdot  \nabla L(\mathbf{w})
+$$
+
 
 or, for a single parameter, $\mathbf{w} ← \mathbf{w} - \alpha  \cdot  \mathbf{L}'(\mathbf{w})$. The arrow means "replace the old value with this new value." The symbol *α* (Greek "alpha") is the **learning rate**, a small positive number you choose — typical values run from 0.0001 to 0.1.
 
@@ -85,7 +91,7 @@ or, for a single parameter, $\mathbf{w} ← \mathbf{w} - \alpha  \cdot  \mathbf{
 
 ### A Fully Worked Numeric Example
 
-Minimize $\mathbf{L}(\mathbf{w}) = w² - 4w + 5$ starting from $w₀ = 5$, with learning rate $\alpha  = 0.1$. The gradient is $\mathbf{L}'(\mathbf{w}) = 2w - 4$. We know the answer is `w = 2`, so we can watch it approach.
+Minimize $\mathbf{L}(\mathbf{w}) = w² - 4w + 5$ starting from $w₀ = 5$, with learning rate $\alpha  = 0.1$. The gradient is $\mathbf{L}'(\mathbf{w}) = 2w - 4$. We know the answer is $\mathbf{w} = 2$, so we can watch it approach.
 
 **Iteration 0 (starting point).**
 
@@ -135,7 +141,7 @@ Minimize $\mathbf{L}(\mathbf{w}) = w² - 4w + 5$ starting from $w₀ = 5$, with 
 
 **The four iterations in one table:**
 
-| iteration | *w* | gradient $2w-4$ | step $\alpha \cdot grad$ | loss `L(w)` |
+| iteration | *w* | gradient $2w-4$ | step $\alpha \cdot grad$ | loss $L(w)$ |
 |---|---|---|---|---|
 | 0 | 5.0 | 6.0 | 0.6 | 10.0 |
 | 1 | 4.4 | 4.8 | 0.48 | 6.76 |
@@ -209,7 +215,7 @@ The parameter oscillates with growing amplitude and the loss climbs without boun
 
 **Summary of all four cases, after 4 iterations from $w₀ = 5$:**
 
-| *α* | factor $1 - 2\alpha$ | `w₄` | `L(w₄)` | behavior |
+| *α* | factor $1 - 2\alpha$ | `w₄` | $L(w₄)$ | behavior |
 |---|---|---|---|---|
 | 0.01 | 0.98 | 4.7671 | 8.6569 | converging, far too slowly |
 | 0.1 | 0.8 | 3.2288 | 2.5099 | converging at a good rate |
@@ -239,7 +245,7 @@ Nothing changes structurally — the gradient is just a vector now, and the upda
 
 ### Convex and Non-Convex Functions
 
-A function is **convex** if a straight line drawn between any two points on its graph never dips below the graph — the intuitive picture being a single smooth bowl with no bumps. $\mathbf{L}(\mathbf{w}) = w² - 4w + 5$ is convex. So is `|w|`. So is the loss of linear regression and of logistic regression.
+A function is **convex** if a straight line drawn between any two points on its graph never dips below the graph — the intuitive picture being a single smooth bowl with no bumps. $\mathbf{L}(\mathbf{w}) = w² - 4w + 5$ is convex. So is $|\mathbf{w}|$. So is the loss of linear regression and of logistic regression.
 
 Convexity buys one enormous guarantee, and it is worth stating precisely because so much rests on it:
 
@@ -258,9 +264,11 @@ The relevant vocabulary, all defined on a loss landscape:
 
 **Worked numeric example of a non-convex function.** Let
 
-```
-L(w) = w⁴ − 4w² + w + 5
-```
+
+$$
+L(\mathbf{w}) = \mathbf{w}^4 - 4w^2 + \mathbf{w} + 5
+$$
+
 
 **Step 1: Differentiate** using the power and sum rules: $\mathbf{L}'(\mathbf{w}) = 4w³ - 8w + 1$.
 
@@ -579,7 +587,7 @@ The important thing to see is that `optimizer.step()` is exactly $\mathbf{w} ←
 1. **Two iterations of gradient descent by hand.** Minimize $\mathbf{L}(\mathbf{w}) = 3w² - 12w + 7$ starting from $w₀ = 6$ with $\alpha  = 0.05$. Compute the gradient, the step, the new parameter, and the new loss for two full iterations. Then find the exact minimum algebraically and say how far you got.
 
    **Answer.**
-   **Step 1: Differentiate.** $\mathbf{L}'(\mathbf{w}) = 6w - 12$ (power rule on `3w²` gives `6w`; on $-12w$ gives $-12$; the constant 7 gives 0).
+   **Step 1: Differentiate.** $\mathbf{L}'(\mathbf{w}) = 6w - 12$ (power rule on $3w^2$ gives `6w`; on $-12w$ gives $-12$; the constant 7 gives 0).
    **Step 2: Starting loss.** $\mathbf{L}(6) = 3(36) - 72 + 7 = 108 - 72 + 7$ = **43**.
    **Iteration 1, Step 1:** Gradient: $\mathbf{L}'(6) = 36 - 12$ = **24**.
    **Iteration 1, Step 2:** Step: $0.05 \times  24$ = **1.2**.
@@ -677,11 +685,11 @@ The important thing to see is that `optimizer.step()` is exactly $\mathbf{w} ←
    Expected results and why each occurs:
    - $\alpha  = 0.001$ — after 200 iterations $\mathbf{w} \approx  4.0102$, loss $\approx  5.0407$. Still descending but nowhere near done; a stricter classifier that required reaching the minimum would call this "too slow." Contraction factor 0.998.
    - $\alpha  = 0.01$ — $\mathbf{w} \approx  2.0528$, loss $\approx  1.0028$. Converging properly, just slowly. Factor 0.98.
-   - $\alpha  = 0.1$ — `w = 2.000000`, loss $= 1.000000$. **Converged.** Factor 0.8.
-   - $\alpha  = 0.5$ — `w = 2.0` exactly after one step. **Converged.** Factor 0.
+   - $\alpha  = 0.1$ — $\mathbf{w} = 2.000000$, loss $= 1.000000$. **Converged.** Factor 0.8.
+   - $\alpha  = 0.5$ — $\mathbf{w} = 2.0$ exactly after one step. **Converged.** Factor 0.
    - $\alpha  = 0.9$ — factor $-0.8$: it overshoots past the minimum every step but by a shrinking amount, so it still **converges**, in a zig-zag. This case is instructive: convergence does not require monotone approach.
    - $\alpha  = 1.0$ — factor $-1$: bounces between 5 and −1 forever, loss pinned at 10. **Oscillating.**
-   - $\alpha  = 1.1$ — factor $-1.2$: **diverged**, `|w|` exceeds 1e10 and the loop bails out.
+   - $\alpha  = 1.1$ — factor $-1.2$: **diverged**, $|\mathbf{w}|$ exceeds 1e10 and the loop bails out.
    - $\alpha  = 2.0$ — factor $-3$: **diverged** far faster.
 
    The general lesson: for this loss, convergence requires $0 < \alpha  < 1$, and the classifier detects that from the loss history alone. In a real model you have no formula for the stable range, so you run exactly this experiment — a **learning rate sweep** — over a logarithmic grid and pick a value a few times below wherever divergence begins.
@@ -690,12 +698,12 @@ The important thing to see is that `optimizer.step()` is exactly $\mathbf{w} ←
 
    **Answer.**
    **Reason 1: no closed-form solution exists.** Setting the gradient to zero gives a system of equations — one per parameter — and for a neural network those equations are nonlinear (because of the activation functions) and coupled across layers. There is no algebraic formula that solves such a system. Even for the convex case of logistic regression, setting the gradient to zero produces a transcendental equation with no closed form, which is why logistic regression is *also* trained by gradient descent despite having a single global optimum.
-   **Reason 2: the scale is prohibitive even when a formula does exist.** Linear regression *does* have a closed form, $\mathbf{w} = (XᵀX)^(-1)Xᵀy$ from the linear algebra chapter, but it requires inverting a $d \times  d$ matrix where *d* is the number of features. Matrix inversion costs roughly `d³` operations, so at $d = 100,000$ that is $10^15$ operations plus a $10^10$-entry matrix that will not fit in memory — and it fails outright if any features are collinear, since the matrix is then singular. Gradient descent, by contrast, costs one gradient evaluation per step, scales linearly in the number of parameters, needs memory proportional to the parameters rather than their square, and tolerates redundant features.
+   **Reason 2: the scale is prohibitive even when a formula does exist.** Linear regression *does* have a closed form, $\mathbf{w} = (XᵀX)^(-1)Xᵀy$ from the linear algebra chapter, but it requires inverting a $d \times  d$ matrix where *d* is the number of features. Matrix inversion costs roughly $d^3$ operations, so at $d = 100,000$ that is $10^15$ operations plus a $10^10$-entry matrix that will not fit in memory — and it fails outright if any features are collinear, since the matrix is then singular. Gradient descent, by contrast, costs one gradient evaluation per step, scales linearly in the number of parameters, needs memory proportional to the parameters rather than their square, and tolerates redundant features.
    **A third reason, worth knowing:** solving $\nabla \mathbf{L} = 0$ finds *every* flat point — minima, maxima, and saddles alike — with no indication of which is which, whereas gradient descent moves downhill by construction and can only stop at a minimum or a saddle, never a maximum.
 
 ## Key Takeaways
 
-- A **loss function** `L(w)` measures how wrong a model is, as a function of its **parameters** — not of its data. Training means finding the parameters that minimize it.
+- A **loss function** $L(w)$ measures how wrong a model is, as a function of its **parameters** — not of its data. Training means finding the parameters that minimize it.
 - **Gradient descent** is $\mathbf{w} ← \mathbf{w} - \alpha \nabla \mathbf{L}(\mathbf{w})$: compute the gradient, negate it to face downhill, scale it by the learning rate, and subtract. That single line trains every model in this book, from two parameters to two hundred billion.
 - Steps automatically shrink near a minimum, because the gradient's magnitude shrinks there. No extra machinery is needed for that.
 - The **learning rate** *α* decides everything about the run. Too small: correct but impractically slow. Too large: overshooting, oscillation, or outright divergence to `NaN`. In the worked example, $\mathbf{L}(\mathbf{w}) = w² - 4w + 5$ multiplies the distance to the optimum by $(1 - 2\alpha )$ per step, converging when $0 < \alpha  < 1$, hitting the answer in one step at $\alpha  = 0.5$, oscillating forever at $\alpha  = 1.0$, and diverging at $\alpha  = 1.1$.
@@ -703,7 +711,7 @@ The important thing to see is that `optimizer.step()` is exactly $\mathbf{w} ←
 - With several parameters, nothing changes structurally — the gradient is a vector and the update is a vector subtraction — but a single *α* can be aggressive for one parameter and timid for another when the loss is more curved in some directions than others. That **ill-conditioning** is what feature scaling, momentum, and Adam address.
 - A **convex** loss is a single bowl: any local minimum is the global minimum, so where you start does not matter. Linear and logistic regression are convex.
 - A **non-convex** loss has several valleys, plus **saddle points** and **plateaus** where the gradient is also zero or near zero. Neural network losses are non-convex, so the starting point (initialization) genuinely changes the outcome. In high dimensions this hurts less than expected: saddle points vastly outnumber true local minima, and mini-batch noise usually escapes them.
-- Solving $\nabla \mathbf{L} = 0$ algebraically is not an alternative: for neural networks no closed form exists, and where one does (linear regression) it costs `d³` operations and breaks on collinear features.
+- Solving $\nabla \mathbf{L} = 0$ algebraically is not an alternative: for neural networks no closed form exists, and where one does (linear regression) it costs $d^3$ operations and breaks on collinear features.
 
 ## Further Reading
 

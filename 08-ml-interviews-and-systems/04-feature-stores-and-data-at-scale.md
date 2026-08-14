@@ -22,15 +22,19 @@ A second, subtler failure mode compounds the first: **point-in-time correctness*
 
 **Step 2: The offline (training) computation.** A data scientist writes this feature in a notebook as a straightforward mean over all days in the window, including the zero-purchase days:
 
-```
-offline_avg = mean([20, 0, 15, 0, 30, 0, 0, 25, 0, 10]) = 100 / 10 = 10.0
-```
+
+$$
+offline_{avg} = mean([20, 0, 15, 0, 30, 0, 0, 25, 0, 10]) = 100 / 10 = 10.0
+$$
+
 
 **Step 3: The online (serving) computation — a subtly different, buggy implementation.** Under latency pressure, the serving-side engineer implements "average purchase amount" as a SQL query that only touches rows where a purchase actually happened, since that is a smaller, indexed table and is faster to query — reasoning that sounds harmless but silently changes the definition of "average":
 
-```
-online_avg = mean([20, 15, 30, 25, 10]) = 100 / 5 = 20.0
-```
+
+$$
+online_{avg} = mean([20, 15, 30, 25, 10]) = 100 / 5 = 20.0
+$$
+
 
 **Step 4: Quantify the skew.** $online_{avg} - offline_{avg} = 20.0 - 10.0 = 10.0$ — the online feature value is **exactly double** the offline value for this user, not a rounding-error-sized discrepancy. Every user with any zero-purchase days in their window will see the same systematic inflation, since the online path silently excludes exactly those days from the average.
 
@@ -81,7 +85,7 @@ A training set has labels observed at specific past moments:
 
 **The online store** holds only each entity's *current* feature values, optimized for single-key, low-latency reads at serving time (typically a few milliseconds) — backed by a key-value store (Redis, DynamoDB, or similar) rather than a warehouse, since serving needs "give me user 42's current features right now," not "give me every value this feature has ever had."
 
-**The consistency requirement a feature store enforces:** both stores are populated from the *same* feature-computation logic, so the value the online store serves at time `t` is what the offline store's point-in-time-correct join would also produce for a label observed at time `t` — this is the direct structural fix for the training/serving skew problem worked through above, and it works because there is exactly one definition of each feature, not two independently maintained ones.
+**The consistency requirement a feature store enforces:** both stores are populated from the *same* feature-computation logic, so the value the online store serves at time $t$ is what the offline store's point-in-time-correct join would also produce for a label observed at time $t$ — this is the direct structural fix for the training/serving skew problem worked through above, and it works because there is exactly one definition of each feature, not two independently maintained ones.
 
 ### Data Partitioning and Sharding, Briefly
 
@@ -211,7 +215,8 @@ for row in asof_join(labels, feature_events):
 
 Output:
 
-```
+
+$$
 NAIVE (leaky) join:
   (1, datetime.datetime(2026, 1, 12, 0, 0), 1, 900)
   (2, datetime.datetime(2026, 1, 8, 0, 0), 0, 700)
@@ -219,7 +224,8 @@ NAIVE (leaky) join:
 CORRECT (as-of) join:
   (1, datetime.datetime(2026, 1, 12, 0, 0), 1, 500)
   (2, datetime.datetime(2026, 1, 8, 0, 0), 0, 200)
-```
+$$
+
 
 The naive join reproduces exactly the leaked values identified by hand (`900` and `700`, both pulled from feature events *after* their respective label times), and the as-of join reproduces exactly the point-in-time-correct values (`500` and `200`) derived in Step 4 above.
 
@@ -265,17 +271,19 @@ print("\nCORRECT as-of join:\n", correct)
 
 Output:
 
-```
+
+$$
 NAIVE join:
-    user_id label_time  label  account_balance
+    user_{id} label_{time}  label  account_{balance}
 0        2 2026-01-08      0              700
 1        1 2026-01-12      1              900
 
 CORRECT as-of join:
-    user_id label_time  label event_time  account_balance
+    user_{id} label_{time}  label event_{time}  account_{balance}
 0        2 2026-01-08      0 2026-01-05              200
 1        1 2026-01-12      1 2026-01-10              500
-```
+$$
+
 
 $pd.merge_{asof}$'s $direction="backward"$ (the default) is precisely the as-of join rule derived by hand: for each row in the left table (`labels`), it finds the last row in the right table ($feature_{events}$) whose join key ($event_{time}$) is less than or equal to the left row's key ($label_{time}$), grouped separately per $user_{id}$ via the $by=$ parameter. The result matches the from-scratch implementation and the hand-worked numbers exactly: user 2 gets $account_{balance}=200$ (from $2026-01-05$, at-or-before its $2026-01-08$ label), and user 1 gets $account_{balance}=500$ (from $2026-01-10$, at-or-before its $2026-01-12$ label) — both tables require their join keys to be sorted, which is why both inputs are explicitly sorted before the call.
 
@@ -354,18 +362,20 @@ $pd.merge_{asof}$'s $direction="backward"$ (the default) is precisely the as-of 
 
    Output:
 
-   ```
-   user  label_time    naive   correct  leaked?
+   
+$$
+user  label_{time}    naive   correct  leaked?
    10    2026-03-10    95      50       True
    20    2026-03-12    40      10       True
-   ```
+$$
+
 
    Both naive joins leaked: user 10's label at $2026-03-10$ should use the $2026-03-01$ value (`50`, the most recent event at-or-before the label) but the naive join attached `95` (from $2026-03-30$, twenty days in the future relative to the label); user 20's label at $2026-03-12$ should use the $2026-03-05$ value (`10`) but the naive join attached `40` (from $2026-03-20$, eight days in the future). Choosing label timestamps strictly between two feature events, as instructed, guarantees the naive "latest value" join and the correct as-of join disagree whenever a later feature event exists beyond the label — exactly the condition that makes this bug easy to construct and, in real pipelines, easy to introduce by accident.
 
 ## Key Takeaways
 
 - **Training/serving skew** arises when the "same" feature is computed differently offline and online; it produces no errors and no obvious symptoms besides a silent gap between offline and production performance — verified directly here with a feature that came out `10.0` offline and `20.0` online from identical raw data, purely from different handling of zero-value days.
-- **Point-in-time correctness** requires that a label observed at time `t` only ever be joined to feature values that existed at or before `t`; a naive join to "the latest" feature value leaks future information into training data, inflating offline metrics in a way that does not survive contact with production.
+- **Point-in-time correctness** requires that a label observed at time $t$ only ever be joined to feature values that existed at or before $t$; a naive join to "the latest" feature value leaks future information into training data, inflating offline metrics in a way that does not survive contact with production.
 - The fix for point-in-time correctness is an **as-of join**: for each label, find the most recent feature snapshot at or before the label's own timestamp — implemented from scratch above and natively via $pandas.merge_{asof}(..., direction="backward")$.
 - **Feature stores** solve both problems structurally by defining each feature's computation exactly once and serving it consistently from two purpose-built stores: an **offline store** (full history, time-partitioned, used for point-in-time-correct training joins) and an **online store** (latest values only, entity-key-partitioned, used for low-latency serving).
 - **Data partitioning strategy follows access pattern**: entity-key partitioning suits the online store's single-key lookups; time partitioning suits the offline store's bounded time-range scans and retention/archival needs.

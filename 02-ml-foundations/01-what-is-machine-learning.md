@@ -36,37 +36,43 @@ Three consequences follow immediately, and they explain most of what makes ML fe
 
 Every supervised learning problem has the same four pieces.
 
-- **An input space `X`.** The set of things you can be shown. For spam, each input is a vector $\mathbf{x} ∈ ℝ^d$ of *d* numbers extracted from an email. The vector notation is exactly the one from [Linear Algebra](../01-math-foundations/01-linear-algebra.md).
-- **An output space `Y`.** The set of possible answers. For spam, $\mathbf{Y} = {0, 1}$. For house prices, $\mathbf{Y} = ℝ$.
-- **An unknown target relationship.** There is some true pattern connecting inputs to outputs. Nature does not hand it to you; you only see samples from it. Formally there is a probability distribution `P(x, y)` over input-output pairs, in the sense of [Probability and Statistics](../01-math-foundations/03-probability-and-statistics.md), and your data is a sample drawn from it.
-- **A training set.** $\mathbf{D} = {(x₁, y₁), (x₂, y₂), ..., (x_n, y_n)}$ — *n* examples, each an input paired with its correct output. `n` is the number of examples; `d` is the number of features per example.
+- **An input space $\mathbf{X}$.** The set of things you can be shown. For spam, each input is a vector $\mathbf{x} ∈ ℝ^d$ of *d* numbers extracted from an email. The vector notation is exactly the one from [Linear Algebra](../01-math-foundations/01-linear-algebra.md).
+- **An output space $\mathbf{Y}$.** The set of possible answers. For spam, $\mathbf{Y} = {0, 1}$. For house prices, $\mathbf{Y} = ℝ$.
+- **An unknown target relationship.** There is some true pattern connecting inputs to outputs. Nature does not hand it to you; you only see samples from it. Formally there is a probability distribution $\mathbf{P}(\mathbf{x}, \mathbf{y})$ over input-output pairs, in the sense of [Probability and Statistics](../01-math-foundations/03-probability-and-statistics.md), and your data is a sample drawn from it.
+- **A training set.** $\mathbf{D} = {(x₁, y₁), (x₂, y₂), ..., (x_n, y_n)}$ — *n* examples, each an input paired with its correct output. `n` is the number of examples; $d$ is the number of features per example.
 
 Your job is to produce a **model** — a function $f: \mathbf{X} \rightarrow  \mathbf{Y}$ — that predicts well on *new* inputs drawn from the same distribution, not merely on the *n* you were given. Written out, you want to make the **expected loss on unseen data** small:
 
-```
-R(f) = E_{(x,y) ~ P} [ loss(f(x), y) ]
-```
 
-read "the expectation, over pairs drawn from `P`, of the loss between the prediction and the truth." $\mathbf{E}[\cdot ]$ is the expectation from Part 1. This quantity is called the **risk** or **generalization error**, and here is the catch that defines the entire field: **you cannot compute it**, because you do not have `P`, only *n* samples from it. So you compute the thing you *can* compute, the **empirical risk** — the average loss on the data you actually have:
+$$
+R(f) = E_{(\mathbf{x},\mathbf{y}) ~ \mathbf{P}} [ loss(f(\mathbf{x}), \mathbf{y}) ]
+$$
 
-```
-R̂(f) = (1/n) Σ_{i=1}^{n} loss(f(xᵢ), yᵢ)
-```
+
+read "the expectation, over pairs drawn from $\mathbf{P}$, of the loss between the prediction and the truth." $\mathbf{E}[\cdot ]$ is the expectation from Part 1. This quantity is called the **risk** or **generalization error**, and here is the catch that defines the entire field: **you cannot compute it**, because you do not have $\mathbf{P}$, only *n* samples from it. So you compute the thing you *can* compute, the **empirical risk** — the average loss on the data you actually have:
+
+
+$$
+R̂(f) = (1/n) \sum _{i=1}^{n} loss(f(xᵢ), yᵢ)
+$$
+
 
 and you minimize *that*, hoping it tracks the thing you actually care about. This substitution is called **empirical risk minimization**, and it is the engine of supervised learning. Chapter 3 of this part is entirely about when the hope is justified and when it is not.
 
-One more piece: you do not search over *all* functions `f`. That search would be hopeless, and would always return a lookup table that memorizes the training set. You restrict the search to a **hypothesis space `H`** — a family of candidate functions with a fixed shape and adjustable parameters. Choosing `H` is choosing your model type.
+One more piece: you do not search over *all* functions $f$. That search would be hopeless, and would always return a lookup table that memorizes the training set. You restrict the search to a **hypothesis space $H$** — a family of candidate functions with a fixed shape and adjustable parameters. Choosing $H$ is choosing your model type.
 
-```
+
+$$
 f* = argmin_{f ∈ H} R̂(f)
-```
+$$
+
 
 "argmin" means "the argument that minimizes" — not the smallest loss value, but the *f* that achieves it.
 
 ### The Three Kinds of Learning
 
 **Supervised learning.** Every training example carries a label. $\mathbf{D} = {(xᵢ, yᵢ)}$. You are learning the map from inputs to known answers. Splits into:
-- **Classification** — `Y` is a finite set of categories. Predict *which one*. Example: given an email's features, output spam or not-spam. Two categories is **binary classification**; more is **multiclass**.
+- **Classification** — $\mathbf{Y}$ is a finite set of categories. Predict *which one*. Example: given an email's features, output spam or not-spam. Two categories is **binary classification**; more is **multiclass**.
 - **Regression** — $\mathbf{Y} = ℝ$, a continuous number. Predict *how much*. Example: given a house's square footage, bedrooms, and ZIP code, output its sale price in dollars.
 
 The distinction matters practically because it changes the loss function (squared error for regression, cross-entropy for classification), the output layer of a network, and every evaluation metric.
@@ -87,9 +93,9 @@ To make "learned rather than hand-coded" concrete, here is a full model you can 
 
 **Derivation 1: why the mean is the right centroid.**
 
-We want the single point `c` that is closest, on average, to all the points of one class. Formalize "closest on average" as minimizing the total squared distance:
+We want the single point $c$ that is closest, on average, to all the points of one class. Formalize "closest on average" as minimizing the total squared distance:
 
-**Step 1:** Write the objective. For class points $x₁, ..., x_m$, define $\mathbf{J}(c) = \sum _{i=1}^{m} ||xᵢ - c||²$, where $||\cdot ||$ is the Euclidean norm from Part 1. We minimize `J` over `c`.
+**Step 1:** Write the objective. For class points $x₁, ..., x_m$, define $\mathbf{J}(c) = \sum _{i=1}^{m} ||xᵢ - c||²$, where $||\cdot ||$ is the Euclidean norm from Part 1. We minimize $J$ over $c$.
 
 **Step 2:** Work one coordinate at a time. Squared Euclidean distance is a sum over coordinates, so $\mathbf{J}(c) = \sum _j \sum _i (x_{ij} - c_j)²$, and each coordinate $c_j$ appears in only its own inner sum. So we can minimize each coordinate separately.
 
@@ -110,10 +116,10 @@ Predict class 1 when the point is nearer to $\mu ₁$ than to $\mu ₀$. Distanc
 **Step 2:** Expand each side using $||a - b||² = ||a||² - 2(a\cdot b) + ||b||²$, the dot-product expansion from Part 1:
 $||\mathbf{x}||² - 2(\mathbf{x}\cdot \mu ₁) + ||\mu ₁||² < ||\mathbf{x}||² - 2(\mathbf{x}\cdot \mu ₀) + ||\mu ₀||²$.
 
-**Step 3:** The term `||x||²` appears identically on both sides, so it cancels. This is the key move — the answer does not depend on how far the point is from the origin:
+**Step 3:** The term $\|\mathbf{x}\|^2$ appears identically on both sides, so it cancels. This is the key move — the answer does not depend on how far the point is from the origin:
 $-2(\mathbf{x}\cdot \mu ₁) + ||\mu ₁||² < -2(\mathbf{x}\cdot \mu ₀) + ||\mu ₀||²$.
 
-**Step 4:** Gather the `x` terms on the left and the constants on the right:
+**Step 4:** Gather the $\mathbf{x}$ terms on the left and the constants on the right:
 $2(\mathbf{x}\cdot \mu ₀) - 2(\mathbf{x}\cdot \mu ₁) < ||\mu ₀||² - ||\mu ₁||²$, i.e. $-2 \mathbf{x}\cdot (\mu ₁ - \mu ₀) < ||\mu ₀||² - ||\mu ₁||²$.
 
 **Step 5:** Divide by −2, flipping the inequality because we divided by a negative:
@@ -151,7 +157,7 @@ Training is now finished. The learned parameters are those four numbers.
 **Step 3: Classify a new email $\mathbf{x} = [4, 2]$ by distances.**
 Squared distance to $\mu ₁$: $(4 - 6.5)² + (2 - 3.0)² = (-2.5)² + (-1)² = 6.25 + 1 = 7.25$.
 Squared distance to $\mu ₀$: $(4 - 1)² + (2 - 1)² = 9 + 1 = 10$.
-Since `7.25 < 10`, the point is nearer the spam centroid → **predict spam**.
+Since $7.25 < 10$, the point is nearer the spam centroid → **predict spam**.
 
 **Step 4: Convert to the linear form and check the two answers agree.**
 $\mathbf{w} = \mu ₁ - \mu ₀ = [6.5 - 1, 3.0 - 1] = [5.5, 2.0]$.
@@ -354,10 +360,11 @@ print(f"Training accuracy -- rule: {rule_acc:.2f}, nearest-mean: {nm_acc:.2f}")
 
 Output:
 
-```
+
+$$
 Learned ham  centroid mu0 = [1. 1.]
 Learned spam centroid mu1 = [6.5 3. ]
-Equivalent linear model: w = [5.5 2. ], b = -24.625
+Equivalent linear model: \mathbf{w} = [5.5 2. ], b = -24.625
 
   point     rule-based   nearest-mean   linear score
   [4, 2]        1             1           +1.375
@@ -368,7 +375,8 @@ Equivalent linear model: w = [5.5 2. ], b = -24.625
 
 Distance form and linear form agree exactly.
 Training accuracy -- rule: 1.00, nearest-mean: 1.00
-```
+$$
+
 
 Both approaches get all 8 training emails right, so on the training set they look identical. They differ on `[5, 1]`, an email the training set never contained. **The models are only distinguishable on data they have not seen** — which is the reason the next chapter insists on holding data out.
 
@@ -407,7 +415,8 @@ print("\ntraining accuracy:", nc.score(X, y), knn.score(X, y))
 
 Output:
 
-```
+
+$$
 sklearn centroids:
  [[1.  1. ]
  [6.5 3. ]]
@@ -420,7 +429,8 @@ sklearn centroids:
  [0, 0]            0            0
 
 training accuracy: 1.0 1.0
-```
+$$
+
 
 Two things to notice. The centroids match the hand computation exactly — the library is doing the arithmetic from The Math, nothing more. And 1-NN agrees with nearest-centroid on all five test points here, but the two models are genuinely different: nearest-centroid compresses each class to a single point and is therefore always a straight-line boundary, while 1-NN keeps all *n* points and can carve out arbitrarily jagged regions. That difference in flexibility is exactly the bias-variance story of Chapter 3.
 
@@ -437,31 +447,31 @@ The `fit`/`predict`/`score` interface is worth memorizing now. Every one of the 
    (f) Predict which of 12 support-ticket queues a new ticket should be routed to, using 3 years of tickets with their historical routing.
 
    **Answer.**
-   (a) **Supervised, regression.** One example: `x` = a window of past demand and weather readings, `y` = the next day's demand in MW (a continuous number). Note the labels come free from history — you simply wait a day.
+   (a) **Supervised, regression.** One example: $\mathbf{x}$ = a window of past demand and weather readings, $\mathbf{y}$ = the next day's demand in MW (a continuous number). Note the labels come free from history — you simply wait a day.
    (b) **Reinforcement learning.** There is no dataset of correct arm trajectories. One "example" is a transition: state, action taken, reward received, next state. The credit-assignment problem is live here — the box fell because of a grip chosen several actions ago.
-   (c) **Unsupervised, clustering.** One example: `x` = an article's feature vector, with no `y`. You will get groups, but nothing guarantees the groups match categories a human would name; interpreting the clusters is a separate manual job.
-   (d) **Supervised, binary classification.** One example: `x` = an X-ray image, `y` ∈ {pneumonia, normal}. Note the labels are radiologist *opinions*, so the model's ceiling is human agreement, not ground truth.
-   (e) **Unsupervised, anomaly detection.** One example: `x` = a transaction's features, no `y`. If you *did* have confirmed-fraud labels this would become supervised classification — and the availability of labels, not the business problem, is what decides.
-   (f) **Supervised, multiclass classification** (12 classes). One example: `x` = the ticket text and metadata, `y` = the queue it was eventually handled by. Watch for label noise: historical routing includes mistakes and re-routes, so the labels are imperfect.
+   (c) **Unsupervised, clustering.** One example: $\mathbf{x}$ = an article's feature vector, with no $\mathbf{y}$. You will get groups, but nothing guarantees the groups match categories a human would name; interpreting the clusters is a separate manual job.
+   (d) **Supervised, binary classification.** One example: $\mathbf{x}$ = an X-ray image, $\mathbf{y}$ ∈ {pneumonia, normal}. Note the labels are radiologist *opinions*, so the model's ceiling is human agreement, not ground truth.
+   (e) **Unsupervised, anomaly detection.** One example: $\mathbf{x}$ = a transaction's features, no $\mathbf{y}$. If you *did* have confirmed-fraud labels this would become supervised classification — and the availability of labels, not the business problem, is what decides.
+   (f) **Supervised, multiclass classification** (12 classes). One example: $\mathbf{x}$ = the ticket text and metadata, $\mathbf{y}$ = the queue it was eventually handled by. Watch for label noise: historical routing includes mistakes and re-routes, so the labels are imperfect.
 
-2. **Reframe a hand-written rule as a learning problem.** A team ships this fraud rule: $flag if amount > $500 AND country != home_{country} AND hour is between 1am and 5am$. It catches 40% of fraud with a 3% false-positive rate, and needs constant manual tuning. Describe the ML reformulation: what is `x`, what is `y`, what is `H`, where does the training data come from, and name two things that will go wrong.
+2. **Reframe a hand-written rule as a learning problem.** A team ships this fraud rule: $flag if amount > $500 AND country != home_{country} AND hour is between 1am and 5am$. It catches 40% of fraud with a 3% false-positive rate, and needs constant manual tuning. Describe the ML reformulation: what is $\mathbf{x}$, what is $\mathbf{y}$, what is $H$, where does the training data come from, and name two things that will go wrong.
 
    **Answer.**
-   **`x`:** a feature vector per transaction — amount, hours since last transaction, distance from the last transaction's location, merchant category, card age, count of transactions in the past hour, whether the country matches the home country, local hour encoded so 11pm and 1am are near each other, and so on. Notice the hand-written rule uses three features; the learned model can use three hundred.
-   **`y`:** 1 if the transaction was later confirmed fraudulent, 0 otherwise. Binary classification.
-   **`H`:** start with logistic regression (Part 3) for an interpretable linear baseline; gradient-boosted trees are the industry default for this kind of tabular problem.
+   **$\mathbf{x}$:** a feature vector per transaction — amount, hours since last transaction, distance from the last transaction's location, merchant category, card age, count of transactions in the past hour, whether the country matches the home country, local hour encoded so 11pm and 1am are near each other, and so on. Notice the hand-written rule uses three features; the learned model can use three hundred.
+   **$\mathbf{y}$:** 1 if the transaction was later confirmed fraudulent, 0 otherwise. Binary classification.
+   **$H$:** start with logistic regression (Part 3) for an interpretable linear baseline; gradient-boosted trees are the industry default for this kind of tabular problem.
    **Training data:** historical transactions joined against chargeback and fraud-investigation records. The labels arrive from the dispute process, typically 30-90 days after the transaction.
    **What goes wrong, 1 — extreme class imbalance.** Fraud is well under 1% of transactions, so a model predicting "never fraud" scores over 99% accuracy and is worthless. Chapter 4 covers precision, recall, and why accuracy is the wrong metric here.
    **What goes wrong, 2 — label delay and feedback loops.** Recent transactions have no labels yet, so your training data is always stale. Worse, transactions the current system blocked never happened, so you never learn whether they were fraudulent — the model's own decisions censor its future training data. Third candidate: **leakage**, where a feature like $was_{manually}_reviewed$ encodes the answer and produces a model that is superb offline and useless in production.
 
-3. **Compute a nearest-mean classifier by hand.** Training data, features $[height_{cm}, weight_{kg}]$: class A = `(150, 50)`, `(160, 60)`, `(170, 55)`; class B = `(180, 85)`, `(190, 95)`, `(185, 90)`. (a) Find both centroids. (b) Classify `(175, 70)` using squared distances. (c) Find the equivalent `w` and `b` and verify the score matches half the difference of squared distances.
+3. **Compute a nearest-mean classifier by hand.** Training data, features $[height_{cm}, weight_{kg}]$: class A = `(150, 50)`, `(160, 60)`, `(170, 55)`; class B = `(180, 85)`, `(190, 95)`, `(185, 90)`. (a) Find both centroids. (b) Classify `(175, 70)` using squared distances. (c) Find the equivalent $\mathbf{w}$ and $b$ and verify the score matches half the difference of squared distances.
 
    **Answer.**
    **(a) Step 1 — centroid A.** Heights: $(150 + 160 + 170)/3 = 480/3 = 160$. Weights: $(50 + 60 + 55)/3 = 165/3 = 55$. So $\mu _A = [160, 55]$.
    **Step 2 — centroid B.** Heights: $(180 + 190 + 185)/3 = 555/3 = 185$. Weights: $(85 + 95 + 90)/3 = 270/3 = 90$. So $\mu _B = [185, 90]$.
    **(b) Step 3 — squared distance to A.** $(175 - 160)² + (70 - 55)² = 15² + 15² = 225 + 225 = 450$.
    **Step 4 — squared distance to B.** $(175 - 185)² + (70 - 90)² = (-10)² + (-20)² = 100 + 400 = 500$.
-   **Step 5 — decide.** `450 < 500`, so the point is nearer A → **predict class A**. It is close: 450 versus 500 is a margin of only 10%, so this point sits near the boundary and a slightly different training sample could flip it.
+   **Step 5 — decide.** $450 < 500$, so the point is nearer A → **predict class A**. It is close: 450 versus 500 is a margin of only 10%, so this point sits near the boundary and a slightly different training sample could flip it.
    **(c) Step 6 — weights.** Treating B as the positive class: $\mathbf{w} = \mu _B - \mu _A = [185 - 160, 90 - 55] = [25, 35]$.
    **Step 7 — bias.** $||\mu _B||² = 185² + 90² = 34225 + 8100 = 42325$. $||\mu _A||² = 160² + 55² = 25600 + 3025 = 28625$. So $b = -(42325 - 28625)/2 = -13700/2 = -6850$.
    **Step 8 — score.** $\mathbf{w}\cdot \mathbf{x} = 25(175) + 35(70) = 4375 + 2450 = 6825$. Score $= 6825 - 6850 = -25$. Negative → class A ✓, consistent with (b).
@@ -472,7 +482,7 @@ The `fit`/`predict`/`score` interface is worth memorizing now. Every one of the 
 
    **Answer.**
    (a) With 8 training points in a 2-dimensional space, the two classes are far apart and enormously many decision boundaries separate them perfectly. Training accuracy only checks agreement on those 8 points, so it cannot distinguish between boundaries that agree there and diverge everywhere else. Training accuracy measures *fit*, not *generalization*; it is an upper bound on real performance and often a wildly loose one.
-   (b) Collect a fresh set of emails that neither model has seen, label them, and compare accuracy on those. That is the **test set**, and holding one out before you start is the single most important procedural habit in machine learning. Formally: `R̂` on held-out data is an unbiased estimate of `R`, whereas `R̂` on the training data is biased downward because you chose the model to make it small.
+   (b) Collect a fresh set of emails that neither model has seen, label them, and compare accuracy on those. That is the **test set**, and holding one out before you start is the single most important procedural habit in machine learning. Formally: `R̂` on held-out data is an unbiased estimate of $R$, whereas `R̂` on the training data is biased downward because you chose the model to make it small.
    (c) A lookup table: `if x is exactly one of the 8 training points, return its stored label; otherwise return 0`. It scores 100% on training data and its predictions on anything new are pure noise. This is **memorization** in its purest form, and it is the failure mode Chapter 3 is about. Every model sits on a spectrum between "too rigid to fit the data" and "flexible enough to memorize it."
 
 5. **Coding exercise.** Implement $nearest_{mean}_fit(\mathbf{X}, \mathbf{y})$ and $nearest_{mean}_predict(centroids, \mathbf{X})$ in pure Python (lists, no NumPy), and a `decision_boundary_points(centroids, x_range)` helper that returns points on the boundary line so you could plot it. Then use them to show that adding one extreme outlier to a class visibly moves the boundary. Explain why this happens.
@@ -540,15 +550,17 @@ The `fit`/`predict`/`score` interface is worth memorizing now. Every one of the 
 
    Output:
 
-   ```
-   clean centroids: {1: [6.5, 3.0], 0: [1.0, 1.0]} -> ([5.5, 2.0], -24.625)
+   
+$$
+clean centroids: {1: [6.5, 3.0], 0: [1.0, 1.0]} -> ([5.5, 2.0], -24.625)
    boundary: [(0, 12.3125), (2, 6.8125), (4, 1.3125), (6, -4.1875)]
    predict [5,1]: [1]
 
    with outlier: {1: [6.5, 3.0], 0: [6.8, 1.0]} -> ([-0.3, 2.0], -2.005)
    predict [5,1]: [0]
    predict [7,2]: [0]
-   ```
+$$
+
 
    (Python will actually print $-0.2999999999999998$ and $-2.0050000000000026$; those are floating-point rounding artifacts of the exact values $-0.3$ and $-2.005$, shown rounded here.)
 
@@ -557,14 +569,14 @@ The `fit`/`predict`/`score` interface is worth memorizing now. Every one of the 
    **Step 2 — the weight flips sign.** $\mathbf{w} = \mu ₁ - \mu ₀ = [6.5 - 6.8, 3.0 - 1.0] = [-0.3, 2.0]$. The exclamation weight has gone from $+5.5$ to $-0.3$: the model now believes *more* exclamation marks make an email slightly *less* spammy.
    **Step 3 — check the bias.** $||\mu ₁||² = 51.25$ as before; $||\mu ₀||² = 6.8² + 1² = 46.24 + 1 = 47.24$. So $b = -(51.25 - 47.24)/2 = -4.01/2 = -2.005$.
    **Step 4 — `[5, 1]` flips to ham.** Squared distance to $\mu ₁$ is still `6.25`; to $\mu ₀$ it is now $(5 - 6.8)² + (1 - 1)² = 3.24$. Nearer ham. Score check: $-0.3(5) + 2(1) - 2.005 = -1.5 + 2 - 2.005 = -1.505$, and $(3.24 - 6.25)/2 = -1.505$ ✓.
-   **Step 5 — the model now gets its own training data wrong.** For `[7, 2]`, a labeled spam email: distance to $\mu ₁$ is $(7-6.5)² + (2-3)² = 0.25 + 1 = 1.25$; to $\mu ₀$ it is $(7-6.8)² + (2-1)² = 0.04 + 1 = 1.04$. Since `1.04 < 1.25`, it predicts **ham** — wrong on a point it was trained on.
+   **Step 5 — the model now gets its own training data wrong.** For `[7, 2]`, a labeled spam email: distance to $\mu ₁$ is $(7-6.5)² + (2-3)² = 0.25 + 1 = 1.25$; to $\mu ₀$ it is $(7-6.8)² + (2-1)² = 0.04 + 1 = 1.04$. Since $1.04 < 1.25$, it predicts **ham** — wrong on a point it was trained on.
    The practical lessons: distance-based models need outlier screening, the median is a robust alternative to the mean, and a model that misclassifies its own training data is a signal to inspect the data before touching the algorithm.
 
 ## Key Takeaways
 
 - **Traditional programming = data + rules → answers. Machine learning = data + answers → rules.** ML is for problems where a human can recognize the right answer but cannot write down the rule that produces it.
-- Supervised learning has the same four pieces every time: an input space, an output space, a training set of `(x, y)` pairs, and a hypothesis space `H` of candidate functions.
-- You want to minimize the **risk** `R(f)`, the expected loss on unseen data, but you cannot compute it. So you minimize the **empirical risk** `R̂(f)`, the average loss on your training data, and hope the two track each other. That gap is the subject of Chapter 3.
+- Supervised learning has the same four pieces every time: an input space, an output space, a training set of `(x, y)` pairs, and a hypothesis space $H$ of candidate functions.
+- You want to minimize the **risk** $R(f)$, the expected loss on unseen data, but you cannot compute it. So you minimize the **empirical risk** `R̂(f)`, the average loss on your training data, and hope the two track each other. That gap is the subject of Chapter 3.
 - **Supervised**: labeled examples. **Unsupervised**: unlabeled data, find structure. **Reinforcement**: no dataset, an environment returning rewards. The test is whether you have the right answers written down, and whether the world reacts to your choices.
 - **Classification** predicts a category; **regression** predicts a number. The choice determines your loss function, your output layer, and every metric you report.
 - The **nearest-mean classifier** trains by averaging each class's points. Deriving its rule shows that "assign to the nearer centroid" is exactly $\mathbf{w}\cdot \mathbf{x} + b > 0$ with $\mathbf{w} = \mu ₁ - \mu ₀$ — a linear classifier, the same form as logistic regression and a single neuron.

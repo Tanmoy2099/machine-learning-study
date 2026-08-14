@@ -10,17 +10,19 @@ It is important to be precise about what kind of result this is. A scaling law i
 
 ### Step 1: The Power-Law Formula (Stated, Not Derived)
 
-**Step 1a — the empirical finding.** Hoffmann et al. (2022) found that a pretrained Transformer's expected test loss `L`, as a function of parameter count `N` and training-token count `D`, is well-approximated by:
+**Step 1a — the empirical finding.** Hoffmann et al. (2022) found that a pretrained Transformer's expected test loss $L$, as a function of parameter count $N$ and training-token count $D$, is well-approximated by:
 
-```
-L(N, D) = E + A / N^alpha + B / D^beta
-```
 
-where `E`, `A`, `B`, `alpha`, `beta` are constants **fit to observed training runs**, not derived from theory. `E` is the **irreducible loss** — the entropy of natural language itself, a floor no model can beat no matter how large; $\mathbf{A}/\mathbf{N}^alpha$ is the loss reduction still available from making the model bigger; $\mathbf{B}/\mathbf{D}^beta$ is the loss reduction still available from training on more data. Commonly cited fitted values from the Chinchilla paper are approximately $\mathbf{E} \approx  1.69$, $\mathbf{A} \approx  406.4$, $alpha \approx  0.34$, $\mathbf{B} \approx  410.7$, $beta \approx  0.28$ (units: `L` in nats per token, `N` in non-embedding parameters, `D` in training tokens). This chapter uses these published constants throughout its worked examples; treat them as measured quantities, exactly like a physical constant determined by experiment, not as something to re-derive.
+$$
+L(N, D) = E + \mathbf{A} / N^alpha + \mathbf{B} / D^beta
+$$
 
-**Step 1b — why this form, intuitively.** Each of the two correction terms decays independently: doubling `N` while holding `D` fixed shrinks $\mathbf{A}/\mathbf{N}^alpha$ (since `alpha>0`), and doubling `D` while holding `N` fixed shrinks $\mathbf{B}/\mathbf{D}^beta$ — the two resources trade off *additively* in the formula, which is what makes it possible to ask "given a fixed sum of resources (compute), how should they be split between `N` and `D`." Because `alpha` and `beta` are both well below `1`, each term shows steeply diminishing returns: the first doubling of `N` buys much more loss reduction than the tenth doubling of `N`. This is the formal statement of "bigger is better, but with diminishing returns," restated as a curve instead of a slogan.
 
-**Step 1c — worked numeric example: predicting loss for two model sizes.** Fix a training set of $\mathbf{D} = 10^10$ (10 billion) tokens and compare two model sizes: $N1 = 10^8$ (100M parameters) and $N2 = 10^9$ (1B parameters). Both share the same `D`, so the $\mathbf{B}/\mathbf{D}^beta$ term is identical for both; only the $\mathbf{A}/\mathbf{N}^alpha$ term changes.
+where $E$, $\mathbf{A}$, $\mathbf{B}$, `alpha`, `beta` are constants **fit to observed training runs**, not derived from theory. $E$ is the **irreducible loss** — the entropy of natural language itself, a floor no model can beat no matter how large; $\mathbf{A}/\mathbf{N}^alpha$ is the loss reduction still available from making the model bigger; $\mathbf{B}/\mathbf{D}^beta$ is the loss reduction still available from training on more data. Commonly cited fitted values from the Chinchilla paper are approximately $\mathbf{E} \approx  1.69$, $\mathbf{A} \approx  406.4$, $alpha \approx  0.34$, $\mathbf{B} \approx  410.7$, $beta \approx  0.28$ (units: $L$ in nats per token, $N$ in non-embedding parameters, $D$ in training tokens). This chapter uses these published constants throughout its worked examples; treat them as measured quantities, exactly like a physical constant determined by experiment, not as something to re-derive.
+
+**Step 1b — why this form, intuitively.** Each of the two correction terms decays independently: doubling $N$ while holding $D$ fixed shrinks $\mathbf{A}/\mathbf{N}^alpha$ (since $alpha>0$), and doubling $D$ while holding $N$ fixed shrinks $\mathbf{B}/\mathbf{D}^beta$ — the two resources trade off *additively* in the formula, which is what makes it possible to ask "given a fixed sum of resources (compute), how should they be split between $N$ and $D$." Because `alpha` and `beta` are both well below `1`, each term shows steeply diminishing returns: the first doubling of $N$ buys much more loss reduction than the tenth doubling of $N$. This is the formal statement of "bigger is better, but with diminishing returns," restated as a curve instead of a slogan.
+
+**Step 1c — worked numeric example: predicting loss for two model sizes.** Fix a training set of $\mathbf{D} = 10^10$ (10 billion) tokens and compare two model sizes: $N1 = 10^8$ (100M parameters) and $N2 = 10^9$ (1B parameters). Both share the same $D$, so the $\mathbf{B}/\mathbf{D}^beta$ term is identical for both; only the $\mathbf{A}/\mathbf{N}^alpha$ term changes.
 
 $\mathbf{D}^beta = (10^{10})^{0.28} \approx  630.96$, so $\mathbf{B}/\mathbf{D}^beta = 410.7 / 630.96 \approx  0.651$ — the same for both models.
 
@@ -32,16 +34,16 @@ For $N2 = 10^9$: $N2^alpha = (10^9)^{0.34} \approx  1148.15$, so $\mathbf{A}/N2^
 |---|---|---|
 | $\mathbf{N}^alpha$ | `524.807` | `1148.15` |
 | $\mathbf{A} / \mathbf{N}^alpha$ | `0.7744` | `0.354` |
-| $\mathbf{B} / \mathbf{D}^beta$ (same `D` both) | `0.651` | `0.651` |
-| `L(N, D)` | `3.1153` | `2.695` |
+| $\mathbf{B} / \mathbf{D}^beta$ (same $D$ both) | `0.651` | `0.651` |
+| $L(N, D)$ | `3.1153` | `2.695` |
 
-Increasing `N` tenfold ($100M \rightarrow  1B$ parameters), holding data fixed, drops predicted loss from `3.1153` to `2.695` nats/token — a real but *sublinear* improvement, exactly the diminishing-returns behavior the `alpha<1` exponent predicts. Both values are recomputed to full floating-point precision in the From-Scratch Implementation section below, confirming $\mathbf{L}(10^9, 10^{10}) = 2.694875...$ and $\mathbf{L}(10^8, 10^{10}) = 3.115295...$ exactly.
+Increasing $N$ tenfold ($100M \rightarrow  1B$ parameters), holding data fixed, drops predicted loss from `3.1153` to `2.695` nats/token — a real but *sublinear* improvement, exactly the diminishing-returns behavior the $alpha<1$ exponent predicts. Both values are recomputed to full floating-point precision in the From-Scratch Implementation section below, confirming $\mathbf{L}(10^9, 10^{10}) = 2.694875...$ and $\mathbf{L}(10^8, 10^{10}) = 3.115295...$ exactly.
 
 ### Step 2: The Compute-Optimal Tradeoff
 
-**Step 2a — compute as the shared budget.** Training compute (in FLOPs) for a Transformer is well-approximated by $\mathbf{C} \approx  6 \cdot  \mathbf{N} \cdot  \mathbf{D}$ — six floating-point operations per parameter per training token (roughly: 2 for the forward pass, 4 for backward). This formula ties `N` and `D` together through a fixed budget `C`: for a given `C`, choosing a bigger `N` mechanically forces a smaller `D` (fewer tokens can be afforded), and vice versa. The **compute-optimal** question is: for a fixed `C`, which split of `N` and `D` minimizes `L(N,D)`?
+**Step 2a — compute as the shared budget.** Training compute (in FLOPs) for a Transformer is well-approximated by $\mathbf{C} \approx  6 \cdot  \mathbf{N} \cdot  \mathbf{D}$ — six floating-point operations per parameter per training token (roughly: 2 for the forward pass, 4 for backward). This formula ties $N$ and $D$ together through a fixed budget $\mathbf{C}$: for a given $\mathbf{C}$, choosing a bigger $N$ mechanically forces a smaller $D$ (fewer tokens can be afforded), and vice versa. The **compute-optimal** question is: for a fixed $\mathbf{C}$, which split of $N$ and $D$ minimizes $L(N,D)$?
 
-**Step 2b — the empirical finding, stated (not derived).** Hoffmann et al. found that the compute-optimal `N` and `D` both scale as roughly the same power of `C` ($N_{opt} ∝ \mathbf{C}^{0.5}$, $D_{opt} ∝ \mathbf{C}^{0.5}$ in their fit) — meaning **model size and data size should be scaled together, in roughly equal proportion**, as compute grows. A convenient way to state their finding is as an approximate ratio: at compute-optimal, $D_{opt} \approx  20 \times  N_{opt}$ — for every parameter, train on roughly 20 tokens. This is the headline result that made "Chinchilla" famous: most large models trained before this paper (including the original GPT-3) had `D/N` far below `20`, meaning they were **oversized and undertrained** for the compute spent on them — a smaller model trained on more tokens would have reached lower loss for the *same* compute cost.
+**Step 2b — the empirical finding, stated (not derived).** Hoffmann et al. found that the compute-optimal $N$ and $D$ both scale as roughly the same power of $\mathbf{C}$ ($N_{opt} ∝ \mathbf{C}^{0.5}$, $D_{opt} ∝ \mathbf{C}^{0.5}$ in their fit) — meaning **model size and data size should be scaled together, in roughly equal proportion**, as compute grows. A convenient way to state their finding is as an approximate ratio: at compute-optimal, $D_{opt} \approx  20 \times  N_{opt}$ — for every parameter, train on roughly 20 tokens. This is the headline result that made "Chinchilla" famous: most large models trained before this paper (including the original GPT-3) had $D/N$ far below `20`, meaning they were **oversized and undertrained** for the compute spent on them — a smaller model trained on more tokens would have reached lower loss for the *same* compute cost.
 
 **Step 2c — worked numeric example: two training-budget scenarios.** Fix a compute budget $\mathbf{C} = 6 \times  10^{21}$ FLOPs. Using $\mathbf{C} = 6ND$ and the $D_{opt} = 20 N_{opt}$ ratio: substituting gives $\mathbf{C} = 6 \cdot  N_{opt} \cdot  20 N_{opt} = 120 N_{opt}^2$, so $N_{opt} = \sqrt (\mathbf{C} / 120)$.
 
@@ -50,14 +52,14 @@ Increasing `N` tenfold ($100M \rightarrow  1B$ parameters), holding data fixed, 
 **Step 3:** $D_{opt} = 20 \times  N_{opt} \approx  1.414\times 10^{11}$ (≈141B tokens).
 **Step 4:** predicted loss at this compute-optimal point, $\mathbf{L}(N_{opt}, D_{opt}) \approx  2.182$ nats/token (computed exactly in code below).
 
-Now compare two *sub-optimal* ways to spend the exact same compute budget `C`:
+Now compare two *sub-optimal* ways to spend the exact same compute budget $\mathbf{C}$:
 
-- **Scenario B — "too big, undertrained":** a model 5× larger than compute-optimal, $N_b = 5 \times  N_{opt} \approx  3.536\times 10^{10}$ (≈35B parameters). To keep the same compute `C`, this forces $D_b = \mathbf{C} / (6 N_b) \approx  2.828\times 10^{10}$ (≈28B tokens) — far below the $20\times $ ratio. Predicted loss: $\mathbf{L}(N_b, D_b) \approx  2.282$.
+- **Scenario B — "too big, undertrained":** a model 5× larger than compute-optimal, $N_b = 5 \times  N_{opt} \approx  3.536\times 10^{10}$ (≈35B parameters). To keep the same compute $\mathbf{C}$, this forces $D_b = \mathbf{C} / (6 N_b) \approx  2.828\times 10^{10}$ (≈28B tokens) — far below the $20\times $ ratio. Predicted loss: $\mathbf{L}(N_b, D_b) \approx  2.282$.
 - **Scenario C — "too small, overtrained":** a model 5× smaller than compute-optimal, $N_c = N_{opt} / 5 \approx  1.414\times 10^9$ (≈1.4B parameters), forcing $D_c = \mathbf{C} / (6 N_c) \approx  7.071\times 10^{11}$ (≈707B tokens). Predicted loss: $\mathbf{L}(N_c, D_c) \approx  2.202$.
 
 Both scenarios B and C, despite spending the *identical* compute budget as the optimal point, land on **higher** loss (`2.282` and `2.202` respectively, versus `2.182` at compute-optimal) — a direct numeric illustration of why "just make the model bigger" or "just train on more data" without balancing the other resource wastes compute. All four loss values above are computed to full precision in the code below; the rounded values quoted here match it.
 
-**Step 2d — why this matters practically.** Before spending a compute budget on a training run, a lab can (1) train several small, cheap models across a range of `N`/`D`, (2) fit the constants `E, A, B, alpha, beta` to their observed losses, and (3) use the resulting formula and the $\mathbf{C} = 6ND$ constraint to solve for the loss-minimizing `(N, D)` pair *for their actual budget*, without ever training the large model until the recipe is chosen. This is the concrete decision scaling laws exist to support.
+**Step 2d — why this matters practically.** Before spending a compute budget on a training run, a lab can (1) train several small, cheap models across a range of $N$/$D$, (2) fit the constants `E, A, B, alpha, beta` to their observed losses, and (3) use the resulting formula and the $\mathbf{C} = 6ND$ constraint to solve for the loss-minimizing `(N, D)` pair *for their actual budget*, without ever training the large model until the recipe is chosen. This is the concrete decision scaling laws exist to support.
 
 ## Where This Is Used in Machine Learning
 
@@ -137,7 +139,8 @@ for label, N, D in [("optimal", N_opt, D_opt), ("scenario B (5x bigger)", N_b, D
 
 Output:
 
-```
+
+$$
 Predicted loss vs. parameter count (D fixed at 3e11 tokens):
   N=1e+07  predicted loss = 3.6353
   N=1e+08  predicted loss = 2.7155
@@ -148,12 +151,13 @@ Predicted loss vs. parameter count (D fixed at 3e11 tokens):
 L(N=1e+08, D=1e+10) = 3.115295
 L(N=1e+09, D=1e+10) = 2.694875
 
-optimal                      N=7.071e+09  D=1.414e+11  C=6.000e+21  L=2.1820
-scenario B (5x bigger)       N=3.536e+10  D=2.828e+10  C=6.000e+21  L=2.2818
-scenario C (5x smaller)      N=1.414e+09  D=7.071e+11  C=6.000e+21  L=2.2022
-```
+optimal                      N=7.071e+09  D=1.414e+11  \mathbf{C}=6.000e+21  L=2.1820
+scenario \mathbf{B} (5x bigger)       N=3.536e+10  D=2.828e+10  \mathbf{C}=6.000e+21  L=2.2818
+scenario \mathbf{C} (5x smaller)      N=1.414e+09  D=7.071e+11  \mathbf{C}=6.000e+21  L=2.2022
+$$
 
-Note the loss keeps falling as `N` grows even with `D` fixed (top table) — consistent with the formula's shape, though in practice fixing `D` while growing `N` without bound is not compute-optimal, which is exactly Step 2's point. All three compute-matched scenarios (bottom table) hit $\mathbf{C}=6.000e+21$ exactly, and the optimal split achieves the lowest loss of the three, confirming the Step 2c hand-worked numbers.
+
+Note the loss keeps falling as $N$ grows even with $D$ fixed (top table) — consistent with the formula's shape, though in practice fixing $D$ while growing $N$ without bound is not compute-optimal, which is exactly Step 2's point. All three compute-matched scenarios (bottom table) hit $\mathbf{C}=6.000e+21$ exactly, and the optimal split achieves the lowest loss of the three, confirming the Step 2c hand-worked numbers.
 
 ## Library Implementation
 
@@ -193,15 +197,17 @@ print(f"fitted slope = {slope:.4f}  (expected -alpha = {-alpha:.4f})")
 
 Output:
 
-```
+
+$$
 N:                 [1.e+07 1.e+08 1.e+09 1.e+10 1.e+11 1.e+12]
 predicted loss:     [3.6353 2.7155 2.2951 2.1029 2.0151 1.975 ]
 log10(N):           [ 7.  8.  9. 10. 11. 12.]
-log10(A/N^alpha):   [ 0.2290 -0.111  -0.4510 -0.7910 -1.131  -1.471 ]
+log10(\mathbf{A}/N^alpha):   [ 0.2290 -0.111  -0.4510 -0.7910 -1.131  -1.471 ]
 fitted slope = -0.3400  (expected -alpha = -0.3400)
-```
+$$
 
-The recovered slope matches $-alpha = -0.34$ exactly (to the precision shown), confirming numerically what the published figures show visually: plotting $\log (loss - \mathbf{E})$ against $\log (\mathbf{N})$ produces a perfectly straight line, because the underlying relationship really is a pure power law once the irreducible-loss floor `E` and the (here fixed) data term are subtracted out. If `matplotlib` were used interactively, `plt.plot(log_N, log_term)` on this data would draw exactly that straight line.
+
+The recovered slope matches $-alpha = -0.34$ exactly (to the precision shown), confirming numerically what the published figures show visually: plotting $\log (loss - \mathbf{E})$ against $\log (\mathbf{N})$ produces a perfectly straight line, because the underlying relationship really is a pure power law once the irreducible-loss floor $E$ and the (here fixed) data term are subtracted out. If `matplotlib` were used interactively, `plt.plot(log_N, log_term)` on this data would draw exactly that straight line.
 
 ## Exercises
 
@@ -212,9 +218,9 @@ The recovered slope matches $-alpha = -0.34$ exactly (to the precision shown), c
    **Answer:** $N_{opt} = \sqrt (\mathbf{C}/120) = \sqrt (1.2\times 10^{22}/120) = \sqrt (1\times 10^{20}) = 1\times 10^{10}$ (10B parameters). $D_{opt} = 20 \times  N_{opt} = 2\times 10^{11}$ (200B tokens). Sanity check: $6 \times  N_{opt} \times  D_{opt} = 6 \times  10^{10} \times  2\times 10^{11} = 1.2\times 10^{22}$, matching the budget exactly.
 
 3. **Diminishing returns, conceptually.** Explain, using the $alpha\approx 0.34$ exponent, why doubling model size late in a scaling curve (e.g., $10^{11} \rightarrow  2\times 10^{11}$ params) buys much less loss reduction than doubling it early (e.g., $10^7 \rightarrow  2\times 10^7$ params), even though both are "one doubling."
-   **Answer:** The loss-reduction term is $\mathbf{A}/\mathbf{N}^alpha$; it is already small at large `N` (since $\mathbf{A}/\mathbf{N}^alpha$ shrinks toward `0` as `N` grows), so an identical *relative* change in `N` produces a much smaller *absolute* change in an already-small quantity than the same relative change would produce at small `N`. Concretely, from the from-scratch table above: $\mathbf{N}=1e7\rightarrow 1e8$ (10×, larger than a doubling but illustrating the same point) drops loss from `3.6353` to `2.7155`, a change of `0.9198`; but $\mathbf{N}=1e10\rightarrow 1e11$ (also 10×) drops loss only from `2.1029` to `2.0151`, a change of `0.0878` — roughly $10\times $ smaller absolute improvement for the same *relative* increase in `N`. This is the power law's diminishing-returns shape made concrete.
+   **Answer:** The loss-reduction term is $\mathbf{A}/\mathbf{N}^alpha$; it is already small at large $N$ (since $\mathbf{A}/\mathbf{N}^alpha$ shrinks toward `0` as $N$ grows), so an identical *relative* change in $N$ produces a much smaller *absolute* change in an already-small quantity than the same relative change would produce at small $N$. Concretely, from the from-scratch table above: $\mathbf{N}=1e7\rightarrow 1e8$ (10×, larger than a doubling but illustrating the same point) drops loss from `3.6353` to `2.7155`, a change of `0.9198`; but $\mathbf{N}=1e10\rightarrow 1e11$ (also 10×) drops loss only from `2.1029` to `2.0151`, a change of `0.0878` — roughly $10\times $ smaller absolute improvement for the same *relative* increase in $N$. This is the power law's diminishing-returns shape made concrete.
 
-4. **Coding exercise.** Modify the From-Scratch Implementation's $predicted_{loss}$ function to accept an $irreducible_{only}=True$ flag that returns just `E` (ignoring the `N` and `D` terms), then use it to compute what fraction of the total predicted loss at the compute-optimal point ($N_{opt}\approx 7.071\times 10^9, D_{opt}\approx 1.414\times 10^{11}$ from Step 2c) is irreducible versus reducible.
+4. **Coding exercise.** Modify the From-Scratch Implementation's $predicted_{loss}$ function to accept an $irreducible_{only}=True$ flag that returns just $E$ (ignoring the $N$ and $D$ terms), then use it to compute what fraction of the total predicted loss at the compute-optimal point ($N_{opt}\approx 7.071\times 10^9, D_{opt}\approx 1.414\times 10^{11}$ from Step 2c) is irreducible versus reducible.
    **Answer:**
    ```python
    def predicted_loss(N, D, irreducible_only=False):
@@ -226,20 +232,20 @@ The recovered slope matches $-alpha = -0.34$ exactly (to the precision shown), c
    L_irred = predicted_loss(N_opt, D_opt, irreducible_only=True)  # 1.69
    fraction_irreducible = L_irred / L_total
    ```
-   Running this gives $L_{total} \approx  2.182037$, $L_{irred} = 1.69$, and $fraction_{irreducible} = 1.69 / 2.182037 \approx  0.7745$ (about `77.5%`). Even at a well-chosen compute-optimal point, over three-quarters of the remaining loss is the fundamental entropy floor of language itself, not something more training could still remove; only the remaining `~22.5%` is addressable by spending more compute.
+   Running this gives $L_{total} \approx  2.182037$, $L_{irred} = 1.69$, and $fraction_{irreducible} = 1.69 / 2.182037 \approx  0.7745$ (about `77.5%`). Even at a well-chosen compute-optimal point, over three-quarters of the remaining loss is the fundamental entropy floor of language itself, not something more training could still remove; only the remaining $~22.5%$ is addressable by spending more compute.
 
 ## Key Takeaways
 
 - **Scaling laws are empirical, not derived** — they are power-law curves *fit* to hundreds of observed training runs, not consequences proven from the Transformer's definition; treat their constants (`E, A, B, alpha, beta`) as measured quantities.
-- The Chinchilla-style law $\mathbf{L}(\mathbf{N},\mathbf{D}) = \mathbf{E} + \mathbf{A}/\mathbf{N}^alpha + \mathbf{B}/\mathbf{D}^beta$ decomposes loss into an irreducible floor (`E`, the entropy of language), a model-size term, and a data-size term, each with diminishing returns (`alpha, beta < 1`).
-- **Compute-optimal training** balances `N` and `D` for a fixed compute budget $\mathbf{C} \approx  6ND$; Chinchilla's finding was that most pre-2022 large models were oversized relative to their training data (`D/N` far below the roughly `20`-token-per-parameter optimum) and would have reached lower loss at the same compute cost with a smaller model trained on more tokens.
+- The Chinchilla-style law $\mathbf{L}(\mathbf{N},\mathbf{D}) = \mathbf{E} + \mathbf{A}/\mathbf{N}^alpha + \mathbf{B}/\mathbf{D}^beta$ decomposes loss into an irreducible floor ($E$, the entropy of language), a model-size term, and a data-size term, each with diminishing returns ($alpha, beta < 1$).
+- **Compute-optimal training** balances $N$ and $D$ for a fixed compute budget $\mathbf{C} \approx  6ND$; Chinchilla's finding was that most pre-2022 large models were oversized relative to their training data ($D/N$ far below the roughly `20`-token-per-parameter optimum) and would have reached lower loss at the same compute cost with a smaller model trained on more tokens.
 - A worked example fixing $\mathbf{C} = 6\times 10^{21}$ FLOPs showed the compute-optimal split ($\mathbf{N}\approx 7.1B, \mathbf{D}\approx 141B$, loss $\approx 2.182$) beating both a $5\times $-too-big/undertrained split (loss $\approx 2.282$) and a $5\times $-too-small/overtrained split (loss $\approx 2.202$) at the *identical* compute cost.
 - Scaling laws let a lab predict a large, expensive model's loss from a handful of small, cheap training runs, turning model-sizing decisions into curve-fitting rather than guesswork — and they justify why adapting an existing pretrained model (fine-tuning, PEFT — the next chapter) is usually more economical than training from scratch outside a few well-resourced labs.
 
 ## Further Reading
 
 - **Kaplan et al., "Scaling Laws for Neural Language Models" (2020)** — the original paper establishing the power-law form of loss versus compute, parameters, and data.
-- **Hoffmann et al., "Training Compute-Optimal Large Language Models" (Chinchilla paper, 2022)** — the source of the two-variable `L(N,D)` law and the compute-optimal `N`/`D` balance used throughout this chapter.
+- **Hoffmann et al., "Training Compute-Optimal Large Language Models" (Chinchilla paper, 2022)** — the source of the two-variable $L(N,D)$ law and the compute-optimal $N$/$D$ balance used throughout this chapter.
 - **Touvron et al., "LLaMA: Open and Efficient Foundation Language Models" (2023)** — an example of a released model family whose sizing was explicitly justified using compute-optimal (and inference-optimal) scaling-law reasoning.
-- **The GPT Architecture Deep Dive chapter of this part** ([06-large-language-models/03-gpt-architecture-deep-dive.md](03-gpt-architecture-deep-dive.md)) — derives the parameter-counting method whose output (`N`) is the key input variable to this chapter's scaling laws.
+- **The GPT Architecture Deep Dive chapter of this part** ([06-large-language-models/03-gpt-architecture-deep-dive.md](03-gpt-architecture-deep-dive.md)) — derives the parameter-counting method whose output ($N$) is the key input variable to this chapter's scaling laws.
 - **The Fine-Tuning and PEFT chapter of this part** ([06-large-language-models/05-fine-tuning-and-peft.md](05-fine-tuning-and-peft.md)) — the practical alternative to training a bigger model from scratch that this chapter's compute-cost reasoning motivates.

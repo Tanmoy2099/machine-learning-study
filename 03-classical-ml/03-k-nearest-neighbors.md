@@ -4,19 +4,19 @@
 
 Every model so far has worked the same way: assume a shape (a line), fit parameters to the data, throw the data away, and keep the parameters. K-nearest neighbors does none of that. It keeps the data and throws away the model.
 
-The entire algorithm is one sentence: **to classify a new point, find the `k` training examples closest to it and take a majority vote.**
+The entire algorithm is one sentence: **to classify a new point, find the $k$ training examples closest to it and take a majority vote.**
 
-That is not a simplification for the intuition section. That is the algorithm. There is no loss function, no gradient, no `w`. "Training" consists of storing the training set, which is why KNN is called a **lazy learner** — it defers all computation until a prediction is requested. Everything expensive happens at prediction time, which is the exact opposite of every other model in this book and has real consequences for deployment.
+That is not a simplification for the intuition section. That is the algorithm. There is no loss function, no gradient, no $\mathbf{w}$. "Training" consists of storing the training set, which is why KNN is called a **lazy learner** — it defers all computation until a prediction is requested. Everything expensive happens at prediction time, which is the exact opposite of every other model in this book and has real consequences for deployment.
 
 The idea is one you already use. Asked to guess a stranger's profession from their clothing, posture, and the neighbourhood they are standing in, you do not fit a parametric model of profession; you think of the people you know who look most like them. Asked whether a mushroom is edible, you compare it to mushrooms you have seen. KNN formalizes "things that resemble each other tend to behave alike" and makes it a classifier.
 
 **What makes it worth studying.** Three things.
 
 1. **It is the simplest possible non-linear classifier.** Logistic regression can only draw a hyperplane. KNN can carve out arbitrarily complicated regions, including disconnected ones — an island of class 1 in the middle of class 0 territory is no problem at all. It gets that expressiveness for free, without any of the machinery of Part 4.
-2. **It makes the bias-variance tradeoff visible in a single integer.** `k = 1` is the most flexible model imaginable: it fits the training data perfectly (each point is its own nearest neighbour) and its decision boundary is a jagged fractal-like shape that changes completely if you move one training point. $k = n$ is the least flexible: it ignores the input entirely and predicts the majority class. Sliding `k` from 1 to `n` walks you continuously from pure variance to pure bias. Nothing else in machine learning exposes the tradeoff so nakedly — this chapter is the concrete companion to [Bias, Variance and Overfitting](../02-ml-foundations/03-bias-variance-overfitting.md).
+2. **It makes the bias-variance tradeoff visible in a single integer.** $k = 1$ is the most flexible model imaginable: it fits the training data perfectly (each point is its own nearest neighbour) and its decision boundary is a jagged fractal-like shape that changes completely if you move one training point. $k = n$ is the least flexible: it ignores the input entirely and predicts the majority class. Sliding $k$ from 1 to `n` walks you continuously from pure variance to pure bias. Nothing else in machine learning exposes the tradeoff so nakedly — this chapter is the concrete companion to [Bias, Variance and Overfitting](../02-ml-foundations/03-bias-variance-overfitting.md).
 3. **It is where the curse of dimensionality bites hardest and is easiest to see.** KNN rests entirely on "close in feature space means similar". In 100 dimensions that premise quietly stops being true, and understanding *why* will change how you think about high-dimensional data generally.
 
-**What makes it painful in practice.** Prediction costs `O(nd)` per query with a naive implementation — you must touch every training point. A million training rows means a million distance computations for every single prediction. The model is also the entire dataset, so it must all be in memory. And because everything depends on distance, it is catastrophically sensitive to feature scaling: a feature measured in millimetres will dominate one measured in metres by a factor of a thousand, purely because of the unit choice. Standardizing is not optional here, it is load-bearing.
+**What makes it painful in practice.** Prediction costs $O(nd)$ per query with a naive implementation — you must touch every training point. A million training rows means a million distance computations for every single prediction. The model is also the entire dataset, so it must all be in memory. And because everything depends on distance, it is catastrophically sensitive to feature scaling: a feature measured in millimetres will dominate one measured in metres by a factor of a thousand, purely because of the unit choice. Standardizing is not optional here, it is load-bearing.
 
 ## The Math
 
@@ -24,21 +24,25 @@ There is no derivation of parameters here, because there are no parameters. The 
 
 ### Distance Metrics
 
-A **distance metric** `d(a, b)` measures how far apart two feature vectors are. Two dominate practice.
+A **distance metric** $d(a, b)$ measures how far apart two feature vectors are. Two dominate practice.
 
 **Euclidean distance (L2)** — straight-line distance, the one from Pythagoras:
 
-```
-d(a, b) = √( Σⱼ (aⱼ − bⱼ)² )
-```
+
+$$
+d(a, b) = \\sqrt { \sum ⱼ (aⱼ - bⱼ} ^2 )
+$$
+
 
 **Manhattan distance (L1)** — also called taxicab or city-block distance, because it is the distance you walk on a grid of streets where you cannot cut through buildings:
 
-```
-d(a, b) = Σⱼ |aⱼ − bⱼ|
-```
 
-Both are special cases of the **Minkowski distance** $(\sum ⱼ|aⱼ - bⱼ|^p)^{1/p}$: `p = 2` is Euclidean, `p = 1` is Manhattan. (scikit-learn's `p` parameter is exactly this.)
+$$
+d(a, b) = \sum ⱼ |aⱼ - bⱼ|
+$$
+
+
+Both are special cases of the **Minkowski distance** $(\sum ⱼ|aⱼ - bⱼ|^p)^{1/p}$: $p = 2$ is Euclidean, $p = 1$ is Manhattan. (scikit-learn's $p$ parameter is exactly this.)
 
 **Worked example: computing both distances step by step.** Take $a = (5, 5)$ (a new point we want to classify) and $b = (7, 6)$ (a training point).
 
@@ -52,23 +56,23 @@ Both are special cases of the **Minkowski distance** $(\sum ⱼ|aⱼ - bⱼ|^p)^
 
 **Step 5 (Manhattan): sum them.** $2 + 1 = 3$.
 
-So `b` is 2.2361 away by Euclidean distance and 3 away by Manhattan. Manhattan is always at least as large as Euclidean in this sense — the direct route is never longer than the grid route.
+So $b$ is 2.2361 away by Euclidean distance and 3 away by Manhattan. Manhattan is always at least as large as Euclidean in this sense — the direct route is never longer than the grid route.
 
 **A second pair, to show the metrics can disagree about *ordering*.** Compare $c = (9, 5)$ and $d = (6, 8)$ against the same $a = (5, 5)$.
 
-- `c`: differences $(-4, 0)$. Euclidean $= \\sqrt {16 + 0}  = 4.0000$. Manhattan $= 4 + 0 = 4$.
-- `d`: differences $(-1, -3)$. Euclidean $= \\sqrt {1 + 9}  = 3.1623$. Manhattan $= 1 + 3 = 4$.
+- $c$: differences $(-4, 0)$. Euclidean $= \\sqrt {16 + 0}  = 4.0000$. Manhattan $= 4 + 0 = 4$.
+- $d$: differences $(-1, -3)$. Euclidean $= \\sqrt {1 + 9}  = 3.1623$. Manhattan $= 1 + 3 = 4$.
 
-By Euclidean distance `d` is clearly nearer (3.16 vs 4.00). By Manhattan they are **tied** at 4. This is the difference between the two metrics in a nutshell: Euclidean rewards being close in *every* coordinate simultaneously, while Manhattan only cares about the total displacement and is indifferent to how it is distributed. In high dimensions Manhattan is often the better choice precisely because it is less dominated by whichever single coordinate happens to differ most.
+By Euclidean distance $d$ is clearly nearer (3.16 vs 4.00). By Manhattan they are **tied** at 4. This is the difference between the two metrics in a nutshell: Euclidean rewards being close in *every* coordinate simultaneously, while Manhattan only cares about the total displacement and is indifferent to how it is distributed. In high dimensions Manhattan is often the better choice precisely because it is less dominated by whichever single coordinate happens to differ most.
 
 **Two practical notes.**
 
-- **Square roots are optional for ranking.** $\\sqrt {\mathbf{u}} $ is monotone in `u`, so sorting by squared distance gives the identical neighbour ordering as sorting by distance. Real implementations skip the square root inside the search loop and save `n` calls to $\sqrt $ per query. Only take the root if you need to report or weight by the actual distance.
+- **Square roots are optional for ranking.** $\\sqrt {\mathbf{u}} $ is monotone in $\mathbf{u}$, so sorting by squared distance gives the identical neighbour ordering as sorting by distance. Real implementations skip the square root inside the search loop and save `n` calls to $\sqrt $ per query. Only take the root if you need to report or weight by the actual distance.
 - **Other metrics exist for other data.** **Cosine distance** ($1 - cos \theta $ between vectors) ignores magnitude and compares only direction, which is what you want for text and for the embedding vectors of Part 6. **Hamming distance** counts differing positions, for categorical or binary features.
 
 ### The Algorithm
 
-To classify a query point `q` given a training set of `n` labelled examples:
+To classify a query point $q$ given a training set of `n` labelled examples:
 
 ```
 1. Compute d(q, xᵢ) for every training example i.        cost: O(nd)
@@ -77,12 +81,12 @@ To classify a query point `q` given a training set of `n` labelled examples:
 4. Return the most common label among them.
 ```
 
-For **regression**, replace step 4 with "return the mean (or median) of the `k` neighbours' target values". Everything else is identical, which is why `KNeighborsRegressor` exists and needs no separate chapter.
+For **regression**, replace step 4 with "return the mean (or median) of the $k$ neighbours' target values". Everything else is identical, which is why `KNeighborsRegressor` exists and needs no separate chapter.
 
 Two refinements you will meet:
 
-- **Distance weighting.** Instead of one vote each, weight each neighbour by `1/d`, so nearer neighbours count more. This softens the arbitrariness of the cutoff at `k` — a neighbour just inside the boundary and one just outside no longer have wildly different influence.
-- **Odd `k` for binary problems**, to avoid tied votes. With `k = 4` and a 2–2 split you need a tie-breaking rule; with `k = 3` you never do. (For `K > 2` classes, ties can still happen at any `k`; sklearn breaks them by class order.)
+- **Distance weighting.** Instead of one vote each, weight each neighbour by $1/d$, so nearer neighbours count more. This softens the arbitrariness of the cutoff at $k$ — a neighbour just inside the boundary and one just outside no longer have wildly different influence.
+- **Odd $k$ for binary problems**, to avoid tied votes. With $k = 4$ and a 2–2 split you need a tie-breaking rule; with $k = 3$ you never do. (For $\mathbf{K} > 2$ classes, ties can still happen at any $k$; sklearn breaks them by class order.)
 
 ### A Fully Worked Classification
 
@@ -131,27 +135,27 @@ Ten labelled training points in two dimensions. Classify the query point $q = (5
 | 9 | Q2 | 4.2426 | 1 |
 | 10 | P1 | 5.6569 | 0 |
 
-**Step 3: vote, for `k = 1`.** The single nearest neighbour is P5 at distance 1.4142, class **0**. Prediction: **class 0**, with "probability" 1.0 — KNN's confidence at `k = 1` is always 100%, which should immediately make you suspicious of it.
+**Step 3: vote, for $k = 1$.** The single nearest neighbour is P5 at distance 1.4142, class **0**. Prediction: **class 0**, with "probability" 1.0 — KNN's confidence at $k = 1$ is always 100%, which should immediately make you suspicious of it.
 
-**Step 4: vote, for `k = 3`.** The three nearest are P5 (class 0), Q1 (class 1), Q5 (class 1). Tally: class 0 gets 1 vote, class 1 gets 2. Prediction: **class 1**, with estimated probability $2/3 = 0.6667$.
+**Step 4: vote, for $k = 3$.** The three nearest are P5 (class 0), Q1 (class 1), Q5 (class 1). Tally: class 0 gets 1 vote, class 1 gets 2. Prediction: **class 1**, with estimated probability $2/3 = 0.6667$.
 
-**The answer flipped.** This is the central lesson of the example. P5 at (4,4) is a lone class-0 point sitting deep in class-1 territory — noise, or at least an unrepresentative example. `k = 1` trusts it completely. `k = 3` outvotes it. Increasing `k` is precisely how you buy robustness to individual bad points, and it is the reason `k = 1` is almost never the right choice on real data.
+**The answer flipped.** This is the central lesson of the example. P5 at (4,4) is a lone class-0 point sitting deep in class-1 territory — noise, or at least an unrepresentative example. $k = 1$ trusts it completely. $k = 3$ outvotes it. Increasing $k$ is precisely how you buy robustness to individual bad points, and it is the reason $k = 1$ is almost never the right choice on real data.
 
-**Step 5: vote, for `k = 5`.** Neighbours are P5(0), Q1(1), Q5(1), Q3(1), P2(0). Tally: 2 versus 3. Prediction: **class 1**, probability $3/5 = 0.6$. Same answer, slightly less confident, because the fifth neighbour P2 is a class-0 point.
+**Step 5: vote, for $k = 5$.** Neighbours are P5(0), Q1(1), Q5(1), Q3(1), P2(0). Tally: 2 versus 3. Prediction: **class 1**, probability $3/5 = 0.6$. Same answer, slightly less confident, because the fifth neighbour P2 is a class-0 point.
 
-**Step 6: vote, for `k = 9`.** Classes of the first nine, in order: `0, 1, 1, 1, 0, 1, 0, 0, 1`. Tally: class 0 gets 4, class 1 gets 5. Prediction: **class 1**, probability $5/9 = 0.5556$. Notice the confidence steadily decaying toward 0.5 as `k` grows — at $k = n = 10$ the vote would be 5–5, a dead tie, and the query point's location would be completely irrelevant.
+**Step 6: vote, for $k = 9$.** Classes of the first nine, in order: `0, 1, 1, 1, 0, 1, 0, 0, 1`. Tally: class 0 gets 4, class 1 gets 5. Prediction: **class 1**, probability $5/9 = 0.5556$. Notice the confidence steadily decaying toward 0.5 as $k$ grows — at $k = n = 10$ the vote would be 5–5, a dead tie, and the query point's location would be completely irrelevant.
 
-**Step 7: repeat with Manhattan distance, `k = 3`.** The Manhattan distances are P5: 2, Q1: 3, then a **three-way tie at 4** between Q5 (7,3), Q3 (6,8), and Q4 (9,5). Since all three tied points are class 1, the third vote is class 1 no matter how the tie is broken, and the prediction is again **class 1**. The lesson: the metric changed the neighbour *set* (Q3 and Q4 are now contenders for the third slot, which they were not under Euclidean) even though the final answer happened to be stable. On a harder problem it would not be, which is why the metric is a hyperparameter to be validated, not a detail.
+**Step 7: repeat with Manhattan distance, $k = 3$.** The Manhattan distances are P5: 2, Q1: 3, then a **three-way tie at 4** between Q5 (7,3), Q3 (6,8), and Q4 (9,5). Since all three tied points are class 1, the third vote is class 1 no matter how the tie is broken, and the prediction is again **class 1**. The lesson: the metric changed the neighbour *set* (Q3 and Q4 are now contenders for the third slot, which they were not under Euclidean) even though the final answer happened to be stable. On a harder problem it would not be, which is why the metric is a hyperparameter to be validated, not a detail.
 
-**Step 8: note the tie at rank 7–8.** P3 and P4 are both at exactly 4.1231. If you had chosen `k = 7`, which one is included is decided by your sort's tie-breaking rule — i.e. by the order rows happen to sit in your CSV. Both are class 0 here so it does not matter, but be aware that KNN predictions can silently depend on row order. `np.argsort(..., kind="stable")` at least makes it reproducible.
+**Step 8: note the tie at rank 7–8.** P3 and P4 are both at exactly 4.1231. If you had chosen $k = 7$, which one is included is decided by your sort's tie-breaking rule — i.e. by the order rows happen to sit in your CSV. Both are class 0 here so it does not matter, but be aware that KNN predictions can silently depend on row order. `np.argsort(..., kind="stable")` at least makes it reproducible.
 
-### The Effect of `k` on Bias and Variance
+### The Effect of $k$ on Bias and Variance
 
-`k` is the model's only real hyperparameter, and it controls complexity in the opposite direction from what people first expect: **larger `k` means a simpler model.**
+$k$ is the model's only real hyperparameter, and it controls complexity in the opposite direction from what people first expect: **larger $k$ means a simpler model.**
 
-**Small `k` (high variance, low bias).** At `k = 1`, every training point owns a region of space (its Voronoi cell), and the decision boundary is the jagged seam between cells of different classes. Training accuracy is exactly 100% — every training point's nearest neighbour is itself, at distance 0 — which is a perfect illustration of why training accuracy is worthless as an estimate of generalization. Move one training point and the boundary changes locally. Relabel one point and an entire island of the wrong class appears. The model has memorized the noise.
+**Small $k$ (high variance, low bias).** At $k = 1$, every training point owns a region of space (its Voronoi cell), and the decision boundary is the jagged seam between cells of different classes. Training accuracy is exactly 100% — every training point's nearest neighbour is itself, at distance 0 — which is a perfect illustration of why training accuracy is worthless as an estimate of generalization. Move one training point and the boundary changes locally. Relabel one point and an entire island of the wrong class appears. The model has memorized the noise.
 
-**Large `k` (low variance, high bias).** As `k` grows, each prediction averages over more and more of the data, so the boundary smooths out and stops reacting to individual points. Push it far enough and the model becomes constant: at $k = n$ every query gets the same answer, the global majority class, regardless of its features. That is maximal bias — the model cannot represent any structure at all.
+**Large $k$ (low variance, high bias).** As $k$ grows, each prediction averages over more and more of the data, so the boundary smooths out and stops reacting to individual points. Push it far enough and the model becomes constant: at $k = n$ every query gets the same answer, the global majority class, regardless of its features. That is maximal bias — the model cannot represent any structure at all.
 
 **The optimum is in between and must be found empirically**, by cross-validation ([Evaluating Models](../02-ml-foundations/04-evaluating-models.md)). A common rule of thumb is $k \approx  \\sqrt {n} $, but it is a starting point for a search, not an answer.
 
@@ -168,32 +172,32 @@ Ten labelled training points in two dimensions. Classify the query point $q = (5
 | 101 | 0.9000 | 0.9400 |
 | 199 | 0.5050 | 0.4900 |
 
-Read it top to bottom. At `k = 1`, **training accuracy is exactly 1.0000** and test accuracy is 0.9200 — the largest train/test gap in the table, the signature of overfitting. By `k = 3`, training accuracy has dropped to 0.9350 while test accuracy has *risen* to 0.9700: giving up the ability to memorize bought five points of generalization. From there the test score drifts gently down as `k` grows and bias creeps in. At `k = 199` — one less than the entire training set — the model has no local information left at all, and accuracy collapses to 0.49, i.e. chance on a balanced two-class problem.
+Read it top to bottom. At $k = 1$, **training accuracy is exactly 1.0000** and test accuracy is 0.9200 — the largest train/test gap in the table, the signature of overfitting. By $k = 3$, training accuracy has dropped to 0.9350 while test accuracy has *risen* to 0.9700: giving up the ability to memorize bought five points of generalization. From there the test score drifts gently down as $k$ grows and bias creeps in. At $k = 199$ — one less than the entire training set — the model has no local information left at all, and accuracy collapses to 0.49, i.e. chance on a balanced two-class problem.
 
-Two cautions about this table. First, the differences between 0.95 and 0.97 are **two or three test points out of a hundred** and are well inside the noise; the honest conclusion is "anything from 3 to 51 is fine, 1 is bad, 199 is catastrophic", not "3 is optimal". Second, the training-accuracy column is included only to show the `k = 1` pathology. Never select `k` on it: it is monotonically pessimistic in `k` and would always tell you to pick 1.
+Two cautions about this table. First, the differences between 0.95 and 0.97 are **two or three test points out of a hundred** and are well inside the noise; the honest conclusion is "anything from 3 to 51 is fine, 1 is bad, 199 is catastrophic", not "3 is optimal". Second, the training-accuracy column is included only to show the $k = 1$ pathology. Never select $k$ on it: it is monotonically pessimistic in $k$ and would always tell you to pick 1.
 
 ### The Curse of Dimensionality
 
 KNN works because "nearby" means "similar". In high dimensions, **nothing is nearby**, and the algorithm quietly stops working. Three ways to see the same phenomenon.
 
-**View 1: neighbourhoods stop being local.** Suppose your data fills the unit hypercube $[0,1]^d$ uniformly, and you want a neighbourhood containing 10% of the points. In `d` dimensions that neighbourhood is a small cube whose volume must be 0.1, so its edge length is $e = 0.1^{1/d}$.
+**View 1: neighbourhoods stop being local.** Suppose your data fills the unit hypercube $[0,1]^d$ uniformly, and you want a neighbourhood containing 10% of the points. In $d$ dimensions that neighbourhood is a small cube whose volume must be 0.1, so its edge length is $e = 0.1^{1/d}$.
 
-**Step 1:** In `d = 1`, `e = 0.1` — you cover 10% of the line. Genuinely local.
+**Step 1:** In $d = 1$, $e = 0.1$ — you cover 10% of the line. Genuinely local.
 
-**Step 2:** In `d = 2`, $e = 0.1^{1/2} = 0.3162$ — a square covering 32% of each axis' range.
+**Step 2:** In $d = 2$, $e = 0.1^{1/2} = 0.3162$ — a square covering 32% of each axis' range.
 
-**Step 3:** In `d = 10`, $e = 0.1^{1/10} = 0.7943$. To capture a tenth of the data you must span **79% of the range of every single feature.**
+**Step 3:** In $d = 10$, $e = 0.1^{1/10} = 0.7943$. To capture a tenth of the data you must span **79% of the range of every single feature.**
 
-**Step 4:** In `d = 100`, $e = 0.1^{1/100} = 0.9772$. Your "neighbourhood" now spans 98% of every axis. It is not a neighbourhood, it is the entire dataset with a corner shaved off.
+**Step 4:** In $d = 100$, $e = 0.1^{1/100} = 0.9772$. Your "neighbourhood" now spans 98% of every axis. It is not a neighbourhood, it is the entire dataset with a corner shaved off.
 
-The `k` nearest neighbours of a query in 100 dimensions are, by any reasonable standard, not near it. KNN is still computing an average, but it is averaging over the whole space, which is exactly the high-bias failure mode — with none of the compensating stability, since the identity of those far-flung neighbours is noisy.
+The $k$ nearest neighbours of a query in 100 dimensions are, by any reasonable standard, not near it. KNN is still computing an average, but it is averaging over the whole space, which is exactly the high-bias failure mode — with none of the compensating stability, since the identity of those far-flung neighbours is noisy.
 
-**View 2: everything is on the boundary.** What fraction of a `d`-dimensional unit cube lies within 0.1 of a face? The interior "core" is a cube of side 0.8, so the shell fraction is $1 - 0.8^d$. Using the slightly gentler 0.05-thick shell, $1 - 0.9^d$:
+**View 2: everything is on the boundary.** What fraction of a $d$-dimensional unit cube lies within 0.1 of a face? The interior "core" is a cube of side 0.8, so the shell fraction is $1 - 0.8^d$. Using the slightly gentler 0.05-thick shell, $1 - 0.9^d$:
 
-- `d = 1`: 0.100 — 10% of points are near an edge.
-- `d = 10`: 0.651 — most points are near a face.
-- `d = 50`: 0.995.
-- `d = 100`: 0.99997 — essentially every point is on the boundary of the space.
+- $d = 1$: 0.100 — 10% of points are near an edge.
+- $d = 10$: 0.651 — most points are near a face.
+- $d = 50$: 0.995.
+- $d = 100$: 0.99997 — essentially every point is on the boundary of the space.
 
 Every point being an edge case means every prediction is an extrapolation, and there are no neighbours "surrounding" a query to interpolate between.
 
@@ -214,19 +218,19 @@ In two dimensions the closest point is 136 times closer than the farthest — "n
 
 **Recommender systems.** "Users who liked what you liked also liked X" is user-based collaborative filtering, which is KNN with cosine distance over a user-item matrix. Item-item KNN ("customers who bought this also bought") powered Amazon's recommendations for years and remains a strong baseline. Part 8's [Recommendation Systems](../08-ml-interviews-and-systems/02-recommendation-systems.md) develops this.
 
-**Vector search and RAG.** This is where KNN matters most in 2020s ML. Embed documents into vectors with a neural model, embed the query the same way, and retrieve the `k` nearest documents by cosine distance — that is retrieval-augmented generation's retrieval step, and it is KNN. The whole vector-database industry (FAISS, Pinecone, pgvector) exists to make this specific operation fast at billion-scale, using **approximate** nearest neighbour indexes (HNSW graphs, IVF, product quantization) that trade a little recall for enormous speed. Note the irony: everything above says KNN fails in high dimensions, yet embeddings are 768- or 1536-dimensional. The escape is that learned embeddings do not fill their space uniformly — they occupy a much lower-dimensional manifold — so distances do not concentrate the way the uniform-cube analysis predicts.
+**Vector search and RAG.** This is where KNN matters most in 2020s ML. Embed documents into vectors with a neural model, embed the query the same way, and retrieve the $k$ nearest documents by cosine distance — that is retrieval-augmented generation's retrieval step, and it is KNN. The whole vector-database industry (FAISS, Pinecone, pgvector) exists to make this specific operation fast at billion-scale, using **approximate** nearest neighbour indexes (HNSW graphs, IVF, product quantization) that trade a little recall for enormous speed. Note the irony: everything above says KNN fails in high dimensions, yet embeddings are 768- or 1536-dimensional. The escape is that learned embeddings do not fill their space uniformly — they occupy a much lower-dimensional manifold — so distances do not concentrate the way the uniform-cube analysis predicts.
 
-**Anomaly detection.** If a point's distance to its `k`th nearest neighbour is unusually large, it is in a sparse region and probably anomalous. `sklearn.neighbors.LocalOutlierFactor` refines this into a density comparison and is a standard first tool for fraud and monitoring.
+**Anomaly detection.** If a point's distance to its $k$th nearest neighbour is unusually large, it is in a sparse region and probably anomalous. `sklearn.neighbors.LocalOutlierFactor` refines this into a density comparison and is a standard first tool for fraud and monitoring.
 
 **Imputing missing values.** `sklearn.impute.KNNImputer` fills a missing cell with the average of that column among the rows most similar on the *other* columns. Usually better than mean imputation, at real computational cost. See [Data, Features and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md).
 
-**As a baseline and as a diagnostic.** KNN with a validated `k` is a fast sanity check on whether your features carry any local signal at all. If KNN on your features cannot beat the majority-class baseline, the problem is usually the features, not the model. And because KNN needs no training, it is the cheapest possible way to check that a labelling pipeline produces separable classes.
+**As a baseline and as a diagnostic.** KNN with a validated $k$ is a fast sanity check on whether your features carry any local signal at all. If KNN on your features cannot beat the majority-class baseline, the problem is usually the features, not the model. And because KNN needs no training, it is the cheapest possible way to check that a labelling pipeline produces separable classes.
 
 **Where it is deliberately avoided:** any low-latency, high-volume serving path with a large training set. A logistic regression predicts in microseconds from a few hundred floats; exact KNN over ten million rows does not. When you see KNN in production it is almost always behind an approximate index.
 
 ## Diagrams
 
-**Diagram 1: the worked classification of $q = (5, 5)$.** Distances, sorting, and how the vote changes with `k`.
+**Diagram 1: the worked classification of $q = (5, 5)$.** Distances, sorting, and how the vote changes with $k$.
 
 ```mermaid
 flowchart TD
@@ -247,7 +251,7 @@ flowchart TD
     K9 --> FLIP
 ```
 
-**Diagram 2: how `k` moves the decision boundary, and the bias-variance tradeoff.** Numbers are the measured train/test accuracies from the code below.
+**Diagram 2: how $k$ moves the decision boundary, and the bias-variance tradeoff.** Numbers are the measured train/test accuracies from the code below.
 
 ```mermaid
 flowchart LR
@@ -286,7 +290,7 @@ flowchart TD
 
 ## From-Scratch Implementation
 
-KNN in NumPy, with both metrics, run first on the ten-point toy problem worked through above and then on a larger set to expose the `k` curve.
+KNN in NumPy, with both metrics, run first on the ten-point toy problem worked through above and then on a larger set to expose the $k$ curve.
 
 ```python
 import numpy as np
@@ -389,9 +393,9 @@ k=3 with Manhattan distance: class 1
 199     0.5050     0.4900
 ```
 
-**Reading the output.** The first block reproduces the hand-worked table exactly, including the rank 6 inversion that shows the metrics disagreeing: Q4 at (9,5) is the *sixth* nearest by Euclidean distance (4.0000) but tied for *third* by Manhattan (4.0). The `k` sweep reproduces the table from the math section: perfect training accuracy at `k = 1` with the worst train/test gap, the best test score at `k = 3`, a long flat plateau, and total collapse to chance at `k = 199`.
+**Reading the output.** The first block reproduces the hand-worked table exactly, including the rank 6 inversion that shows the metrics disagreeing: Q4 at (9,5) is the *sixth* nearest by Euclidean distance (4.0000) but tied for *third* by Manhattan (4.0). The $k$ sweep reproduces the table from the math section: perfect training accuracy at $k = 1$ with the worst train/test gap, the best test score at $k = 3$, a long flat plateau, and total collapse to chance at $k = 199$.
 
-One implementation detail worth internalizing. The `distances` function has no Python loop — $\mathbf{X} - point$ broadcasts the query across all `n` rows and NumPy does the arithmetic in C. A Python loop over rows would be roughly 100× slower and is the single most common performance mistake in hand-written KNN. Even so, $knn_{predict}$ *does* loop over query points, which is why the `k = 199` row takes noticeably longer than the rest: the cost is `O(n_query × n_train × d)` no matter what, and that is KNN's real weakness.
+One implementation detail worth internalizing. The `distances` function has no Python loop — $\mathbf{X} - point$ broadcasts the query across all `n` rows and NumPy does the arithmetic in C. A Python loop over rows would be roughly 100× slower and is the single most common performance mistake in hand-written KNN. Even so, $knn_{predict}$ *does* loop over query points, which is why the $k = 199$ row takes noticeably longer than the rest: the cost is `O(n_query × n_train × d)` no matter what, and that is KNN's real weakness.
 
 ## Library Implementation
 
@@ -488,17 +492,17 @@ k=25, weights=distance : test acc = 0.9000
 
 The toy block matches the hand computation to the digit: $predict_{proba}$ returns exactly the vote fractions `1.0000`, `0.6667`, `0.6000`, `0.5556` derived in Steps 3–6, `kneighbors` returns the three distances `1.4142, 2.2361, 2.8284` from the table, and the Manhattan run agrees. That agreement is the point of running both implementations.
 
-The `k` sweep uses a *different* train/test split from the from-scratch run (sklearn's stratified $train_{test}_split$ rather than a raw permutation), and the accuracies differ by a couple of points as a result — 0.89–0.92 here versus 0.92–0.97 there. **That spread, across nothing but a reshuffle, is larger than the spread across `k` from 3 to 101.** It is the most useful thing in this output: it says the apparent "best `k`" from a single split is mostly noise. The 5-fold CV column, which averages over five splits, is correspondingly flatter and more trustworthy, and it declines to pick a winner between `k = 11` (0.9350) and `k = 101` (0.9350) — which is the honest answer.
+The $k$ sweep uses a *different* train/test split from the from-scratch run (sklearn's stratified $train_{test}_split$ rather than a raw permutation), and the accuracies differ by a couple of points as a result — 0.89–0.92 here versus 0.92–0.97 there. **That spread, across nothing but a reshuffle, is larger than the spread across $k$ from 3 to 101.** It is the most useful thing in this output: it says the apparent "best $k$" from a single split is mostly noise. The 5-fold CV column, which averages over five splits, is correspondingly flatter and more trustworthy, and it declines to pick a winner between $k = 11$ (0.9350) and $k = 101$ (0.9350) — which is the honest answer.
 
 The scaling experiment is the practical headline. Multiplying one feature by 1000 — changing metres to millimetres, a decision with no informational content whatsoever — drops test accuracy from 0.89 to **0.80**, because Euclidean distance is now essentially one-dimensional: the second feature's differences are a thousand times larger and completely determine which points count as near. Wrapping the same estimator in a `StandardScaler` restores 0.89 exactly. **Always put KNN in a pipeline with a scaler.** (Inside $cross_{val}_score$, the pipeline also refits the scaler per fold, which is the only leak-free way to do it.)
 
-Finally, $weights="distance"$ did *not* help here (0.9000 versus 0.9200 for uniform). It usually helps when `k` is large relative to the local density; it is a hyperparameter to try, not a free win.
+Finally, $weights="distance"$ did *not* help here (0.9000 versus 0.9200 for uniform). It usually helps when $k$ is large relative to the local density; it is a hyperparameter to try, not a free win.
 
 Two `KNeighborsClassifier` options worth knowing: `algorithm` ($"kd_{tree}"$, $"ball_{tree}"$, or `"brute"`) chooses the spatial index, and `"auto"` picks for you — KD-trees give big speedups in low dimensions and degrade to brute force above roughly 20 features, which is the curse of dimensionality showing up in the *runtime* as well as the accuracy. $n_{jobs}=-1$ parallelizes the query across cores, which is the cheapest real speedup available.
 
 ## Exercises
 
-1. **Hand-classify a point with `k = 3`.** Given this training set, classify the query $q = (3, 4)$ using Euclidean distance and `k = 3`. Then redo it with `k = 5`, and state which answer you would trust.
+1. **Hand-classify a point with $k = 3$.** Given this training set, classify the query $q = (3, 4)$ using Euclidean distance and $k = 3$. Then redo it with $k = 5$, and state which answer you would trust.
 
    | Point | Coords | Class |
    |---|---|---|
@@ -526,28 +530,28 @@ Two `KNeighborsClassifier` options worth knowing: `algorithm` ($"kd_{tree}"$, $"
 
    *Step 2 — sort.* `B (1.4142, red)`, `G (1.4142, red)`, then `C (2.2361, blue)` and `D (2.2361, blue)` tied, then `A (2.8284, red)`, `E (3.0, red)`, `F (3.1623, blue)`.
 
-   *Step 3 — `k = 3`.* The first two slots are B and G, both red. The third slot is a tie between C and D — but both are blue, so it does not matter. Votes: **red 2, blue 1 → predict red**, with confidence $2/3 = 0.667$.
+   *Step 3 — $k = 3$.* The first two slots are B and G, both red. The third slot is a tie between C and D — but both are blue, so it does not matter. Votes: **red 2, blue 1 → predict red**, with confidence $2/3 = 0.667$.
 
-   *Step 4 — `k = 5`.* Neighbours are B(red), G(red), C(blue), D(blue), A(red). Votes: **red 3, blue 2 → predict red**, confidence $3/5 = 0.6$.
+   *Step 4 — $k = 5$.* Neighbours are B(red), G(red), C(blue), D(blue), A(red). Votes: **red 3, blue 2 → predict red**, confidence $3/5 = 0.6$.
 
-   *Step 5 — which to trust.* Both say red, which is reassuring, and with only seven training points that is about as much as you can ask. But note the fragility: there is a genuine two-way tie at rank 1–2 and another at rank 3–4, so with a different row order and `k = 4` you could get a 2–2 split. The honest answer on a seven-point dataset is "red, weakly" — and the general lesson is that KNN's confidence numbers (`2/3`, `3/5`) are just vote fractions, not calibrated probabilities. They can only take $k + 1$ distinct values.
+   *Step 5 — which to trust.* Both say red, which is reassuring, and with only seven training points that is about as much as you can ask. But note the fragility: there is a genuine two-way tie at rank 1–2 and another at rank 3–4, so with a different row order and $k = 4$ you could get a 2–2 split. The honest answer on a seven-point dataset is "red, weakly" — and the general lesson is that KNN's confidence numbers ($2/3$, $3/5$) are just vote fractions, not calibrated probabilities. They can only take $k + 1$ distinct values.
 
-2. **Why does `k = 1` always achieve 100% training accuracy, and why is that not evidence of anything?** Then explain what leave-one-out cross-validation would report for `k = 1` on the same data, and why it differs.
+2. **Why does $k = 1$ always achieve 100% training accuracy, and why is that not evidence of anything?** Then explain what leave-one-out cross-validation would report for $k = 1$ on the same data, and why it differs.
 
-   **Answer.** When you evaluate a `k = 1` model on its own training set, the nearest neighbour of training point `xᵢ` is `xᵢ` itself, at distance exactly 0. No other point can be closer. So the predicted label is the point's own label, and the accuracy is 1.0000 by construction — regardless of whether the features contain any signal at all. Replace every feature with random noise and `k = 1` still scores 1.0000 on training data. **It measures memorization, not generalization**, and it is the cleanest example in the book of why training accuracy is not evidence.
+   **Answer.** When you evaluate a $k = 1$ model on its own training set, the nearest neighbour of training point `xᵢ` is `xᵢ` itself, at distance exactly 0. No other point can be closer. So the predicted label is the point's own label, and the accuracy is 1.0000 by construction — regardless of whether the features contain any signal at all. Replace every feature with random noise and $k = 1$ still scores 1.0000 on training data. **It measures memorization, not generalization**, and it is the cleanest example in the book of why training accuracy is not evidence.
 
-   Leave-one-out cross-validation removes exactly this degeneracy: to score point `i`, it fits on the other $n - 1$ points, so `xᵢ` is no longer available to be its own neighbour, and the prediction comes from the genuinely nearest *other* point. On the from-scratch dataset LOO would report something near the 0.92 test accuracy rather than 1.0. On pure noise it would report chance. This is also why sklearn's $cross_{val}_score$ gave sane numbers for `k = 1` (0.9000) while $clf.score(X_{tr}, y_{tr})$ gave 1.0000 — the CV column is the one to read.
+   Leave-one-out cross-validation removes exactly this degeneracy: to score point `i`, it fits on the other $n - 1$ points, so `xᵢ` is no longer available to be its own neighbour, and the prediction comes from the genuinely nearest *other* point. On the from-scratch dataset LOO would report something near the 0.92 test accuracy rather than 1.0. On pure noise it would report chance. This is also why sklearn's $cross_{val}_score$ gave sane numbers for $k = 1$ (0.9000) while $clf.score(X_{tr}, y_{tr})$ gave 1.0000 — the CV column is the one to read.
 
-3. **The curse of dimensionality, by hand.** (a) To capture 5% of uniformly distributed data, what edge length does the neighbourhood cube need in `d = 1`, `d = 4`, and `d = 20`? (b) A colleague says "I'll just add more features, KNN can only get better." Give the specific mechanism by which this is wrong, and contrast it with what happens to logistic regression.
+3. **The curse of dimensionality, by hand.** (a) To capture 5% of uniformly distributed data, what edge length does the neighbourhood cube need in $d = 1$, $d = 4$, and $d = 20$? (b) A colleague says "I'll just add more features, KNN can only get better." Give the specific mechanism by which this is wrong, and contrast it with what happens to logistic regression.
 
    **Answer.**
 
    *(a)* The required edge is $e = 0.05^{1/d}$.
-   - `d = 1`: `e = 0.05` — a genuinely local 5% slice of the line.
-   - `d = 4`: $e = 0.05^{0.25}$. Since $ln(0.05) = -2.9957$, $e = \exp (-2.9957/4) = \exp (-0.7489) = 0.4729$ — the "neighbourhood" already spans 47% of every axis.
-   - `d = 20`: $e = \exp (-2.9957/20) = \exp (-0.14979) = 0.8609$ — 86% of every axis, for a *twentieth* of the data.
+   - $d = 1$: $e = 0.05$ — a genuinely local 5% slice of the line.
+   - $d = 4$: $e = 0.05^{0.25}$. Since $ln(0.05) = -2.9957$, $e = \exp (-2.9957/4) = \exp (-0.7489) = 0.4729$ — the "neighbourhood" already spans 47% of every axis.
+   - $d = 20$: $e = \exp (-2.9957/20) = \exp (-0.14979) = 0.8609$ — 86% of every axis, for a *twentieth* of the data.
 
-   *(b)* The mechanism is that **Euclidean distance sums contributions from all `d` features with equal weight, and KNN has no way to down-weight a useless one.** Suppose two features carry all the signal and you add fifty of pure noise. The squared distance between two points becomes $(signal part) + (sum of 50 noise terms)$. The noise part is a sum of 50 random contributions with nonzero mean, so it grows roughly linearly in the number of junk features and swamps the two-dimensional signal part. The neighbour ranking is then decided almost entirely by noise, and accuracy decays toward chance. On top of that, the analysis in (a) says the neighbours are no longer local anyway.
+   *(b)* The mechanism is that **Euclidean distance sums contributions from all $d$ features with equal weight, and KNN has no way to down-weight a useless one.** Suppose two features carry all the signal and you add fifty of pure noise. The squared distance between two points becomes $(signal part) + (sum of 50 noise terms)$. The noise part is a sum of 50 random contributions with nonzero mean, so it grows roughly linearly in the number of junk features and swamps the two-dimensional signal part. The neighbour ranking is then decided almost entirely by noise, and accuracy decays toward chance. On top of that, the analysis in (a) says the neighbours are no longer local anyway.
 
    Logistic regression is structurally protected: it fits one weight per feature, and a feature uncorrelated with the target gets a weight near zero, so its contribution to `wᵀx` vanishes. It pays only a variance cost (more parameters to estimate from the same data), which regularization further limits — this is exactly what ridge and lasso are for. Trees are protected too, because a split on a noise feature yields no information gain and is never chosen. **KNN is the model most damaged by irrelevant features, and it is the reason feature selection or PCA is close to mandatory before using it.**
 
@@ -604,36 +608,38 @@ Two `KNeighborsClassifier` options worth knowing: `algorithm` ($"kd_{tree}"$, $"
 
    Output:
 
-   ```
-    noise dims |  KNN uniform  KNN weighted  LogisticRegression
+   
+$$
+noise dims |  KNN uniform  KNN weighted  LogisticRegression
              0 |     0.9500        0.9400          0.9600
              2 |     0.9300        0.9100          0.9500
             10 |     0.7600        0.7600          0.9300
             50 |     0.6800        0.6800          0.9600
            200 |     0.5600        0.5600          0.8200
-   ```
+$$
 
-   What to read from it. With no junk features KNN and logistic regression are indistinguishable (0.95 vs 0.96). Every batch of noise columns costs KNN accuracy: 0.93 at 2 extra dimensions, 0.76 at 10, 0.68 at 50, and **0.56 — barely above chance — at 200.** The two informative features are still there, unchanged, and still just as separable; KNN simply cannot find them any more, because 200 noise terms dominate every distance computation. Logistic regression on the identical matrices holds 0.96 at 50 noise dimensions and only drops to 0.82 at 200, where it is fitting 202 parameters from 300 examples — that is ordinary overfitting, curable with a smaller `C`, not a breakdown of the distance concept itself.
 
-   Distance weighting does not rescue anything: it is within one test point of the uniform version at every dimension, and identical to four decimals from 10 noise columns onward. That is worth knowing. Weighting changes *how* the `k` chosen neighbours vote, but the curse of dimensionality corrupts *which* neighbours get chosen, and no voting scheme can repair a neighbour set that is effectively random.
+   What to read from it. With no junk features KNN and logistic regression are indistinguishable (0.95 vs 0.96). Every batch of noise columns costs KNN accuracy: 0.93 at 2 extra dimensions, 0.76 at 10, 0.68 at 50, and **0.56 — barely above chance — at 200.** The two informative features are still there, unchanged, and still just as separable; KNN simply cannot find them any more, because 200 noise terms dominate every distance computation. Logistic regression on the identical matrices holds 0.96 at 50 noise dimensions and only drops to 0.82 at 200, where it is fitting 202 parameters from 300 examples — that is ordinary overfitting, curable with a smaller $\mathbf{C}$, not a breakdown of the distance concept itself.
+
+   Distance weighting does not rescue anything: it is within one test point of the uniform version at every dimension, and identical to four decimals from 10 noise columns onward. That is worth knowing. Weighting changes *how* the $k$ chosen neighbours vote, but the curse of dimensionality corrupts *which* neighbours get chosen, and no voting scheme can repair a neighbour set that is effectively random.
 
 ## Key Takeaways
 
-- **KNN has no training phase and no parameters.** It stores the data and does all the work at prediction time — "lazy learning". Prediction costs `O(nd)` per query and the model *is* the dataset, which is the opposite of every other model in this book and the main obstacle to deploying it.
-- **The algorithm is: compute all distances, sort, take the `k` closest, majority vote.** For regression, average the neighbours' targets instead. That is the whole thing.
+- **KNN has no training phase and no parameters.** It stores the data and does all the work at prediction time — "lazy learning". Prediction costs $O(nd)$ per query and the model *is* the dataset, which is the opposite of every other model in this book and the main obstacle to deploying it.
+- **The algorithm is: compute all distances, sort, take the $k$ closest, majority vote.** For regression, average the neighbours' targets instead. That is the whole thing.
 - **Euclidean (L2) is $\\sqrt  \sum (aⱼ-bⱼ)²$; Manhattan (L1) is $\sum |aⱼ-bⱼ|$.** They can rank neighbours differently: from `(5,5)`, the point `(9,5)` is 6th nearest by Euclidean (4.0000) but tied for 3rd by Manhattan (4.0). Skip the square root when you only need the ordering.
-- **`k` is the bias-variance dial, and larger `k` means a *simpler* model.** In the worked 10-point example the prediction flipped from class 0 at `k = 1` (trusting one noisy point at (4,4)) to class 1 at `k = 3` (outvoting it). In the measured sweep, `k = 1` gave train 1.0000 / test 0.9200; `k = 3` gave 0.9350 / 0.9700; `k = 199` collapsed to 0.4900, i.e. chance.
-- **`k = 1` always scores 100% on training data** because every point is its own nearest neighbour. This is true even on pure noise, so training accuracy is meaningless here — select `k` by cross-validation, and report a range of acceptable values rather than a single winner, since differences of 0.02 are a couple of test points.
+- **$k$ is the bias-variance dial, and larger $k$ means a *simpler* model.** In the worked 10-point example the prediction flipped from class 0 at $k = 1$ (trusting one noisy point at (4,4)) to class 1 at $k = 3$ (outvoting it). In the measured sweep, $k = 1$ gave train 1.0000 / test 0.9200; $k = 3$ gave 0.9350 / 0.9700; $k = 199$ collapsed to 0.4900, i.e. chance.
+- **$k = 1$ always scores 100% on training data** because every point is its own nearest neighbour. This is true even on pure noise, so training accuracy is meaningless here — select $k$ by cross-validation, and report a range of acceptable values rather than a single winner, since differences of 0.02 are a couple of test points.
 - **Scale your features or the model is broken.** Multiplying one feature by 1000 dropped test accuracy from 0.89 to 0.80 in the measured example, purely from a unit change. Always use $make_{pipeline}(StandardScaler(), KNeighborsClassifier(...))$.
-- **The curse of dimensionality is KNN's fundamental limit.** To capture 10% of uniform data you need an edge of $0.1^{1/d}$: 0.10 in 1D, 0.794 in 10D, 0.977 in 100D. Almost all points sit near a boundary (99.997% in 100D), and nearest/farthest distance ratios collapse from 135.6× at `d = 2` to 1.11× at `d = 1000`.
+- **The curse of dimensionality is KNN's fundamental limit.** To capture 10% of uniform data you need an edge of $0.1^{1/d}$: 0.10 in 1D, 0.794 in 10D, 0.977 in 100D. Almost all points sit near a boundary (99.997% in 100D), and nearest/farthest distance ratios collapse from 135.6× at $d = 2$ to 1.11× at $d = 1000$.
 - **KNN gives every feature an equal vote and cannot learn to ignore one.** Adding 200 noise columns to a 2-feature problem drove KNN from 0.95 to 0.56 (near chance) while logistic regression held 0.82. Feature selection or PCA before KNN is close to mandatory.
 - **Distance weighting ($weights="distance"$) is a hyperparameter, not a free win** — it was neutral-to-harmful in both measured experiments. It cannot rescue a corrupted neighbour set.
-- **KNN's modern relevance is vector search.** Embedding retrieval, RAG, and recommender systems are KNN with cosine distance plus an approximate index (HNSW, IVF, FAISS). It works at `d = 1536` despite everything above because learned embeddings occupy a low-dimensional manifold rather than filling their space uniformly.
+- **KNN's modern relevance is vector search.** Embedding retrieval, RAG, and recommender systems are KNN with cosine distance plus an approximate index (HNSW, IVF, FAISS). It works at $d = 1536$ despite everything above because learned embeddings occupy a low-dimensional manifold rather than filling their space uniformly.
 - **KNN's $predict_{proba}$ is just the vote fraction** and can only take $k + 1$ distinct values. It is not a calibrated probability — do not threshold it as though it were without checking.
 
 ## Further Reading
 
-- **Gareth James et al., *An Introduction to Statistical Learning*, Sections 2.2.3 and 4.7.6** — KNN introduced alongside the bias-variance decomposition, with the classic pictures of how the `k = 1`, `k = 10`, and `k = 100` decision boundaries compare against the Bayes-optimal boundary. Free online.
+- **Gareth James et al., *An Introduction to Statistical Learning*, Sections 2.2.3 and 4.7.6** — KNN introduced alongside the bias-variance decomposition, with the classic pictures of how the $k = 1$, $k = 10$, and $k = 100$ decision boundaries compare against the Bayes-optimal boundary. Free online.
 - **Hastie, Tibshirani and Friedman, *The Elements of Statistical Learning*, Chapter 13.3 and Section 2.5** — nearest-neighbour methods at depth, plus the definitive short treatment of the curse of dimensionality with the same edge-length calculation done in this chapter. Section 13.4 covers adaptive metrics, which is what you reach for when plain Euclidean distance fails. Free online.
 - **Beyer, Goldstein, Ramakrishnan and Shaft, "When Is 'Nearest Neighbor' Meaningful?" (ICDT 1999)** — the paper behind View 3 above. It establishes the conditions under which the distance to the nearest point converges to the distance to the farthest, and is short and readable. The most useful thing to cite when someone proposes KNN on 500 raw features.
 - **The scikit-learn User Guide, section 1.6 ("Nearest Neighbors")** — KD-trees versus ball trees versus brute force and when each wins, the full metric list, `KNeighborsRegressor`, `RadiusNeighborsClassifier`, and `NearestNeighbors` for unsupervised retrieval.

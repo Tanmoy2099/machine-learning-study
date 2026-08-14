@@ -21,8 +21,8 @@ Plot these and they lie in a tilted cigar-shaped cloud running from bottom-left 
 
 **Why bother.** Four distinct reasons, and it is worth being clear which one you are chasing, because they pull toward different tools.
 
-1. **The curse of dimensionality.** [K-Nearest Neighbours](03-k-nearest-neighbors.md) showed the damage in detail: to capture 10% of uniformly distributed data you need a neighbourhood spanning $0.1^{1/d}$ of every axis — 0.10 in one dimension, 0.794 in ten, 0.977 in a hundred. Nearly every point sits on the boundary of the space (99.997% in 100 dimensions), and the ratio of the farthest to the nearest distance collapses from 135.6× at `d = 2` to 1.11× at `d = 1000`. Any method that relies on distance — KNN, [k-means](08-clustering.md), kernel [SVMs](06-support-vector-machines.md), radial basis functions — degrades as `d` grows. Cutting `d` restores it.
-2. **Statistical efficiency.** The number of examples needed to estimate a model grows with the number of parameters, and the number of parameters usually grows with `d`. With 200 rows and 500 columns, almost any model can fit the training data perfectly and none of them will generalize ([Bias, Variance and Overfitting](../02-ml-foundations/03-bias-variance-overfitting.md)).
+1. **The curse of dimensionality.** [K-Nearest Neighbours](03-k-nearest-neighbors.md) showed the damage in detail: to capture 10% of uniformly distributed data you need a neighbourhood spanning $0.1^{1/d}$ of every axis — 0.10 in one dimension, 0.794 in ten, 0.977 in a hundred. Nearly every point sits on the boundary of the space (99.997% in 100 dimensions), and the ratio of the farthest to the nearest distance collapses from 135.6× at $d = 2$ to 1.11× at $d = 1000$. Any method that relies on distance — KNN, [k-means](08-clustering.md), kernel [SVMs](06-support-vector-machines.md), radial basis functions — degrades as $d$ grows. Cutting $d$ restores it.
+2. **Statistical efficiency.** The number of examples needed to estimate a model grows with the number of parameters, and the number of parameters usually grows with $d$. With 200 rows and 500 columns, almost any model can fit the training data perfectly and none of them will generalize ([Bias, Variance and Overfitting](../02-ml-foundations/03-bias-variance-overfitting.md)).
 3. **Compute and storage.** A 1536-dimensional embedding stored in float32 costs 6 KB per item. Compress to 128 dimensions and a billion-item index goes from 6 TB to 0.5 TB, with the nearest-neighbour search speeding up by a similar factor.
 4. **Visualization.** Humans see in two dimensions. Every "here is a scatter plot of our user embeddings, coloured by segment" chart in every ML deck is a dimensionality reduction, and it is usually t-SNE or UMAP.
 
@@ -38,59 +38,69 @@ The single sentence to carry out of this chapter: **PCA is for compression and p
 
 ### The Objective: What Should a Projection Preserve?
 
-**Step 1: set up the projection.** Take data `X` with `n` rows and `d` columns. Choose a unit vector `v` (so $‖\mathbf{v}‖ = 1$), and project each centred row $\mathbf{x}̃ᵢ = xᵢ - \mathbf{x}̄$ onto it. The projection is a single number, the **score**:
+**Step 1: set up the projection.** Take data $\mathbf{X}$ with `n` rows and $d$ columns. Choose a unit vector $\mathbf{v}$ (so $‖\mathbf{v}‖ = 1$), and project each centred row $\mathbf{x}̃ᵢ = xᵢ - \mathbf{x}̄$ onto it. The projection is a single number, the **score**:
 
-```
-zᵢ = x̃ᵢ · v
-```
 
-Because `v` has length 1, `zᵢ` is the signed distance from the mean along the direction `v` — exactly the coordinate of `xᵢ` in a one-dimensional world whose axis is `v`.
+$$
+zᵢ = \mathbf{x}̃ᵢ \cdot  \mathbf{v}
+$$
 
-**Step 2: two natural objectives, which turn out to be one.** There are two obvious things to ask of `v`.
 
-- **Maximum variance:** choose `v` so the scores `z` are as spread out as possible. Spread is information; a direction along which every point has the same score tells you nothing about which point is which.
-- **Minimum reconstruction error:** rebuild each point as $\mathbf{x}̂ᵢ = \mathbf{x}̄ + zᵢ \mathbf{v}$ and choose `v` to minimize $\sum ᵢ ‖xᵢ - \mathbf{x}̂ᵢ‖²$, the total squared distance from each point to the line.
+Because $\mathbf{v}$ has length 1, `zᵢ` is the signed distance from the mean along the direction $\mathbf{v}$ — exactly the coordinate of `xᵢ` in a one-dimensional world whose axis is $\mathbf{v}$.
 
-These sound different. They are the same problem. By Pythagoras, for each point, $‖\mathbf{x}̃ᵢ‖² = zᵢ² + ‖\mathbf{x}̃ᵢ - zᵢv‖²$ — the squared distance from the mean splits into "along `v`" plus "perpendicular to `v`". Sum over `i`: the left side does not depend on `v` at all, so **maximizing the along-`v` part is identical to minimizing the perpendicular part.** The worked example below verifies this numerically to the last decimal.
+**Step 2: two natural objectives, which turn out to be one.** There are two obvious things to ask of $\mathbf{v}$.
+
+- **Maximum variance:** choose $\mathbf{v}$ so the scores $\mathbf{z}$ are as spread out as possible. Spread is information; a direction along which every point has the same score tells you nothing about which point is which.
+- **Minimum reconstruction error:** rebuild each point as $\mathbf{x}̂ᵢ = \mathbf{x}̄ + zᵢ \mathbf{v}$ and choose $\mathbf{v}$ to minimize $\sum ᵢ ‖xᵢ - \mathbf{x}̂ᵢ‖²$, the total squared distance from each point to the line.
+
+These sound different. They are the same problem. By Pythagoras, for each point, $‖\mathbf{x}̃ᵢ‖² = zᵢ² + ‖\mathbf{x}̃ᵢ - zᵢv‖²$ — the squared distance from the mean splits into "along $\mathbf{v}$" plus "perpendicular to $\mathbf{v}$". Sum over `i`: the left side does not depend on $\mathbf{v}$ at all, so **maximizing the along-$\mathbf{v}$ part is identical to minimizing the perpendicular part.** The worked example below verifies this numerically to the last decimal.
 
 **Step 3: write the variance in matrix form.** With `X̃` the centred data matrix, the sample variance of the scores is
 
-```
-Var(z) = (1/(n−1)) Σᵢ zᵢ² = (1/(n−1)) ‖X̃ v‖² = vᵀ [ (1/(n−1)) X̃ᵀX̃ ] v = vᵀ C v
-```
+
+$$
+Var(\mathbf{z}) = (1/(n-1)) \sum ᵢ zᵢ^2 = (1/(n-1)) ‖\mathbf{X}̃ \mathbf{v}‖^2 = vᵀ [ (1/(n-1)) \mathbf{X}̃ᵀX̃ ] \mathbf{v} = vᵀ \mathbf{C} \mathbf{v}
+$$
+
 
 where $\mathbf{C} = (1/(n-1)) \mathbf{X}̃ᵀX̃$ is the $d \times  d$ **covariance matrix** — entry `C[j,k]` is exactly `Cov(feature j, feature k)` as defined in [Probability and Statistics](../01-math-foundations/03-probability-and-statistics.md), and the diagonal holds the per-feature variances.
 
-**A note on the divisor, because it causes real confusion.** This chapter uses $n - 1$ throughout, matching `numpy.cov`'s default (`ddof=1`) and scikit-learn's $PCA.explained_{variance}_$. Using `n` instead scales every eigenvalue by $(n-1)/n$ and changes nothing about the *directions* or the *ratios* — the eigenvectors are identical and the explained-variance ratios are identical, because the constant cancels. Only the raw eigenvalues shift. Be consistent and it never matters; be inconsistent and you will spend an afternoon on it.
+**A note on the divisor, because it causes real confusion.** This chapter uses $n - 1$ throughout, matching `numpy.cov`'s default ($ddof=1$) and scikit-learn's $PCA.explained_{variance}_$. Using `n` instead scales every eigenvalue by $(n-1)/n$ and changes nothing about the *directions* or the *ratios* — the eigenvectors are identical and the explained-variance ratios are identical, because the constant cancels. Only the raw eigenvalues shift. Be consistent and it never matters; be inconsistent and you will spend an afternoon on it.
 
-**Step 4: the constrained maximization.** We want `max vᵀ C v` subject to $vᵀv = 1$. Without the constraint the answer is "make `v` infinitely long", which is why the constraint is needed. Setting up the Lagrangian $\mathbf{L} = vᵀ \mathbf{C} \mathbf{v} - \lambda (vᵀv - 1)$ and differentiating with respect to `v` gives $2Cv - 2\lambda \mathbf{v} = 0$, that is:
+**Step 4: the constrained maximization.** We want `max vᵀ C v` subject to $vᵀv = 1$. Without the constraint the answer is "make $\mathbf{v}$ infinitely long", which is why the constraint is needed. Setting up the Lagrangian $\mathbf{L} = vᵀ \mathbf{C} \mathbf{v} - \lambda (vᵀv - 1)$ and differentiating with respect to $\mathbf{v}$ gives $2Cv - 2\lambda \mathbf{v} = 0$, that is:
 
-```
-C v = λ v
-```
+
+$$
+\mathbf{C} \mathbf{v} = \lambda  \mathbf{v}
+$$
+
 
 **This is the eigenvector equation**, exactly as derived in [Linear Algebra](../01-math-foundations/01-linear-algebra.md). The directions of extremal variance are the eigenvectors of the covariance matrix.
 
 **Step 5: which eigenvector, and what is the variance?** Multiply $\mathbf{C} \mathbf{v} = \lambda  \mathbf{v}$ on the left by `vᵀ`: $vᵀCv = \lambda  vᵀv = \lambda $. But `vᵀCv` *is* the variance of the scores. So **the variance captured by an eigenvector is its own eigenvalue.** To maximize variance, take the eigenvector with the largest eigenvalue. That is **PC1**. The second-largest gives **PC2**, and so on.
 
-**Step 6: why the components are perpendicular, for free.** `C` is symmetric by construction ($Cov(j,k) = Cov(k,j)$), and the **spectral theorem** — named here, with a Further Reading pointer, not proved — guarantees that a symmetric matrix has real eigenvalues and mutually orthogonal eigenvectors. So the principal components form a rotated, orthogonal coordinate system. In that system the features are *uncorrelated*: PCA is a rotation that diagonalizes the covariance matrix.
+**Step 6: why the components are perpendicular, for free.** $\mathbf{C}$ is symmetric by construction ($Cov(j,k) = Cov(k,j)$), and the **spectral theorem** — named here, with a Further Reading pointer, not proved — guarantees that a symmetric matrix has real eigenvalues and mutually orthogonal eigenvectors. So the principal components form a rotated, orthogonal coordinate system. In that system the features are *uncorrelated*: PCA is a rotation that diagonalizes the covariance matrix.
 
 **Step 7: explained variance ratio.** The total variance in the data is $\sum ⱼ \mathbf{C}[j,j] = trace(\mathbf{C})$, and a standard fact about eigenvalues is that they sum to the trace. So the eigenvalues *are* a decomposition of the total variance, and
 
-```
-explained variance ratio of PC_j  =  λ_j / (λ_1 + λ_2 + ... + λ_d)
-```
 
-is the fraction of the dataset's total variance living along that component. Keeping the top `k` retains $(\lambda _1 + ... + \lambda _k) / \sum \lambda $, and this cumulative number is the single most reported quantity in all of PCA.
+$$
+explained variance ratio of PC_j  =  \lambda _j / (\lambda _1 + \lambda _2 + \dots + \lambda _d)
+$$
+
+
+is the fraction of the dataset's total variance living along that component. Keeping the top $k$ retains $(\lambda _1 + ... + \lambda _k) / \sum \lambda $, and this cumulative number is the single most reported quantity in all of PCA.
 
 ### PCA Worked End to End: 2D to 1D
 
-The six points from the Intuition. `X` has `n = 6` rows and `d = 2` columns.
+The six points from the Intuition. $\mathbf{X}$ has $n = 6$ rows and $d = 2$ columns.
 
-```
+
+$$
 x₁ = [2, 3, 4, 5, 6, 4]
 x₂ = [1, 3, 3, 5, 4, 2]
-```
+$$
+
 
 **Step 1: centre the data.** PCA measures variance, and variance is defined around the mean, so the mean must go to the origin first. Skipping this step is the most common from-scratch PCA bug: PC1 comes out pointing at the mean instead of along the spread.
 
@@ -107,7 +117,7 @@ $\mathbf{x}̄₁ = (2+3+4+5+6+4)/6 = 24/6 = 4$. $\mathbf{x}̄₂ = (1+3+3+5+4+2)
 
 Check: each column sums to zero. $-2-1+0+1+2+0 = 0$ ✓ and $-2+0+0+2+1-1 = 0$ ✓.
 
-**Step 2: compute the covariance matrix.** Three numbers to compute (`C` is symmetric, so $C₁₂ = C₂₁$), each a sum of products of deviations divided by $n - 1 = 5$.
+**Step 2: compute the covariance matrix.** Three numbers to compute ($\mathbf{C}$ is symmetric, so $C₁₂ = C₂₁$), each a sum of products of deviations divided by $n - 1 = 5$.
 
 $C₁₁ = Var(x₁)$: squared deviations `4, 1, 0, 1, 4, 0`, summing to `10`. Divide by 5: **2.0**.
 
@@ -115,53 +125,67 @@ $C₂₂ = Var(x₂)$: squared deviations `4, 0, 0, 4, 1, 1`, summing to `10`. D
 
 $C₁₂ = Cov(x₁, x₂)$: paired products $(-2)(-2)=4$, $(-1)(0)=0$, $(0)(0)=0$, $(1)(2)=2$, $(2)(1)=2$, $(0)(-1)=0$, summing to `8`. Divide by 5: **1.6**.
 
-```
-C = [ 2.0  1.6 ]
+
+$$
+\mathbf{C} = [ 2.0  1.6 ]
     [ 1.6  2.0 ]
-```
+$$
+
 
 The positive off-diagonal says the two features rise together — that is the tilt of the cloud. Total variance is $trace(\mathbf{C}) = 2.0 + 2.0 = 4.0$.
 
 **Step 3: form the characteristic equation.** Following the recipe from [Linear Algebra](../01-math-foundations/01-linear-algebra.md), subtract $\lambda $ from the diagonal and set the determinant to zero:
 
-```
-det(C − λI) = (2 − λ)(2 − λ) − (1.6)(1.6) = 0
-```
+
+$$
+\det (\mathbf{C} - \lambda I) = (2 - \lambda )(2 - \lambda ) - (1.6)(1.6) = 0
+$$
+
 
 **Step 4: solve it.** Expand: $(2-\lambda )² = 2.56$, so $2 - \lambda  = ±1.6$, giving $\lambda  = 2 - 1.6 = 0.4$ and $\lambda  = 2 + 1.6 = 3.6$. Sorted largest first:
 
-```
-λ₁ = 3.6      λ₂ = 0.4
-```
+
+$$
+\lambda ₁ = 3.6      \lambda ₂ = 0.4
+$$
+
 
 Sanity check: eigenvalues sum to the trace, $3.6 + 0.4 = 4.0$ ✓. (Both are positive, as they must be — a covariance matrix cannot have a negative variance along any direction.)
 
 **Step 5: find the eigenvector for λ₁ = 3.6.**
 
-```
-C − 3.6 I = [ −1.6   1.6 ]
-            [  1.6  −1.6 ]
-```
+
+$$
+\mathbf{C} - 3.6 I = [ -1.6   1.6 ]
+            [  1.6  -1.6 ]
+$$
+
 
 Row 1 gives $-1.6 v₁ + 1.6 v₂ = 0$, i.e. $v₂ = v₁$. Row 2 says the same thing (the matrix is singular, so its rows must be redundant — a useful check). Pick `[1, 1]` and normalize to unit length by dividing by $‖[1,1]‖ = \\sqrt {2}  = 1.414214$:
 
-```
+
+$$
 PC1 = [0.707107, 0.707107]
-```
+$$
+
 
 **Step 6: find the eigenvector for λ₂ = 0.4.** $\mathbf{C} - 0.4I = [[1.6, 1.6], [1.6, 1.6]]$, giving $v₂ = -v₁$. Normalizing $[1, -1]$:
 
-```
-PC2 = [0.707107, −0.707107]
-```
+
+$$
+PC2 = [0.707107, -0.707107]
+$$
+
 
 Check orthogonality: $PC1 \cdot  PC2 = 0.707107(0.707107) + 0.707107(-0.707107) = 0$ ✓, exactly as the spectral theorem promises.
 
 **Step 7: compute the explained variance ratios.**
 
-```
+
+$$
 PC1: 3.6 / 4.0 = 0.90        PC2: 0.4 / 4.0 = 0.10
-```
+$$
+
 
 **Keeping only PC1 retains 90% of the variance and discards 10%.** Two columns have become one at a cost of a tenth of the information, measured in variance.
 
@@ -203,10 +227,12 @@ PCA maximizes *variance*, and variance has units. Multiply a feature by 1000 and
 
 **Step 1:** The new covariance matrix scales entry-wise: `C₂₂` scales by $100² = 10,000$ and `C₁₂` by `100`.
 
-```
-C = [    2.0    160.0 ]
+
+$$
+\mathbf{C} = [    2.0    160.0 ]
     [  160.0  20000.0 ]
-```
+$$
+
 
 **Step 2:** Total variance is now $2.0 + 20000.0 = 20002.0$, of which feature 2 supplies 99.99%.
 
@@ -214,10 +240,12 @@ C = [    2.0    160.0 ]
 
 **Step 4:** Standardize instead — subtract each feature's mean and divide by its standard deviation, as in [Data, Features, and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md). Every column then has variance exactly 1, and the covariance matrix of standardized data *is* the **correlation matrix**:
 
-```
-C = [ 1.0  0.8 ]
+
+$$
+\mathbf{C} = [ 1.0  0.8 ]
     [ 0.8  1.0 ]
-```
+$$
+
 
 **Step 5:** Its eigenvalues are $1 + 0.8 = 1.8$ and $1 - 0.8 = 0.2$, ratios **0.90 and 0.10**, PC1 `[0.707107, 0.707107]` — the original, unit-free answer restored.
 
@@ -227,7 +255,7 @@ C = [ 1.0  0.8 ]
 
 **The sign of a component is arbitrary.** If $Cv = \lambda \mathbf{v}$ then $\mathbf{C}(-\mathbf{v}) = \lambda (-\mathbf{v})$, so $-\mathbf{v}$ is an equally valid eigenvector with the same eigenvalue. Negating a component negates every score along it and leaves the reconstruction, the variance, and every downstream model bit-identical. Different LAPACK versions, different solvers, and different platforms can and do return opposite signs for the same data. **Never interpret the sign of a PCA loading, and never compare two PCA runs component-wise without first aligning signs.** The from-scratch code below pins the sign by a convention (largest-magnitude entry positive); scikit-learn uses a similar convention internally.
 
-**PCA is unsupervised, so PC1 is not necessarily the most predictive direction.** PCA never sees `y`. It finds the direction of largest *variance*, which is the direction of largest *signal* only if the two happen to coincide. They need not. The Library section constructs a two-feature dataset where PC1 carries 99.71% of the variance and predicts the label at **0.5117 accuracy — chance** — while PC2, carrying 0.29%, predicts it at **0.9783**. Dropping "low-variance" components is a heuristic, not a theorem. When you need a supervised projection, **Linear Discriminant Analysis (LDA)** maximizes between-class separation instead of total variance, and plain feature selection against the target is often better than either.
+**PCA is unsupervised, so PC1 is not necessarily the most predictive direction.** PCA never sees $\mathbf{y}$. It finds the direction of largest *variance*, which is the direction of largest *signal* only if the two happen to coincide. They need not. The Library section constructs a two-feature dataset where PC1 carries 99.71% of the variance and predicts the label at **0.5117 accuracy — chance** — while PC2, carrying 0.29%, predicts it at **0.9783**. Dropping "low-variance" components is a heuristic, not a theorem. When you need a supervised projection, **Linear Discriminant Analysis (LDA)** maximizes between-class separation instead of total variance, and plain feature selection against the target is often better than either.
 
 **In practice PCA is computed by SVD, not by eigendecomposition.** Every real implementation — scikit-learn included — skips the covariance matrix and takes the **singular value decomposition** of the centred data, $\mathbf{X}̃ = \mathbf{U} \sum  Vᵀ$. The rows of `Vᵀ` are the principal components and $\sigma _j²/(n-1)$ are the eigenvalues; the two routes are mathematically identical (which Exercise 4 verifies to 1e−13). The reason to prefer SVD is numerical: forming `X̃ᵀX̃` *squares* the condition number of the data, so precision that was marginal becomes lost. Exercise 4 exhibits data where the covariance route reports a variance of **−2.4364e−04** — a negative variance, which is impossible — while SVD returns $6.1381e-20$, correctly essentially zero. The covariance-and-eigenvectors derivation is how PCA is *understood*; SVD is how it is *computed*. This chapter derives it the first way and implements it the second in the exercises.
 
@@ -237,12 +265,12 @@ C = [ 1.0  0.8 ]
 
 **The t-SNE idea, in four sentences and no derivation.** (The full objective involves Student-*t* kernels, a per-point bandwidth found by binary search on a target entropy, and a Kullback–Leibler divergence minimized by gradient descent; that machinery is well beyond this book's rigour level, and Further Reading points to the paper.)
 
-1. In the original high-dimensional space, convert distances into **probabilities**: for each point `i`, define $p_{j|i}$ as the probability that `i` would pick `j` as its neighbour, using a Gaussian centred on `i` whose width is tuned so that `i` has a target *effective* number of neighbours. That target is the **perplexity** hyperparameter.
+1. In the original high-dimensional space, convert distances into **probabilities**: for each point `i`, define $p_{j|i}$ as the probability that `i` would pick $j$ as its neighbour, using a Gaussian centred on `i` whose width is tuned so that `i` has a target *effective* number of neighbours. That target is the **perplexity** hyperparameter.
 2. Place the points randomly (or by PCA) in 2-D and define an analogous set of neighbour probabilities $q_{ij}$ there, using a heavy-tailed Student-*t* kernel instead of a Gaussian.
-3. Move the 2-D points by gradient descent to make `q` match `p` as closely as possible.
-4. Because `p` is built from *local* neighbourhoods only, the result faithfully reproduces who-is-near-whom and says essentially nothing about who-is-far-from-whom.
+3. Move the 2-D points by gradient descent to make $q$ match $p$ as closely as possible.
+4. Because $p$ is built from *local* neighbourhoods only, the result faithfully reproduces who-is-near-whom and says essentially nothing about who-is-far-from-whom.
 
-**Why the heavy tail matters** — this is the one design decision worth knowing. In high dimensions there is room for many points to be moderately far apart; in 2-D there is not, so a faithful embedding wants to shove moderately-distant points to the edges. The Student-*t* kernel's fat tail assigns a non-negligible `q` to large 2-D distances, which lets moderately-distant points sit far apart without incurring a penalty. Without it, everything collapses into one blob — the "crowding problem" that t-SNE was invented to fix.
+**Why the heavy tail matters** — this is the one design decision worth knowing. In high dimensions there is room for many points to be moderately far apart; in 2-D there is not, so a faithful embedding wants to shove moderately-distant points to the edges. The Student-*t* kernel's fat tail assigns a non-negligible $q$ to large 2-D distances, which lets moderately-distant points sit far apart without incurring a penalty. Without it, everything collapses into one blob — the "crowding problem" that t-SNE was invented to fix.
 
 **What t-SNE gets right and what it does not.**
 
@@ -282,15 +310,15 @@ $n_{neighbors}$ plays perplexity's role (local vs global emphasis) and $min_{dis
 
 | goal | reach for |
 |---|---|
-| Preprocess before a distance-based model | **PCA**, `k` chosen by cumulative variance |
+| Preprocess before a distance-based model | **PCA**, $k$ chosen by cumulative variance |
 | Compress embeddings for a vector index | **PCA** (or product quantization) |
 | Decorrelate collinear features | **PCA** — the components are uncorrelated by construction |
 | Denoise | **PCA** — drop low-variance components, which are usually noise |
 | Make a picture for a slide | **UMAP**, or **t-SNE** |
 | Explore whether clusters exist at all | **UMAP/t-SNE** to look, then [k-means](08-clustering.md) on the *original* data to actually cluster |
-| Maximize class separation in `k` dimensions | **LDA**, not PCA — PCA never sees the labels |
+| Maximize class separation in $k$ dimensions | **LDA**, not PCA — PCA never sees the labels |
 | Sparse, high-dimensional text counts | **Truncated SVD** (a.k.a. LSA), which skips centring so it can stay sparse |
-| Speed above all, `d` in the thousands | **Random projection** — the Johnson-Lindenstrauss lemma (named, not proved; see Further Reading) says a random linear map into $\mathbf{O}(\log  n / \epsilon ²)$ dimensions preserves all pairwise distances to within $1 ± \epsilon $, with no data-dependent fitting at all |
+| Speed above all, $d$ in the thousands | **Random projection** — the Johnson-Lindenstrauss lemma (named, not proved; see Further Reading) says a random linear map into $\mathbf{O}(\log  n / \epsilon ²)$ dimensions preserves all pairwise distances to within $1 ± \epsilon $, with no data-dependent fitting at all |
 
 And a hard rule worth memorizing: **never cluster on a t-SNE or UMAP embedding.** The embedding was optimized to make clusters look separated, so k-means will always find clusters in it, whether or not any exist. Cluster in the original space (or a PCA of it) and use the embedding only to display the result.
 
@@ -304,13 +332,13 @@ And a hard rule worth memorizing: **never cluster on a t-SNE or UMAP embedding.*
 
 **Latent Semantic Analysis.** Applying truncated SVD to a term-document matrix and keeping a few hundred components was the dominant text representation before word embeddings, and `TruncatedSVD` remains the standard companion to `TfidfVectorizer` in scikit-learn. It is PCA without the centring step, precisely so the sparse matrix stays sparse.
 
-**Anomaly detection.** Fit PCA on normal data, keep `k` components, reconstruct, and flag anything with a large reconstruction error. A point that cannot be rebuilt from the normal subspace is, by construction, unlike the normal data. This is a strong, cheap baseline for sensor and network-traffic monitoring, and it is the linear ancestor of the autoencoder.
+**Anomaly detection.** Fit PCA on normal data, keep $k$ components, reconstruct, and flag anything with a large reconstruction error. A point that cannot be rebuilt from the normal subspace is, by construction, unlike the normal data. This is a strong, cheap baseline for sensor and network-traffic monitoring, and it is the linear ancestor of the autoencoder.
 
 **Visualization of learned representations.** Every "our embeddings cluster by class" figure in every modern paper is a t-SNE or UMAP plot of a neural network's penultimate layer. It is genuinely useful for debugging — if your classes do not separate at all in a UMAP of the final hidden layer, the model has not learned them — and it is also the single most over-interpreted figure type in ML. Read cluster *membership*; ignore cluster *positions*, *sizes*, and *distances*.
 
 **Single-cell genomics.** The standard pipeline is PCA to ~50 components, then a k-NN graph, then UMAP for display and Leiden clustering for the actual clusters. It is worth noting because it follows exactly the discipline recommended above: PCA for compression, UMAP only for the picture, clustering on the graph rather than on the picture.
 
-**Where dimensionality reduction is the wrong move.** When `d` is already small (fewer than ~10 features, PCA buys nothing and costs interpretability). When you need to explain the model to a regulator, since "a 0.31-weighted mixture of income and tenure minus 0.2 times region" is not an explanation. When the model already handles irrelevant features well — tree ensembles ignore useless columns natively, and PCA can actively *hurt* them by smearing a clean axis-aligned split across many components. And when the signal genuinely lives in a low-variance direction, which is the failure mode measured in the Library section.
+**Where dimensionality reduction is the wrong move.** When $d$ is already small (fewer than ~10 features, PCA buys nothing and costs interpretability). When you need to explain the model to a regulator, since "a 0.31-weighted mixture of income and tenure minus 0.2 times region" is not an explanation. When the model already handles irrelevant features well — tree ensembles ignore useless columns natively, and PCA can actively *hurt* them by smearing a clean axis-aligned split across many components. And when the signal genuinely lives in a low-variance direction, which is the failure mode measured in the Library section.
 
 ## Diagrams
 
@@ -673,7 +701,8 @@ for j in (0, 1):
 
 Output:
 
-```
+
+$$
 mean_                  : [4. 3.]
 components_ (rows)     :
  [[ 0.7071  0.7071]
@@ -692,7 +721,7 @@ scores (transform)     :
 
 1-component PC1        : [0.7071 0.7071]
 1-component scores     : [-2.8284 -0.7071  0.      2.1213  2.1213 -0.7071]
-inverse_transform      :
+inverse_{transform}      :
  [[2.  1. ]
  [3.5 2.5]
  [4.  3. ]
@@ -701,7 +730,7 @@ inverse_transform      :
  [3.5 2.5]]
 reconstruction MSE     : 0.1667
 
-digits: 1797 samples x 64 pixel features, 10 classes
+digits: 1797 samples \mathbf{x} 64 pixel features, 10 classes
 first 5 explained variance ratios: [0.1489 0.1362 0.1179 0.0841 0.0578]
   k =  2 components -> 0.2851 of the variance retained
   k =  5 components -> 0.5450 of the variance retained
@@ -736,7 +765,8 @@ PCA is unsupervised -- a deliberately adversarial dataset:
   explained_variance_ratio_: [0.9971 0.0029]
   logistic regression on PC1 alone: CV accuracy 0.5117
   logistic regression on PC2 alone: CV accuracy 0.9783
-```
+$$
+
 
 **Reading the output.** Five lessons, and the last two are the ones that come up in interviews.
 
@@ -748,9 +778,9 @@ PCA is unsupervised -- a deliberately adversarial dataset:
 
 **But read the price tag.** t-SNE took **0.609 s to PCA's 0.004 s** — 150× — on only 600 points, and the gap widens superlinearly. It has no `transform` method at all, so those 0.9500-accuracy coordinates cannot be computed for a new digit without refitting on the whole dataset; the $cross_{val}_score$ above is therefore *optimistic* by construction, since the embedding saw every point including the held-out folds. That is not a flaw in the experiment, it is the point: **t-SNE coordinates are not features and cannot be used as features.** And the perplexity sweep shows the two quality metrics disagreeing — trustworthiness rises 0.9831 → 0.9885 from perplexity 5 to 50 while 10-NN accuracy falls 0.9617 → 0.9417. Neither is wrong; higher perplexity smooths over fine local detail in favour of broader structure. Run two or three settings and only trust what survives all of them.
 
-**The adversarial dataset is the one to remember.** Two features: the first is pure noise with standard deviation 10, the second carries the label but has standard deviation 0.5. PCA reports $explained_{variance}_ratio_ = [0.9971, 0.0029]$, so the standard advice — "keep the components covering 99% of the variance" — keeps PC1 and drops PC2. Logistic regression on **PC1 alone scores 0.5117, indistinguishable from chance**, while on the discarded **PC2 it scores 0.9783**. PCA never saw the labels and had no way to know. This is contrived, but the mechanism is entirely real: a high-variance nuisance factor (lighting in images, a scanner calibration offset, an overall spending level) routinely dominates the top components while the signal lives in a small residual direction. **Always validate that PCA helped rather than assuming it did**, and put the PCA inside the cross-validation pipeline so `k` is chosen against held-out performance, not against a variance threshold.
+**The adversarial dataset is the one to remember.** Two features: the first is pure noise with standard deviation 10, the second carries the label but has standard deviation 0.5. PCA reports $explained_{variance}_ratio_ = [0.9971, 0.0029]$, so the standard advice — "keep the components covering 99% of the variance" — keeps PC1 and drops PC2. Logistic regression on **PC1 alone scores 0.5117, indistinguishable from chance**, while on the discarded **PC2 it scores 0.9783**. PCA never saw the labels and had no way to know. This is contrived, but the mechanism is entirely real: a high-variance nuisance factor (lighting in images, a scanner calibration offset, an overall spending level) routinely dominates the top components while the signal lives in a small residual direction. **Always validate that PCA helped rather than assuming it did**, and put the PCA inside the cross-validation pipeline so $k$ is chosen against held-out performance, not against a variance threshold.
 
-Finally, API notes for real use. $PCA(n_{components}=0.95)$ accepts a *float* and selects the smallest `k` reaching that cumulative ratio, which is usually what you want. $svd_{solver}="randomized"$ is far faster than `"full"` when `k ≪ d` and is chosen automatically for large inputs. $whiten=True$ additionally rescales each component to unit variance, which some downstream models like and which destroys the relative importance information. And for sparse input (text), use `TruncatedSVD`, which skips centring so the matrix stays sparse — `PCA` would densify a 100,000-column TF-IDF matrix and exhaust memory.
+Finally, API notes for real use. $PCA(n_{components}=0.95)$ accepts a *float* and selects the smallest $k$ reaching that cumulative ratio, which is usually what you want. $svd_{solver}="randomized"$ is far faster than `"full"` when `k ≪ d` and is chosen automatically for large inputs. $whiten=True$ additionally rescales each component to unit variance, which some downstream models like and which destroys the relative importance information. And for sparse input (text), use `TruncatedSVD`, which skips centring so the matrix stays sparse — `PCA` would densify a 100,000-column TF-IDF matrix and exhaust memory.
 
 ## Exercises
 
@@ -767,18 +797,22 @@ Finally, API notes for real use. $PCA(n_{components}=0.95)$ accepts a *float* an
    - $C₂₂ = Var(\mathbf{y})$: squared deviations `9, 1, 4, 4, 16` sum to `34`; $34/4 = 8.50$.
    - $C₁₂ = Cov(\mathbf{x},\mathbf{y})$: products $(-2)(-3)=6$, $(-1)(-1)=1$, $(0)(-2)=0$, $(1)(2)=2$, $(2)(4)=8$, summing to `17`; $17/4 = 4.25$.
 
-   ```
-   C = [ 2.50  4.25 ]
+   
+$$
+\mathbf{C} = [ 2.50  4.25 ]
        [ 4.25  8.50 ]
-   ```
+$$
+
 
    *Step 4 — the characteristic equation.* $det(\mathbf{C} - \lambda \mathbf{I}) = (2.5-\lambda )(8.5-\lambda ) - 4.25² = 0$. Expand: $\lambda ² - 11\lambda  + 21.25 - 18.0625 = \lambda ² - 11\lambda  + 3.1875 = 0$. Note $11 = trace(\mathbf{C})$ and $3.1875 = det(\mathbf{C})$, which is the general 2×2 shortcut: $\lambda ² - trace\cdot \lambda  + det = 0$.
 
    *Step 5 — solve.* $\lambda  = (11 ± \\sqrt {121 - 12.75} )/2 = (11 ± \\sqrt {108} .25)/2 = (11 ± 10.404326)/2$, giving
 
-   ```
-   λ₁ = 10.702163      λ₂ = 0.297837
-   ```
+   
+$$
+\lambda ₁ = 10.702163      \lambda ₂ = 0.297837
+$$
+
 
    Check: they sum to $11.000000 = trace(\mathbf{C})$ ✓, and both are positive as a covariance matrix requires.
 
@@ -786,29 +820,31 @@ Finally, API notes for real use. $PCA(n_{components}=0.95)$ accepts a *float* an
 
    *Step 7 — PC1.* Substitute $\lambda ₁$ into the first row of $(\mathbf{C} - \lambda ₁I)\mathbf{v} = 0$: $(2.5 - 10.702163)v₁ + 4.25 v₂ = 0$, i.e. $-8.202163 v₁ + 4.25 v₂ = 0$, so $v₂/v₁ = 8.202163/4.25 = 1.929921$. Take $\mathbf{v} = [1, 1.929921]$, whose length is $\\sqrt {1 + 3.724594}  = \\sqrt {4} .724594 = 2.173612$. Dividing:
 
-   ```
-   PC1 = [0.460063, 0.887886]
-   ```
+   
+$$
+PC1 = [0.460063, 0.887886]
+$$
 
-   Check it is a unit vector: $0.460063² + 0.887886² = 0.211658 + 0.788342 = 1.000000$ ✓. It points up and to the right, steeper than 45°, because `y` has the larger variance. (`numpy.linalg.eigh` on this matrix returns exactly `[0.460063, 0.887886]`, or its negation depending on the build — see Exercise 3.)
+
+   Check it is a unit vector: $0.460063² + 0.887886² = 0.211658 + 0.788342 = 1.000000$ ✓. It points up and to the right, steeper than 45°, because $\mathbf{y}$ has the larger variance. (`numpy.linalg.eigh` on this matrix returns exactly `[0.460063, 0.887886]`, or its negation depending on the build — see Exercise 3.)
 
 2. **Two teams get different PCA results on the same data. Diagnose each case.** (a) Team A's PC1 is `[0.71, 0.71]` and Team B's is $[-0.71, -0.71]$. (b) Team A's PC1 loads almost entirely on $annual_{income}$; Team B's spreads evenly across all features. (c) Team A reports $explained_{variance}_ = [3.6, 0.4]$ and Team B reports `[3.0, 0.333]` on identical data. (d) Team A kept 3 components covering 99% of the variance, and their downstream classifier got *worse* than using all features.
 
    **Answer.**
 
-   *(a) The sign ambiguity, and it is not a bug.* If $Cv = \lambda \mathbf{v}$ then $\mathbf{C}(-\mathbf{v}) = \lambda (-\mathbf{v})$, so `v` and $-\mathbf{v}$ are equally valid eigenvectors with the same eigenvalue. Every observable quantity is unchanged: the scores flip sign, the reconstruction $\mathbf{z}\cdot \mathbf{v} = (-\mathbf{z})\cdot (-\mathbf{v})$ is identical, the variance is identical, and any downstream linear model simply learns a coefficient of the opposite sign. Different LAPACK builds, solvers, and platforms return different signs routinely. The lesson is to **never interpret the sign of a loading in isolation** and to align signs before comparing two runs component-wise. Only the *relative* signs within one component are meaningful — "income up, debt down" is a real statement; "income positive" is not.
+   *(a) The sign ambiguity, and it is not a bug.* If $Cv = \lambda \mathbf{v}$ then $\mathbf{C}(-\mathbf{v}) = \lambda (-\mathbf{v})$, so $\mathbf{v}$ and $-\mathbf{v}$ are equally valid eigenvectors with the same eigenvalue. Every observable quantity is unchanged: the scores flip sign, the reconstruction $\mathbf{z}\cdot \mathbf{v} = (-\mathbf{z})\cdot (-\mathbf{v})$ is identical, the variance is identical, and any downstream linear model simply learns a coefficient of the opposite sign. Different LAPACK builds, solvers, and platforms return different signs routinely. The lesson is to **never interpret the sign of a loading in isolation** and to align signs before comparing two runs component-wise. Only the *relative* signs within one component are meaningful — "income up, debt down" is a real statement; "income positive" is not.
 
-   *(b) Team A did not standardize.* $annual_{income}$ has a numeric range in the tens of thousands, so its variance dwarfs every other feature's by a factor of millions, and PCA — which maximizes raw variance — has effectively returned "the income axis". Team B put a `StandardScaler` in front, which is the correct behaviour for mixed-unit tabular data. The chapter measured exactly this: scaling one feature by 100 moved the explained variance ratio from `0.90 / 0.10` to `0.999964 / 0.000036`.
+   *(b) Team A did not standardize.* $annual_{income}$ has a numeric range in the tens of thousands, so its variance dwarfs every other feature's by a factor of millions, and PCA — which maximizes raw variance — has effectively returned "the income axis". Team B put a `StandardScaler` in front, which is the correct behaviour for mixed-unit tabular data. The chapter measured exactly this: scaling one feature by 100 moved the explained variance ratio from $0.90 / 0.10$ to $0.999964 / 0.000036$.
 
-   *(c) A divisor mismatch.* $3.6/3.0 = 1.2$ and $0.4/0.3333 = 1.2$, a constant factor across both eigenvalues — the signature of one team using `n` and the other $n - 1$. With `n = 6`, $(n-1)/n = 5/6$, and indeed $3.6 \times  5/6 = 3.0$. Note what does *not* change: the eigenvectors are identical and the explained variance ratios are identical ($3.0/3.333 = 0.90$), because the constant cancels in the ratio. Harmless as long as each team is internally consistent, and confusing forever if they are not. `numpy.cov` and sklearn both default to $n - 1$; `numpy.var` defaults to `n`.
+   *(c) A divisor mismatch.* $3.6/3.0 = 1.2$ and $0.4/0.3333 = 1.2$, a constant factor across both eigenvalues — the signature of one team using `n` and the other $n - 1$. With $n = 6$, $(n-1)/n = 5/6$, and indeed $3.6 \times  5/6 = 3.0$. Note what does *not* change: the eigenvectors are identical and the explained variance ratios are identical ($3.0/3.333 = 0.90$), because the constant cancels in the ratio. Harmless as long as each team is internally consistent, and confusing forever if they are not. `numpy.cov` and sklearn both default to $n - 1$; `numpy.var` defaults to `n`.
 
-   *(d) PCA is unsupervised and discarded the signal.* Variance is not the same thing as predictive information. The 1% Team A dropped may be exactly where the label lives, especially if a high-variance nuisance factor (a lighting level, a scanner offset, an overall-spend factor) dominates the data. The chapter measured a deliberate version: PC1 with 99.71% of the variance predicted at 0.5117 (chance) while PC2 with 0.29% predicted at 0.9783. The fix is procedural: **put PCA inside the cross-validation pipeline and select `k` by held-out score, not by a variance threshold** — and if class separation is the goal, use LDA or supervised feature selection instead, which do look at `y`.
+   *(d) PCA is unsupervised and discarded the signal.* Variance is not the same thing as predictive information. The 1% Team A dropped may be exactly where the label lives, especially if a high-variance nuisance factor (a lighting level, a scanner offset, an overall-spend factor) dominates the data. The chapter measured a deliberate version: PC1 with 99.71% of the variance predicted at 0.5117 (chance) while PC2 with 0.29% predicted at 0.9783. The fix is procedural: **put PCA inside the cross-validation pipeline and select $k$ by held-out score, not by a variance threshold** — and if class separation is the goal, use LDA or supervised feature selection instead, which do look at $\mathbf{y}$.
 
 3. **You have 50,000 sentence embeddings of dimension 768 and three tasks.** For each, choose a technique and justify it. (a) Shrink the vectors so a nearest-neighbour index fits in RAM, with new embeddings arriving continuously. (b) Produce a figure for a paper showing that the embeddings separate by topic. (c) Decide how many genuine topic clusters exist.
 
    **Answer.**
 
-   *(a) PCA.* It is the only one of the three that has a `transform` method, which is non-negotiable when new vectors arrive continuously — you fit once on a sample and apply the same fixed linear map forever. Fit $PCA(n_{components}=0.95)$ (or pick `k` by the cumulative-variance curve; 768 → 128 or 256 is typical), and expect a recall loss of a percent or two for a 3–6× memory saving. Use $svd_{solver}="randomized"$, which is far faster than the full SVD when `k ≪ d`. If even PCA is too slow at fit time, a **random projection** needs no fitting at all: the Johnson-Lindenstrauss lemma guarantees that a random linear map into $\mathbf{O}(\log  n / \epsilon ²)$ dimensions preserves all pairwise distances within $1 ± \epsilon $, which for $n = 50,000$ and $\epsilon  = 0.2$ is a few thousand dimensions — worse compression than PCA but effectively free.
+   *(a) PCA.* It is the only one of the three that has a `transform` method, which is non-negotiable when new vectors arrive continuously — you fit once on a sample and apply the same fixed linear map forever. Fit $PCA(n_{components}=0.95)$ (or pick $k$ by the cumulative-variance curve; 768 → 128 or 256 is typical), and expect a recall loss of a percent or two for a 3–6× memory saving. Use $svd_{solver}="randomized"$, which is far faster than the full SVD when `k ≪ d`. If even PCA is too slow at fit time, a **random projection** needs no fitting at all: the Johnson-Lindenstrauss lemma guarantees that a random linear map into $\mathbf{O}(\log  n / \epsilon ²)$ dimensions preserves all pairwise distances within $1 ± \epsilon $, which for $n = 50,000$ and $\epsilon  = 0.2$ is a few thousand dimensions — worse compression than PCA but effectively free.
 
    *(b) UMAP, or t-SNE.* This is a picture, which is exactly and only what these tools are for. PCA in 2-D would be a blob: measured on digits, 2 PCA components retained 28.51% of the variance and supported 10-NN at 0.6367, while t-SNE reached 0.9500. Prefer UMAP at 50,000 points — t-SNE will take a long time — and run two or three $n_{neighbors}$ settings, publishing only the structure that appears in all of them. In the caption, state the hyperparameters and note that inter-cluster distances are not meaningful, because reviewers will otherwise read them.
 
@@ -902,8 +938,9 @@ Finally, API notes for real use. $PCA(n_{components}=0.95)$ accepts a *float* an
 
    Output:
 
-   ```
-   worked example, eigen route: eigenvalues [3.6 0.4]
+   
+$$
+worked example, eigen route: eigenvalues [3.6 0.4]
    worked example, SVD route  : eigenvalues [3.6 0.4]
    max eigenvalue difference  : 4.441e-16
    max component difference   : 2.220e-16
@@ -914,7 +951,7 @@ Finally, API notes for real use. $PCA(n_{components}=0.95)$ accepts a *float* an
      variance of scores, either way: 3.600000 / 3.600000
      reconstructions identical?  True
 
-   digits (1797 x 64), top 10 components
+   digits (1797 \mathbf{x} 64), top 10 components
      eigen vs SVD : max eigenvalue diff 3.979e-13
      eigen vs SVD : max component  diff 1.034e-14
      SVD vs sklearn: max eigenvalue diff 0.000e+00
@@ -926,7 +963,8 @@ Finally, API notes for real use. $PCA(n_{components}=0.95)$ accepts a *float* an
      true smallest eigenvalue is exactly 0
      covariance route gave -2.4364e-04  (negative: True)
      SVD route gave        6.1381e-20  (negative: False)
-   ```
+$$
+
 
    What to read from it. **The two routes are mathematically the same thing**, and the numbers say so: agreement to $4.441e-16$ on the toy data and to $3.979e-13$ on 1797×64 digits — floating-point dust. The SVD route agrees with scikit-learn to **exactly zero** difference in both eigenvalues and components, which is the strongest possible evidence that `PCA` is implemented as an SVD of the centred data and not as an eigendecomposition of a covariance matrix. The connecting identity is $\lambda _j = \sigma _j²/(n-1)$, verified against $singular_{values}_$ in the Library section.
 
@@ -940,10 +978,10 @@ Finally, API notes for real use. $PCA(n_{components}=0.95)$ accepts a *float* an
 - **Maximizing variance and minimizing squared reconstruction error are the same problem**, by Pythagoras. The chapter's worked example confirms it exactly: discarding $\lambda ₂ = 0.4$ produced a total squared reconstruction error of `2.0`, and $2.0/(n-1) = 2.0/5 = 0.4$.
 - **The five steps are: centre, covariance, eigendecompose, sort descending, project.** On the six-point example: mean `[4, 3]`, $\mathbf{C} = [[2.0, 1.6], [1.6, 2.0]]$, eigenvalues `3.6` and `0.4`, $PC1 = [0.707107, 0.707107]$, scores $[-2.828427, -0.707107, 0, 2.121320, 2.121320, -0.707107]$. Centring is not optional; skip it and PC1 points at the mean.
 - **Explained variance ratio is $\lambda _j / \sum \lambda $, and eigenvalues sum to `trace(C)` = total variance.** Here $3.6/4.0 = 0.90$ and $0.4/4.0 = 0.10$ — **2D→1D at a cost of 10%**. On the 64-pixel digits dataset, **21 components reach 90% of the variance and 41 reach 99%**.
-- **Standardize before PCA whenever features have different units.** Expressing one feature of the same six points in centimetres changed the ratios from `0.90 / 0.10` to **`0.999964 / 0.000036`** and made PC1 `[0.008000, 0.999968]` — PCA reduced to a unit converter. sklearn's `PCA` centres but does not scale; add a `StandardScaler`.
-- **The sign of a component is arbitrary.** `v` and $-\mathbf{v}$ are both eigenvectors with the same eigenvalue; scores flip, reconstructions and variances do not. Never interpret a loading's sign in isolation, and align signs before comparing runs.
+- **Standardize before PCA whenever features have different units.** Expressing one feature of the same six points in centimetres changed the ratios from $0.90 / 0.10$ to **$0.999964 / 0.000036$** and made PC1 `[0.008000, 0.999968]` — PCA reduced to a unit converter. sklearn's `PCA` centres but does not scale; add a `StandardScaler`.
+- **The sign of a component is arbitrary.** $\mathbf{v}$ and $-\mathbf{v}$ are both eigenvectors with the same eigenvalue; scores flip, reconstructions and variances do not. Never interpret a loading's sign in isolation, and align signs before comparing runs.
 - **Be consistent about the `n` versus $n-1$ divisor.** It scales every eigenvalue by the same constant, so eigenvectors and explained variance *ratios* are unaffected. `numpy.cov` and sklearn use $n-1$; `numpy.var` defaults to `n`.
-- **PCA is unsupervised, so the top component is not necessarily the predictive one.** Measured on a deliberately adversarial dataset: PC1 held **99.71% of the variance and predicted the label at 0.5117 — chance** — while PC2 held 0.29% and predicted it at **0.9783**. Select `k` by cross-validated downstream score, not by a variance threshold; use LDA when class separation is the actual goal.
+- **PCA is unsupervised, so the top component is not necessarily the predictive one.** Measured on a deliberately adversarial dataset: PC1 held **99.71% of the variance and predicted the label at 0.5117 — chance** — while PC2 held 0.29% and predicted it at **0.9783**. Select $k$ by cross-validated downstream score, not by a variance threshold; use LDA when class separation is the actual goal.
 - **In practice PCA is computed by SVD of the centred data, not by eigendecomposition of the covariance matrix.** Identical mathematics ($\lambda _j = \sigma _j²/(n-1)$, verified to $3.979e-13$), better numerics, because forming `X̃ᵀX̃` squares the condition number. On rank-deficient scaled data the covariance route returned a variance of **−2.4364e−04**; SVD returned $6.1381e-20$.
 - **t-SNE and UMAP preserve local neighbourhoods, not directions or distances.** Measured on 600 digits: t-SNE's 2-D embedding reached trustworthiness **0.9859** and 10-NN accuracy **0.9500**, against PCA's **0.8283** and **0.6367** — and against **0.9517** on all 64 original dimensions. Two dimensions, essentially no accuracy lost.
 - **What t-SNE plots do not mean: distances between clusters, cluster sizes, and axes.** Perplexity (5–50, default 30) trades local detail against global structure and changes the picture materially — measured trustworthiness 0.9831 / 0.9859 / 0.9885 at perplexity 5 / 30 / 50, with 10-NN accuracy moving the *opposite* way. Always run two or three settings.
@@ -953,7 +991,7 @@ Finally, API notes for real use. $PCA(n_{components}=0.95)$ accepts a *float* an
 
 **This closes Part 3.** Across nine chapters the classical toolkit has been assembled from the ground up: [linear](01-linear-regression.md) and [logistic regression](02-logistic-regression.md) for the parametric baseline, [KNN](03-k-nearest-neighbors.md) for the non-parametric one, [trees](04-decision-trees.md) and [ensembles](05-ensemble-methods.md) for tabular dominance, [SVMs](06-support-vector-machines.md) for margin-based classification, [naive Bayes](07-naive-bayes.md) for the probabilistic view, [clustering](08-clustering.md) for unsupervised structure, and PCA here for unsupervised *representation*. Every one of these models still ships in production systems today, and every one of them appears in interviews.
 
-The thread running through this chapter — learn a compressed representation by minimizing reconstruction error — is also the bridge to what comes next. A linear PCA that maps `d` dimensions to `k` and back is precisely a two-layer linear autoencoder; make those layers nonlinear and stack them, and you have a neural network. Part 4 begins with [The Perceptron and Multi-Layer Perceptrons](../04-neural-networks/01-perceptron-and-mlp.md), where the manual feature engineering of Part 3 gives way to representations the model learns for itself.
+The thread running through this chapter — learn a compressed representation by minimizing reconstruction error — is also the bridge to what comes next. A linear PCA that maps $d$ dimensions to $k$ and back is precisely a two-layer linear autoencoder; make those layers nonlinear and stack them, and you have a neural network. Part 4 begins with [The Perceptron and Multi-Layer Perceptrons](../04-neural-networks/01-perceptron-and-mlp.md), where the manual feature engineering of Part 3 gives way to representations the model learns for itself.
 
 ## Further Reading
 
