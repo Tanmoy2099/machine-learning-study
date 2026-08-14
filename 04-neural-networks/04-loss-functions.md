@@ -71,10 +71,12 @@ $$
 
 **Formula**, with a threshold hyperparameter $\delta$ and residual $r = ŷ - \mathbf{y}$:
 
-```
-Huber(r) = 0.5·r²                 if |r| ≤ δ
-         = δ·(|r| − 0.5·δ)        if |r| > δ
-```
+
+$$
+Huber(r) = 0.5\cdot r^2                 if |r| \leq  \delta 
+         = \delta \cdot (|r| - 0.5\cdot \delta )        if |r| > \delta
+$$
+
 
 **Step 1: confirm the two pieces meet smoothly at $r = \delta $.** The quadratic piece at $r=\delta $ gives $0.5\delta ^2$. The linear piece at $r=\delta $ gives $\delta (\delta  - 0.5\delta ) = \delta \cdot 0.5\delta  = 0.5\delta ²$. They agree — Huber loss has no jump discontinuity at the boundary, and (though not proven here) its derivative is also continuous there, which matters for gradient-based optimizers.
 

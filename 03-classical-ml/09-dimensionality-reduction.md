@@ -510,9 +510,10 @@ for thr in (0.90, 0.95, 0.99):
 
 Output:
 
-```
+
+$$
 mean vector          : [4. 3.]
-centred data (X - mu):
+centred data (\mathbf{X} - mu):
  [[-2. -2.]
  [-1.  0.]
  [ 0.  0.]
@@ -548,7 +549,7 @@ covariance matrix    :
  [  160. 20000.]]
 explained var ratio  : [0.999964 0.000036]
 PC1                  : [0.008000 0.999968]
---- after standardizing to z-scores ---
+--- after standardizing to \mathbf{z}-scores ---
 covariance matrix    :
  [[1.  0.8]
  [0.8 1. ]]
@@ -562,10 +563,11 @@ PC1                  : [0.707107 0.707107]
   PC4  eigenvalue    0.0349   ratio 0.0004   cumulative 0.9937
   PC5  eigenvalue    0.0316   ratio 0.0004   cumulative 0.9940
   PC6  eigenvalue    0.0304   ratio 0.0003   cumulative 0.9944
-  components needed for 90% of the variance: 3
-  components needed for 95% of the variance: 3
-  components needed for 99% of the variance: 3
-```
+  components needed \text{for} 90% of the variance: 3
+  components needed \text{for} 95% of the variance: 3
+  components needed \text{for} 99% of the variance: 3
+$$
+
 
 **Reading the output.** Four things, in order of importance.
 

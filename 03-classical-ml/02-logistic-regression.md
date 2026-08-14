@@ -202,9 +202,11 @@ Note the **magnitude** of the weights encodes confidence, not just direction. Sc
 
 **Where the loss comes from (the intuitive argument).** We want a loss that is small when the model assigns high probability to the *correct* label and large otherwise. For a single example, the probability the model assigns to what actually happened is:
 
-```
-P(observed label) = p   if y = 1,      1 − p   if y = 0
-```
+
+$$
+\mathbf{P}(observed label) = p   if \mathbf{y} = 1,      1 - p   if \mathbf{y} = 0
+$$
+
 
 Both cases can be written in one expression by using the labels as exponents — since $\mathbf{y}$ is 0 or 1, one factor is always raised to the power 0 and becomes 1:
 
@@ -720,18 +722,20 @@ Two parameters worth knowing: $class_{weight}="balanced"$ reweights the loss for
 
    Output:
 
-   ```
-   epoch     0  loss 1.0986  accuracy 0.3333
+   
+$$
+epoch     0  loss 1.0986  accuracy 0.3333
    epoch    10  loss 0.3136  accuracy 0.9500
    epoch   100  loss 0.0789  accuracy 0.9889
    epoch  1000  loss 0.0302  accuracy 0.9833
    epoch  2999  loss 0.0212  accuracy 0.9944
 
    from scratch accuracy: 0.9944
-   P for the point (1.5, 1.0): [0.0523 0.8221 0.1256]
+   \mathbf{P} \text{for} the point (1.5, 1.0): [0.0523 0.8221 0.1256]
    sklearn accuracy     : 0.9889
-   P for the point (1.5, 1.0): [0.2448 0.522  0.2332]
-   ```
+   \mathbf{P} \text{for} the point (1.5, 1.0): [0.2448 0.522  0.2332]
+$$
+
 
    What to notice. The epoch-0 loss is $ln 3 = 1.0986$, the $\mathbf{K}$-class analogue of $\ln  2$ — with all weights zero, softmax returns $[1/3, 1/3, 1/3]$ and the loss is $-ln(1/3)$. Accuracy at that point is 0.3333, i.e. chance. Both implementations then reach essentially the same accuracy (0.9944 from scratch, 0.9889 from sklearn: one misclassified training point versus two, out of 180), and they agree on the argmax class for the ambiguous test point — which is the confirmation that the from-scratch gradient $(1/n)Xᵀ(\mathbf{P} - \mathbf{Y})$ is correct.
 

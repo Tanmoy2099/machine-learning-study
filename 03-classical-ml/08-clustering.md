@@ -79,13 +79,15 @@ $$
 
 **Step 4: alternate.** This is **Lloyd's algorithm**, and it is the entire method:
 
-```
+
+$$
 initialize k centroids
 repeat:
-    ASSIGN : c(i) = argmin_j ||x_i - mu_j||^2     for every point i
+    ASSIGN : c(i) = argmin_j ||x_i - mu_j||^2     \text{for} every point i
     UPDATE : mu_j = mean of the points assigned to j
 until the assignments (equivalently the centroids) stop changing
-```
+$$
+
 
 Each half-step can only lower $J$ or leave it alone, and there are finitely many assignments, so the procedure cannot run forever — it terminates at a point where neither step can improve anything. That is a **local** minimum, and nothing about the argument says it is the global one. We will see it fail concretely in a moment.
 
@@ -805,8 +807,9 @@ for tag, data in [("both features same unit ", Xraw),
 
 Output:
 
-```
-toy k-means  centroids [[2.0, 2.0], [9.0, 2.0]] inertia 16.0 n_iter 3
+
+$$
+toy k-means  centroids [[2.0, 2.0], [9.0, 2.0]] inertia 16.0 n_{iter} 3
 toy hierarchical   single 2-cluster labels [0, 0, 0, 0, 1]
 toy hierarchical complete 2-cluster labels [1, 1, 0, 0, 0]
 toy hierarchical  average 2-cluster labels [0, 0, 0, 0, 1]
@@ -838,7 +841,7 @@ Agglomerative(ward, k=2)                    2       0   0.4959   0.4383
 Agglomerative(single, k=2)                  2       0   1.0000   0.3803
 DBSCAN(eps=0.3, minPts=5)                   2       1   0.9950   0.3820
 
-=== k-distance heuristic for eps on the moons (minPts = 5) ===
+=== k-distance heuristic \text{for} eps on the moons (minPts = 5) ===
    50th percentile of the 4th-NN distance: 0.1042
    75th percentile of the 4th-NN distance: 0.1294
    90th percentile of the 4th-NN distance: 0.1553
@@ -849,8 +852,9 @@ DBSCAN(eps=0.3, minPts=5)                   2       1   0.9950   0.3820
 === scale sensitivity ===
   both features same unit  ARI = 1.0000
   feature 0 in a 50x unit  ARI = 0.4975
-  ...then standardized     ARI = 1.0000
-```
+  \dotsthen standardized     ARI = 1.0000
+$$
+
 
 **Reading the output.** Six results.
 

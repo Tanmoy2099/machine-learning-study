@@ -458,7 +458,8 @@ print(f"new day {new_day} -> {predict(tree, new_day)}")
 
 Output:
 
-```
+
+$$
 root: {'No': 5, 'Yes': 9}  entropy = 0.9403  gini = 0.4592
 
 feature      weighted H  info gain  gini gain
@@ -467,7 +468,7 @@ Temperature      0.9111     0.0292     0.0187
 Humidity         0.7885     0.1518     0.0918
 Wind             0.8922     0.0481     0.0306
 
-split detail for Outlook:
+split detail \text{for} Outlook:
   Overcast  n=4  {'Yes': 4}  H=0.0000  gini=0.0000
   Rain      n=5  {'Yes': 3, 'No': 2}  H=0.9710  gini=0.4800
   Sunny     n=5  {'No': 3, 'Yes': 2}  H=0.9710  gini=0.4800
@@ -488,7 +489,8 @@ learned tree:
 
 training accuracy: 14/14 = 1.0000
 new day {'Outlook': 'Sunny', 'Temperature': 'Cool', 'Humidity': 'High', 'Wind': 'Weak'} -> No
-```
+$$
+
 
 **Reading the output.** Every number matches the hand derivation: root entropy 0.9403, Gini 0.4592, the four information gains 0.2467 / 0.1518 / 0.0481 / 0.0292 in the same order as Gini's 0.1163 / 0.0918 / 0.0306 / 0.0187, the pure Overcast child at $H = 0$, and the final five-leaf tree with Temperature unused. The new sunny/cool/high-humidity day is classified **No**, exactly as traced by hand.
 

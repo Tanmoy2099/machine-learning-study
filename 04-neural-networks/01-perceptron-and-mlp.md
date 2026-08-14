@@ -26,9 +26,11 @@ exactly the linear combination from [Linear Algebra](../01-math-foundations/01-l
 
 **Step 2: the step activation.** The perceptron passes $\mathbf{z}$ through the **Heaviside step function**:
 
-```
-ŷ = 1 if z ≥ 0, else 0
-```
+
+$$
+ŷ = 1 if \mathbf{z} \geq  0, else 0
+$$
+
 
 This is the perceptron's activation function — a hard threshold, not a smooth curve. (Chapter 3 of this part covers smooth alternatives; the perceptron predates all of them.)
 

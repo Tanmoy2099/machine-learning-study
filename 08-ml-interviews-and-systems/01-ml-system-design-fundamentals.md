@@ -277,16 +277,18 @@ for m, y in zip(test_msgs, test_labels):
 
 Output:
 
-```
+
+$$
 Plain model-only test probabilities: [0.9646 0.6087 0.1269 0.9743]
 Plain model-only accuracy: 0.75
 
 Hybrid predictions:
 pred=1 true=1 source=rule  score=0.8000  msg='free prize waiting click now'
-pred=1 true=0 source=model score=0.6087  msg='are you free for a call tomorrow'
+pred=1 true=0 source=model score=0.6087  msg='are you free \text{for} a call tomorrow'
 pred=0 true=0 source=model score=0.1269  msg='urgent please review the attached report'
 pred=1 true=1 source=rule  score=0.8333  msg='win free cash today act now'
-```
+$$
+
 
 Two things are worth reading carefully in this output. First, the rule fast path fires correctly on both genuinely spammy test messages ($rule_{score}$ 0.80 and 0.83, both above the 0.6 threshold) — in production, these never reach the ML model at all, saving inference cost and latency exactly as Step 5's serving discussion anticipated. Second, and more instructively, the model **gets one test example wrong**: "are you free for a call tomorrow" is a legitimate message that contains the word "free" in a completely benign sense, and the small bag-of-words model, trained on only twelve examples, assigns it 60.9% spam probability — a **false positive**, the exact error type Step 1 flagged as the costlier mistake for this system. This is not a contrived failure; it is a realistic illustration of why a single keyword's presence is a weak, context-blind signal, and it sets up a direct, verified contrast with the library version below.
 

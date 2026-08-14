@@ -1001,21 +1001,23 @@ Three things to take from this. **The layouts differ:** scikit-learn's $confusio
 
    Output:
 
-   ```
-     thr  TP  FP  FN  TN    acc   prec    rec     f1   cost
+   
+$$
+thr  TP  FP  FN  TN    acc   prec    rec     f1   cost
     0.90   1   0   7  12  0.650  1.000  0.125  0.222    350
     0.70   3   1   5  11  0.700  0.750  0.375  0.500    251
     0.50   6   3   2   9  0.750  0.667  0.750  0.706    103
     0.40   7   4   1   8  0.750  0.636  0.875  0.737     54
     0.20   8   8   0   4  0.600  0.500  1.000  0.667      8
     0.05   8  11   0   1  0.450  0.421  1.000  0.593     11
-   best threshold for        f1: 0.54  (f1 = 0.7500)
-   best threshold for  accuracy: 0.54  (accuracy = 0.8000)
-   best threshold for precision: 0.88  (precision = 1.0000)
-   best threshold for    recall: 0.03  (recall = 1.0000)
+   best threshold \text{for}        f1: 0.54  (f1 = 0.7500)
+   best threshold \text{for}  accuracy: 0.54  (accuracy = 0.8000)
+   best threshold \text{for} precision: 0.88  (precision = 1.0000)
+   best threshold \text{for}    recall: 0.03  (recall = 1.0000)
 
    cost-minimizing threshold (FP=1, FN=50): 0.21  cost = 8
-   ```
+$$
+
 
    **What to read from it.** The same trained model produces wildly different behavior depending only on where you cut. F1 and accuracy both peak at threshold **0.54** (F1 = 0.7500, accuracy = 0.8000 — check by hand: at 0.54 the positives P1-P6 are flagged giving TP = 6, and only P9 (0.83) and P10 (0.66) among the negatives, giving FP = 2, so accuracy $= (6 + 10)/20 = 0.80$ and F1 $= 12/(12 + 2 + 2) = 12/16 = 0.75$). Precision peaks at **0.88**, where only the two most confident cases are flagged and both are correct — precision 1.0 on two predictions, and recall 0.25. Recall peaks at **0.03**, flagging all 20 patients. **The precision and recall optima are degenerate**, which is exactly why neither is ever optimized on its own.
    The cost column is the honest answer, and it disagrees with all four. With a missed diagnosis 50× more expensive than a follow-up test, cost falls monotonically from 350 at threshold 0.90 to **8 at threshold 0.21** — the point at which every one of the 8 diseased patients is caught ($FN = 0$) while only 8 healthy patients are flagged, giving $8 \times  1 + 0 \times  50 = 8$. Lower it further to 0.05 and cost rises again to 11, because you have already caught everyone and are now only adding false positives.

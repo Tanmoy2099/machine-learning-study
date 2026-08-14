@@ -149,9 +149,11 @@ A gradient signal of magnitude `1` at the output balloons to `32` by the time it
 
 **Step 2: gradient clipping — the fix.** Instead of controlling *why* gradients grow (a matter of initialization and architecture, covered further in Part 5), clip the gradient's magnitude directly, after it has been computed, before it is used to update weights. The most common form, **clip by norm**: compute the L2 norm of the entire gradient vector; if it exceeds a threshold $c$, rescale the whole vector down to have norm exactly $c$, preserving its *direction* but capping its *magnitude*.
 
-```
-if ‖g‖ > c:  g ← g × (c / ‖g‖)
-```
+
+$$
+if ‖g‖ > c:  g \leftarrow  g \times  (c / ‖g‖)
+$$
+
 
 **Worked example.** A 3-parameter gradient vector $g = [3.0, -4.0, 12.0]$, clip threshold $c=5.0$.
 

@@ -47,10 +47,12 @@ $$
 
 **Step 6: turn it into an optimization.** Maximizing $2/\|\mathbf{w}\|$ means minimizing $\|\mathbf{w}\|$, and minimizing $\|\mathbf{w}\|$ is the same as minimizing $½\|\mathbf{w}\|^2$ (squaring is monotone on non-negative numbers; the `½` and the square make the derivative clean and the problem convex). Every point must stay off the street and on its own side, which the canonical form expresses as $yᵢ(\mathbf{w}\cdot xᵢ + b) \geq  1$ for every `i`, using labels $\mathbf{y} ∈ {-1, +1}$. The **hard-margin SVM** is therefore:
 
-```
-minimize   ½ ||w||²        over w, b
-subject to yᵢ (w · xᵢ + b) ≥ 1   for every training point i
-```
+
+$$
+minimize   ½ \|\mathbf{w}\|^2        over \mathbf{w}, b
+subject to yᵢ (\mathbf{w} \cdot  xᵢ + b) \geq  1   \text{for} every training point i
+$$
+
 
 Note what the constraint says: $yᵢ(\mathbf{w}\cdot xᵢ + b) \geq  1$ is not just "classify correctly" (which would be $> 0$); it is "classify correctly **with at least one unit of confidence**". That extra demand is the whole difference between an SVM and a perceptron. The quantity $yᵢ(\mathbf{w}\cdot xᵢ + b)$ appears constantly and has a name — the **functional margin** of point `i`.
 

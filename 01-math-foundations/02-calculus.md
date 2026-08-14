@@ -128,9 +128,11 @@ The values march toward 6, exactly as the algebra predicted. That is what a limi
 
 Applying the limit definition every time would be exhausting. In practice you memorize a handful of rules. The most-used one:
 
-```
-if f(x) = x^n     then     f'(x) = n · x^(n−1)
-```
+
+$$
+if f(\mathbf{x}) = \mathbf{x}^n     then     f'(\mathbf{x}) = n \cdot  \mathbf{x}^(n-1)
+$$
+
 
 In words: bring the exponent down in front as a multiplier, then reduce the exponent by one.
 
@@ -170,9 +172,11 @@ Two companion rules, both easy to believe:
 
 When two functions are *multiplied*, their derivatives do not simply multiply. The correct rule is:
 
-```
-if f(x) = u(x) · v(x)     then     f'(x) = u'(x)·v(x) + u(x)·v'(x)
-```
+
+$$
+if f(\mathbf{x}) = \mathbf{u}(\mathbf{x}) \cdot  \mathbf{v}(\mathbf{x})     then     f'(\mathbf{x}) = \mathbf{u}'(\mathbf{x})\cdot \mathbf{v}(\mathbf{x}) + \mathbf{u}(\mathbf{x})\cdot \mathbf{v}'(\mathbf{x})
+$$
+
 
 Say it out loud as: "derivative of the first times the second, plus the first times the derivative of the second."
 
@@ -238,9 +242,11 @@ $$
 
 This is the rule that makes deep learning possible. It handles **composed** functions — a function applied to the output of another function, written $f(g(\mathbf{x}))$.
 
-```
-if y = f(g(x))     then     dy/dx = f'(g(x)) · g'(x)
-```
+
+$$
+if \mathbf{y} = f(g(\mathbf{x}))     then     \frac{dy}{dx} = f'(g(\mathbf{x})) \cdot  g'(\mathbf{x})
+$$
+
 
 In Leibniz notation, letting $\mathbf{u} = g(\mathbf{x})$, it reads more memorably:
 

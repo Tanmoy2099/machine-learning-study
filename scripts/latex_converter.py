@@ -177,6 +177,10 @@ def to_latex(expr):
     # Ellipses ... -> \dots
     latex = latex.replace("...", r"\dots")
 
+    # Clean up math text phrasing
+    latex = re.sub(r'\bfor\b', r'\\text{for}', latex)
+    latex = re.sub(r'\bwith\b', r'\\text{with}', latex)
+
     # Clean up double bolding (e.g. \mathbf{\mathbf{x}} -> \mathbf{x})
     latex = re.sub(r'\\mathbf\{\\mathbf\{([^}]+)\}\}', r'\\mathbf{\1}', latex)
 
@@ -260,8 +264,15 @@ def process_file(filepath):
                 # Determine if the block contains math/equations (e.g. contains sigma, transpose, vectors, matrix notation)
                 math_identifiers = "+-=*_^·×−Σλθ∇∂√≈≠≤≥→←αβεμστφωΔ²³⁴⁵/|[]"
                 if any(c in inner for c in math_identifiers) or any(w in inner for w in MATH_WORDS):
-                    # Check that it's not a python code snippet (e.g. doesn't have for/if/import/def)
-                    if not any(k in inner for k in ["for ", "if ", "import ", "def ", "class ", "return "]):
+                    # Check that it's not a python code snippet
+                    is_python = False
+                    if any(k in inner for k in ["import ", "def ", "class ", "return ", "assert ", "print("]):
+                        is_python = True
+                    # Check for Python loop structures like 'for ... in ...' or 'if ... :'
+                    if re.search(r'\bfor\s+\w+\s+in\b', inner) or re.search(r'\bif\s+[\w\s=!<>]+\s*:', inner):
+                        is_python = True
+
+                    if not is_python:
                         # Convert inner to LaTeX block math
                         latex_inner = to_latex(inner).strip("$")
                         chunks[i] = f"\n$$\n{latex_inner}\n$$\n"

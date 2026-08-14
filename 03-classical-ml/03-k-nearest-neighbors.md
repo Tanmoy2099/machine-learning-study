@@ -74,12 +74,14 @@ By Euclidean distance $d$ is clearly nearer (3.16 vs 4.00). By Manhattan they ar
 
 To classify a query point $q$ given a training set of `n` labelled examples:
 
-```
-1. Compute d(q, xᵢ) for every training example i.        cost: O(nd)
-2. Sort those n distances ascending (or partial-select).  cost: O(n log n) or O(n)
+
+$$
+1. Compute d(q, xᵢ) \text{for} every training example i.        cost: O(nd)
+2. Sort those n distances ascending (or partial-select).  cost: O(n \log  n) or O(n)
 3. Take the k smallest — the k nearest neighbours.
 4. Return the most common label among them.
-```
+$$
+
 
 For **regression**, replace step 4 with "return the mean (or median) of the $k$ neighbours' target values". Everything else is identical, which is why `KNeighborsRegressor` exists and needs no separate chapter.
 

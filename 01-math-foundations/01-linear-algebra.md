@@ -110,9 +110,11 @@ Two vectors of *the same dimension* are added by adding matching components. Vec
 
 **The formula.** For **u** and **v** both in R^n, their sum **w** = **u** + **v** is the vector in R^n whose *i*-th component is:
 
-```
-w_i = u_i + v_i        for i = 1, 2, ..., n
-```
+
+$$
+w_i = u_i + v_i        \text{for} i = 1, 2, \dots, n
+$$
+
 
 **Derivation, step by step.** There is nothing to derive here — this is a *definition*, chosen because it matches the geometry. But it is worth seeing why that definition is the natural one.
 
@@ -144,9 +146,11 @@ Multiplying a vector by a single number multiplies every component by that numbe
 
 **The formula.** For a scalar *c* and a vector **v** in R^n, the product *c* **v** is the vector whose *i*-th component is:
 
-```
-(c v)_i = c · v_i        for i = 1, 2, ..., n
-```
+
+$$
+(c \mathbf{v})_i = c \cdot  v_i        \text{for} i = 1, 2, \dots, n
+$$
+
 
 **Derivation, step by step.**
 

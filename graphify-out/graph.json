@@ -4,21 +4,12 @@
   "graph": {},
   "nodes": [
     {
-      "label": "scratch_test25.py",
-      "file_type": "code",
-      "source_file": "/Users/tan/dev/knowledge base/Machine Learning/scratch_test25.py",
-      "source_location": "L1",
-      "id": "users_tan_dev_knowledge_base_machine_learning_scratch_test25_py",
-      "community": 6,
-      "norm_label": "scratch_test25.py"
-    },
-    {
       "label": "__init__.py",
       "file_type": "code",
       "source_file": "/Users/tan/dev/knowledge base/Machine Learning/tests/__init__.py",
       "source_location": "L1",
       "id": "users_tan_dev_knowledge_base_machine_learning_tests_init_py",
-      "community": 7,
+      "community": 6,
       "norm_label": "__init__.py"
     },
     {
@@ -214,7 +205,7 @@
       "label": "convert_chunk()",
       "file_type": "code",
       "source_file": "/Users/tan/dev/knowledge base/Machine Learning/scripts/latex_converter.py",
-      "source_location": "L185",
+      "source_location": "L189",
       "id": "latex_converter_convert_chunk",
       "community": 2,
       "norm_label": "convert_chunk()"
@@ -223,7 +214,7 @@
       "label": "process_file()",
       "file_type": "code",
       "source_file": "/Users/tan/dev/knowledge base/Machine Learning/scripts/latex_converter.py",
-      "source_location": "L237",
+      "source_location": "L241",
       "id": "latex_converter_process_file",
       "community": 2,
       "norm_label": "process_file()"
@@ -232,7 +223,7 @@
       "label": "main()",
       "file_type": "code",
       "source_file": "/Users/tan/dev/knowledge base/Machine Learning/scripts/latex_converter.py",
-      "source_location": "L278",
+      "source_location": "L289",
       "id": "latex_converter_main",
       "community": 2,
       "norm_label": "main()"
@@ -279,7 +270,7 @@
       "source_file": "/Users/tan/dev/knowledge base/Machine Learning/scripts/__init__.py",
       "source_location": "L1",
       "id": "users_tan_dev_knowledge_base_machine_learning_scripts_init_py",
-      "community": 8,
+      "community": 7,
       "norm_label": "__init__.py"
     },
     {
@@ -288,7 +279,7 @@
       "source_file": "scripts/verify_chapter.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 9,
+      "community": 8,
       "norm_label": "structural verifier for machine-learning-book chapter files. checks presence of...",
       "id": "scripts_verify_chapter_rationale_1"
     },
@@ -298,7 +289,7 @@
       "source_file": "tests/test_verify_chapter.py",
       "source_location": "L174",
       "_origin": "ast",
-      "community": 10,
+      "community": 9,
       "norm_label": "missing python code block under library implementation (but has one under from-...",
       "id": "tests_test_verify_chapter_rationale_174"
     },
@@ -308,7 +299,7 @@
       "source_file": "tests/test_verify_chapter.py",
       "source_location": "L200",
       "_origin": "ast",
-      "community": 11,
+      "community": 10,
       "norm_label": "missing python code block under from-scratch implementation.",
       "id": "tests_test_verify_chapter_rationale_200"
     },
@@ -318,7 +309,7 @@
       "source_file": "tests/test_verify_chapter.py",
       "source_location": "L227",
       "_origin": "ast",
-      "community": 12,
+      "community": 11,
       "norm_label": "four purely conceptual exercises with no coding exercise.",
       "id": "tests_test_verify_chapter_rationale_227"
     },
@@ -328,7 +319,7 @@
       "source_file": "tests/test_verify_chapter.py",
       "source_location": "L253",
       "_origin": "ast",
-      "community": 13,
+      "community": 12,
       "norm_label": "four exercises where the fourth (coding) has a code fence on the line after the...",
       "id": "tests_test_verify_chapter_rationale_253"
     }
@@ -998,7 +989,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/tan/dev/knowledge base/Machine Learning/scripts/latex_converter.py",
-      "source_location": "L185",
+      "source_location": "L189",
       "weight": 1.0,
       "_src": "users_tan_dev_knowledge_base_machine_learning_scripts_latex_converter_py",
       "_tgt": "latex_converter_convert_chunk",
@@ -1010,7 +1001,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/tan/dev/knowledge base/Machine Learning/scripts/latex_converter.py",
-      "source_location": "L237",
+      "source_location": "L241",
       "weight": 1.0,
       "_src": "users_tan_dev_knowledge_base_machine_learning_scripts_latex_converter_py",
       "_tgt": "latex_converter_process_file",
@@ -1022,7 +1013,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/tan/dev/knowledge base/Machine Learning/scripts/latex_converter.py",
-      "source_location": "L278",
+      "source_location": "L289",
       "weight": 1.0,
       "_src": "users_tan_dev_knowledge_base_machine_learning_scripts_latex_converter_py",
       "_tgt": "latex_converter_main",
@@ -1034,7 +1025,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/Users/tan/dev/knowledge base/Machine Learning/scripts/latex_converter.py",
-      "source_location": "L266",
+      "source_location": "L277",
       "weight": 1.0,
       "_src": "latex_converter_process_file",
       "_tgt": "latex_converter_to_latex",
@@ -1046,7 +1037,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/Users/tan/dev/knowledge base/Machine Learning/scripts/latex_converter.py",
-      "source_location": "L252",
+      "source_location": "L256",
       "weight": 1.0,
       "_src": "latex_converter_process_file",
       "_tgt": "latex_converter_convert_chunk",
@@ -1058,7 +1049,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/Users/tan/dev/knowledge base/Machine Learning/scripts/latex_converter.py",
-      "source_location": "L285",
+      "source_location": "L296",
       "weight": 1.0,
       "_src": "latex_converter_main",
       "_tgt": "latex_converter_process_file",

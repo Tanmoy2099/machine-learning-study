@@ -515,14 +515,15 @@ for n, a, b in zip(sizes, -tr_lc.mean(axis=1), -va_lc.mean(axis=1)):
 
 Key output:
 
-```
- deg   train MSE    test MSE
+
+$$
+deg   train MSE    test MSE
    1      0.1770      0.3256
    2      0.0631      0.1247
    4      0.0288      0.1347
   15      0.0149      1.4797
 
-Degree 15 with ridge (L2). alpha is sklearn's name for lambda.
+Degree 15 \text{with} ridge (L2). alpha is sklearn's name \text{for} lambda.
      alpha   train MSE    test MSE
        0.0      0.0149      1.4797
      1e-06      0.0219      0.4527
@@ -533,13 +534,14 @@ nonzero coefficients out of 16:
   ridge (L2): 15
   lasso (L1): 3  <- L1 zeroes features outright
 
- n_train | train MSE | validation MSE |    gap
+ n_{train} | train MSE | validation MSE |    gap
       20 |    0.0410 |         0.2620 |   0.2210
       40 |    0.0573 |         0.1205 |   0.0632
       80 |    0.0708 |         0.0931 |   0.0223
      160 |    0.0787 |         0.0860 |   0.0073
      240 |    0.0805 |         0.0852 |   0.0047
-```
+$$
+
 
 This is the chapter's thesis in eight numbers. The degree-15 model is hopeless unregularized: test MSE 1.4797, over eleven times worse than the degree-2 model. Adding an L2 penalty of $\alpha  = 0.001$ cuts test error to 0.2214 — a 6.7× improvement — at the cost of *raising* training error from 0.0149 to 0.0269. **You paid in training error and were repaid many times over in test error.** That is regularization, and it is why "minimize training error" is never the objective.
 

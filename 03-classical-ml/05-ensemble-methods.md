@@ -87,15 +87,17 @@ Boosting inverts every assumption. The learners are **weak** (barely better than
 
 **The AdaBoost algorithm.** Labels are $\mathbf{y} ∈ {-1, +1}$ (not 0/1 — the arithmetic below depends on it).
 
-```
-1. Initialize weights wᵢ = 1/n for all examples.
+
+$$
+1. Initialize weights wᵢ = 1/n \text{for} all examples.
 2. For m = 1..M:
    a. Fit a weak learner h_m minimizing the WEIGHTED error.
-   b. Compute the weighted error rate  εₘ = Σ_{i: h(xᵢ)≠yᵢ} wᵢ.
-   c. Compute the learner's weight     αₘ = ½ ln((1 − εₘ)/εₘ).
-   d. Update  wᵢ ← wᵢ · exp(−αₘ yᵢ h_m(xᵢ)),  then normalize so Σwᵢ = 1.
-3. Final model: H(x) = sign( Σₘ αₘ h_m(x) ).
-```
+   b. Compute the weighted error rate  \epsilon ₘ = \sum _{i: h(xᵢ)\neq yᵢ} wᵢ.
+   c. Compute the learner's weight     \alpha ₘ = ½ \ln ((1 - \epsilon ₘ)/\epsilon ₘ).
+   d. Update  wᵢ \leftarrow  wᵢ \cdot  \exp (-\alpha ₘ yᵢ h_m(xᵢ)),  then normalize so \sum wᵢ = 1.
+3. Final model: H(\mathbf{x}) = sign( \sum ₘ \alpha ₘ h_m(\mathbf{x}) ).
+$$
+
 
 **Reading step 2c.** $\alpha ₘ$ is how much the ensemble trusts learner $m$, and its shape is exactly right:
 

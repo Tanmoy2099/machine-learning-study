@@ -116,9 +116,11 @@ confirming the same result the quotient rule gives on $sinh(\mathbf{z})/cosh(\ma
 
 **Step 1: derivative.** For $\mathbf{z} > 0$, $\text{ReLU} (\mathbf{z}) = \mathbf{z}$, so $\text{ReLU} '(\mathbf{z}) = 1$. For $\mathbf{z} < 0$, $\text{ReLU} (\mathbf{z}) = 0$ (a constant), so $\text{ReLU} '(\mathbf{z}) = 0$. At exactly $\mathbf{z}=0$ the function has a sharp corner and is technically non-differentiable; frameworks conventionally define $\text{ReLU} '(0) = 0$ (some define it as 1; the choice almost never matters in practice since landing on exactly $\mathbf{z}=0$ has probability zero with continuous-valued inputs).
 
-```
-ReLU'(z) = 1 if z > 0, else 0
-```
+
+$$
+ReLU'(\mathbf{z}) = 1 if \mathbf{z} > 0, else 0
+$$
+
 
 **Step 2: numeric evaluation.**
 
@@ -140,9 +142,11 @@ ReLU'(z) = 1 if z > 0, else 0
 
 **Step 1: derivative.** For $\mathbf{z}>0$: $LeakyReLU'(\mathbf{z}) = 1$ (same as ReLU). For $\mathbf{z}<0$: $LeakyReLU(\mathbf{z}) = \alpha \mathbf{z}$ is linear in $\mathbf{z}$ with slope $\alpha $, so $LeakyReLU'(\mathbf{z}) = \alpha $.
 
-```
-LeakyReLU'(z) = 1 if z > 0, else α
-```
+
+$$
+LeakyReLU'(\mathbf{z}) = 1 if \mathbf{z} > 0, else \alpha
+$$
+
 
 **Step 2: numeric evaluation, $\alpha  = 0.01$.**
 
