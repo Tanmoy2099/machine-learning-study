@@ -16,7 +16,7 @@ The assumption is wrong. The classifier works anyway, and understanding *why* is
 
 ### Bayes' Theorem, Applied to Classification
 
-The starting point is the identity from [Probability and Statistics](../01-math-foundations/03-probability-and-statistics.md), rewritten with a class label $c$ and a feature vector $\mathbf{x} = (x₁, ..., x_d)$.
+The starting point is the identity from [Probability and Statistics](../01-math-foundations/03-probability-and-statistics.md), rewritten with a class label $c$ and a feature vector $\mathbf{x} = (x_1, \dots, x_d)$.
 
 **Step 1: start from the definition of conditional probability.** $\mathbf{P}(c | \mathbf{x}) = \mathbf{P}(c, \mathbf{x}) / \mathbf{P}(\mathbf{x})$ and $\mathbf{P}(\mathbf{x} | c) = \mathbf{P}(c, \mathbf{x}) / \mathbf{P}(c)$. Both express the same joint probability $\mathbf{P}(c, \mathbf{x})$, so setting them equal gives $\mathbf{P}(c | \mathbf{x}) \mathbf{P}(\mathbf{x}) = \mathbf{P}(\mathbf{x} | c) \mathbf{P}(c)$.
 
@@ -41,7 +41,7 @@ $$
 
 
 $$
-\mathbf{P}(c | \mathbf{x}) ∝ \mathbf{P}(\mathbf{x} | c) \cdot  \mathbf{P}(c)
+\mathbf{P}(c | \mathbf{x}) \propto \mathbf{P}(\mathbf{x} | c) \cdot  \mathbf{P}(c)
 $$
 
 

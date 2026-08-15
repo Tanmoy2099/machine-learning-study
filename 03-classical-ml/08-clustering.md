@@ -27,7 +27,7 @@ Hand the same dataset to all three and you can easily get three different, all d
 | G | 10 | 1 |
 | H | 10 | 3 |
 
-Plot them and you see two obvious squares: `{A, B, C, D}` on the left with centre `(2, 2)`, and `{E, F, G, H}` on the right with centre `(9, 2)`. This is deliberately easy, because we are going to run k-means on it *by hand*, step by step, and watch it discover exactly that — and then watch it fail on the same data from a different starting point, ending at a solution that is **6.6× worse** and that it has no way of recognizing as wrong.
+Plot them and you see two obvious squares: `{A, B, C, D}` on the left with centre `(2, 2)`, and `{E, F, G, H}` on the right with centre `(9, 2)`. This is deliberately easy, because we are going to run k-means on it *by hand*, step by step, and watch it discover exactly that — and then watch it fail on the same data from a different starting point, ending at a solution that is **$6.6\times$ worse** and that it has no way of recognizing as wrong.
 
 **Where the difficulty really lives.** Three questions that will not go away:
 
@@ -51,7 +51,7 @@ $$
 
 Read it as: *for every point, measure how far it is from its own cluster's centre, square that, and add it all up.* Squaring is what makes the whole thing tractable, and it is also why k-means dislikes outliers — a point twice as far away contributes four times as much.
 
-**Step 2: notice that you cannot just try all the options.** $J$ depends on two things at once, the assignment and the centroids, and the assignment is discrete. The number of ways to split `n` points into $k$ non-empty groups is a **Stirling number of the second kind**. For our eight points and $k = 2$ that is $2⁷ - 1 = 127$, small enough to brute force (we will). For $n = 100$ and $k = 3$ it is about **8.6 × 10⁴⁶**. Exhaustive search is out, and minimizing $J$ exactly is in fact NP-hard in general — a named result, mentioned here with a pointer in Further Reading, not proved.
+**Step 2: notice that you cannot just try all the options.** $J$ depends on two things at once, the assignment and the centroids, and the assignment is discrete. The number of ways to split `n` points into $k$ non-empty groups is a **Stirling number of the second kind**. For our eight points and $k = 2$ that is $2^7 - 1 = 127$, small enough to brute force (we will). For $n = 100$ and $k = 3$ it is about $8.6 \times 10^{46}$. Exhaustive search is out, and minimizing $J$ exactly is in fact NP-hard in general — a named result, mentioned here with a pointer in Further Reading, not proved.
 
 **Step 3: the trick — optimize one thing at a time.** $J$ is hard *jointly* but trivial in each variable separately.
 
@@ -103,14 +103,14 @@ The eight points from the Intuition, $k = 2$, starting from the deliberately lop
 
 | point | to $\mu ₁ = (1,1)$ | to $\mu ₂ = (3,1)$ | winner |
 |---|---|---|---|
-| A (1,1) | $\\sqrt {0+0}  = 0.0000$ | $\\sqrt {4+0}  = 2.0000$ | **1** |
-| B (1,3) | $\\sqrt {0+4}  = 2.0000$ | $\\sqrt {4+4}  = 2.8284$ | **1** |
-| C (3,1) | $\\sqrt {4+0}  = 2.0000$ | $\\sqrt {0+0}  = 0.0000$ | **2** |
-| D (3,3) | $\\sqrt {4+4}  = 2.8284$ | $\\sqrt {0+4}  = 2.0000$ | **2** |
-| E (8,1) | $\\sqrt {49+0}  = 7.0000$ | $\\sqrt {25+0}  = 5.0000$ | **2** |
-| F (8,3) | $\\sqrt {49+4}  = 7.2801$ | $\\sqrt {25+4}  = 5.3852$ | **2** |
-| G (10,1) | $\\sqrt {81+0}  = 9.0000$ | $\\sqrt {49+0}  = 7.0000$ | **2** |
-| H (10,3) | $\\sqrt {81+4}  = 9.2195$ | $\\sqrt {49+4}  = 7.2801$ | **2** |
+| A (1,1) | $\sqrt{0+0} = 0.0000$ | $\sqrt{4+0} = 2.0000$ | **1** |
+| B (1,3) | $\sqrt{0+4} = 2.0000$ | $\sqrt{4+4} = 2.8284$ | **1** |
+| C (3,1) | $\sqrt{4+0} = 2.0000$ | $\sqrt{0+0} = 0.0000$ | **2** |
+| D (3,3) | $\sqrt{4+4} = 2.8284$ | $\sqrt{0+4} = 2.0000$ | **2** |
+| E (8,1) | $\sqrt{49+0} = 7.0000$ | $\sqrt{25+0} = 5.0000$ | **2** |
+| F (8,3) | $\sqrt{49+4} = 7.2801$ | $\sqrt{25+4} = 5.3852$ | **2** |
+| G (10,1) | $\sqrt{81+0} = 9.0000$ | $\sqrt{49+0} = 7.0000$ | **2** |
+| H (10,3) | $\sqrt{81+4} = 9.2195$ | $\sqrt{49+4} = 7.2801$ | **2** |
 
 Clusters: $S₁ = {\mathbf{A}, \mathbf{B}}$, $S₂ = {\mathbf{C}, \mathbf{D}, \mathbf{E}, \mathbf{F}, \mathbf{G}, \mathbf{H}}$. Notice how bad this is — six of the eight points are lumped together, including the entire right-hand square with two points of the left one. That is what a bad initialization buys you.
 
@@ -131,14 +131,14 @@ The second centroid just jumped from `(3, 1)` to `(7, 2)` — it was dragged rig
 
 | point | to $\mu ₁ = (1,2)$ | to $\mu ₂ = (7,2)$ | winner |
 |---|---|---|---|
-| A (1,1) | $\\sqrt {0+1}  = 1.0000$ | $\\sqrt {36+1}  = 6.0828$ | **1** |
-| B (1,3) | $\\sqrt {0+1}  = 1.0000$ | $\\sqrt {36+1}  = 6.0828$ | **1** |
-| C (3,1) | $\\sqrt {4+1}  = 2.2361$ | $\\sqrt {16+1}  = 4.1231$ | **1** |
-| D (3,3) | $\\sqrt {4+1}  = 2.2361$ | $\\sqrt {16+1}  = 4.1231$ | **1** |
-| E (8,1) | $\\sqrt {49+1}  = 7.0711$ | $\\sqrt {1+1}  = 1.4142$ | **2** |
-| F (8,3) | $\\sqrt {49+1}  = 7.0711$ | $\\sqrt {1+1}  = 1.4142$ | **2** |
-| G (10,1) | $\\sqrt {81+1}  = 9.0554$ | $\\sqrt {9+1}  = 3.1623$ | **2** |
-| H (10,3) | $\\sqrt {81+1}  = 9.0554$ | $\\sqrt {9+1}  = 3.1623$ | **2** |
+| A (1,1) | $\sqrt{0+1} = 1.0000$ | $\sqrt{36+1} = 6.0828$ | **1** |
+| B (1,3) | $\sqrt{0+1} = 1.0000$ | $\sqrt{36+1} = 6.0828$ | **1** |
+| C (3,1) | $\sqrt{4+1} = 2.2361$ | $\sqrt{16+1} = 4.1231$ | **1** |
+| D (3,3) | $\sqrt{4+1} = 2.2361$ | $\sqrt{16+1} = 4.1231$ | **1** |
+| E (8,1) | $\sqrt{49+1} = 7.0711$ | $\sqrt{1+1} = 1.4142$ | **2** |
+| F (8,3) | $\sqrt{49+1} = 7.0711$ | $\sqrt{1+1} = 1.4142$ | **2** |
+| G (10,1) | $\sqrt{81+1} = 9.0554$ | $\sqrt{9+1} = 3.1623$ | **2** |
+| H (10,3) | $\sqrt{81+1} = 9.0554$ | $\sqrt{9+1} = 3.1623$ | **2** |
 
 $\mathbf{C}$ and $D$ have switched sides. Clusters are now $S₁ = {\mathbf{A}, \mathbf{B}, \mathbf{C}, \mathbf{D}}$, $S₂ = {\mathbf{E}, \mathbf{F}, \mathbf{G}, \mathbf{H}}$ — the correct answer, reached after one bad round.
 
@@ -155,7 +155,7 @@ Maximum shift **2.0**. Still moving, so we must run at least one more round — 
 
 ---
 
-**Iteration 3 — assign.** With $\mu ₁ = (2, 2)$ and $\mu ₂ = (9, 2)$, every one of the four left points is at distance $\\sqrt {1+1}  = 1.4142$ from $\mu ₁$ and at `6.0828` or `8.0623` from $\mu ₂$; symmetrically on the right. **No point changes cluster.**
+**Iteration 3 — assign.** With $\mu ₁ = (2, 2)$ and $\mu ₂ = (9, 2)$, every one of the four left points is at distance $\sqrt{1+1} = 1.4142$ from $\mu ₁$ and at `6.0828` or `8.0623` from $\mu ₂$; symmetrically on the right. **No point changes cluster.**
 
 **Iteration 3 — update.** The means of unchanged sets are the unchanged means: $\mu ₁ = (2, 2)$, $\mu ₂ = (9, 2)$. **Maximum shift 0.0 — converged. Stop.**
 
@@ -276,7 +276,7 @@ k-means needs $k$ in advance and gives one flat partition. **Agglomerative clust
 | **P4** | 8.4853 | 7.0711 | 2.2361 | 0.0000 | 7.0711 |
 | **P5** | 11.0454 | 10.0000 | 8.0623 | 7.0711 | 0.0000 |
 
-Spot-check one entry: $d(P1, P3) = \\sqrt {(5-1} ² + (6-1)²) = \\sqrt {16 + 25}  = \\sqrt {41}  = 6.4031$. ✓
+Spot-check one entry: $d(P1,P3) = \sqrt{(5-1)^2 + (6-1)^2} = \sqrt{16 + 25} = \sqrt{41} = 6.4031$. ✓
 
 **Single linkage, merge by merge.**
 
@@ -353,13 +353,13 @@ Same five points, same distances, **two different two-cluster answers** dependin
 | Q8 | Q8, Q6 (1.0000), Q7 (1.0000) | 3 | **core** |
 | Q9 | Q9 | 1 | not core |
 
-Two boundary cases worth checking by hand. $d(Q1, Q4) = \\sqrt {(2-1} ² + (3-1)²) = \\sqrt {5}  = 2.2361 > 2$, so Q4 is *not* in Q1's neighbourhood — which is why Q1 has exactly 3 neighbours and only just qualifies as core. And $d(Q3, Q5) = \\sqrt {(4-2} ² + (3-1)²) = \\sqrt {8}  = 2.8284 > 2$, so Q5 is reachable only from Q4.
+Two boundary cases worth checking by hand. $d(Q1,Q4) = \sqrt{(2-1)^2 + (3-1)^2} = \sqrt{5} = 2.2361 > 2$, so Q4 is *not* in Q1's neighbourhood — which is why Q1 has exactly 3 neighbours and only just qualifies as core. And $d(Q3,Q5) = \sqrt{(4-2)^2 + (3-1)^2} = \sqrt{8} = 2.8284 > 2$, so Q5 is reachable only from Q4.
 
 **Step B — classify the two non-core points.**
 - **Q5** is within $\epsilon $ of **Q4**, which is core ⟹ **border point**, joining Q4's cluster.
-- **Q9**'s nearest neighbours are Q6 at distance 3.0000 and Q8 at $\\sqrt {9+1}  = 3.1623$ — both beyond $\epsilon  = 2$. It is within $\epsilon $ of no core point ⟹ **noise**.
+- **Q9**'s nearest neighbours are Q6 at distance 3.0000 and Q8 at $\sqrt{9+1} = 3.1623$ — both beyond $\epsilon  = 2$. It is within $\epsilon $ of no core point ⟹ **noise**.
 
-**Step C — connect the core points.** Q1–Q2–Q3–Q4 are all mutually within 2 of at least one other in the group, so they form one connected component. Q6–Q7–Q8 form another. The gap between the two groups is at least $d(Q5, Q6) = \\sqrt {16+25}  = 6.4031$, far more than $\epsilon $, so they never join.
+**Step C — connect the core points.** Q1–Q2–Q3–Q4 are all mutually within 2 of at least one other in the group, so they form one connected component. Q6–Q7–Q8 form another. The gap between the two groups is at least $d(Q5, Q6) = \sqrt{16+25} = 6.4031$, far more than $\epsilon $, so they never join.
 
 **Result.**
 
@@ -891,14 +891,14 @@ k-means gets $ARI = 0.4748$, barely better than chance-corrected nothing, and Wa
 
    | point | to $\mu ₁ = (2,10)$ | to $\mu ₂ = (5,8)$ | to $\mu ₃ = (1,2)$ | nearest |
    |---|---|---|---|---|
-   | P1 (2,10) | `0.0000` | $\\sqrt {9+4}  = 3.6056$ | $\\sqrt {1+64}  = 8.0623$ | **1** |
-   | P2 (2,5) | $\\sqrt {0+25}  = 5.0000$ | $\\sqrt {9+9}  = 4.2426$ | $\\sqrt {1+9}  = 3.1623$ | **3** |
-   | P3 (8,4) | $\\sqrt {36+36}  = 8.4853$ | $\\sqrt {9+16}  = 5.0000$ | $\\sqrt {49+4}  = 7.2801$ | **2** |
-   | P4 (5,8) | $\\sqrt {9+4}  = 3.6056$ | `0.0000` | $\\sqrt {16+36}  = 7.2111$ | **2** |
-   | P5 (7,5) | $\\sqrt {25+25}  = 7.0711$ | $\\sqrt {4+9}  = 3.6056$ | $\\sqrt {36+9}  = 6.7082$ | **2** |
-   | P6 (6,4) | $\\sqrt {16+36}  = 7.2111$ | $\\sqrt {1+16}  = 4.1231$ | $\\sqrt {25+4}  = 5.3852$ | **2** |
-   | P7 (1,2) | $\\sqrt {1+64}  = 8.0623$ | $\\sqrt {16+36}  = 7.2111$ | `0.0000` | **3** |
-   | P8 (4,9) | $\\sqrt {4+1}  = 2.2361$ | $\\sqrt {1+1}  = 1.4142$ | $\\sqrt {9+49}  = 7.6158$ | **2** |
+   | P1 (2,10) | `0.0000` | $\sqrt{9+4} = 3.6056$ | $\sqrt{1+64} = 8.0623$ | **1** |
+   | P2 (2,5) | $\sqrt{0+25} = 5.0000$ | $\sqrt{9+9} = 4.2426$ | $\sqrt{1+9} = 3.1623$ | **3** |
+   | P3 (8,4) | $\sqrt{36+36} = 8.4853$ | $\sqrt{9+16} = 5.0000$ | $\sqrt{49+4} = 7.2801$ | **2** |
+   | P4 (5,8) | $\sqrt{9+4} = 3.6056$ | `0.0000` | $\sqrt{16+36} = 7.2111$ | **2** |
+   | P5 (7,5) | $\sqrt{25+25} = 7.0711$ | $\sqrt{4+9} = 3.6056$ | $\sqrt{36+9} = 6.7082$ | **2** |
+   | P6 (6,4) | $\sqrt{16+36} = 7.2111$ | $\sqrt{1+16} = 4.1231$ | $\sqrt{25+4} = 5.3852$ | **2** |
+   | P7 (1,2) | $\sqrt{1+64} = 8.0623$ | $\sqrt{16+36} = 7.2111$ | `0.0000` | **3** |
+   | P8 (4,9) | $\sqrt{4+1} = 2.2361$ | $\sqrt{1+1} = 1.4142$ | $\sqrt{9+49} = 7.6158$ | **2** |
 
    *Step 2 — the assignment.* $S₁ = {P1}$, $S₂ = {P3, P4, P5, P6, P8}$, $S₃ = {P2, P7}$.
 
@@ -968,7 +968,7 @@ k-means gets $ARI = 0.4748$, barely better than chance-corrected nothing, and Wa
 
    **Answer.**
 
-   *Step 1 — the relevant distances.* $d(R1,R2) = d(R1,R3) = 1.0000$; $d(R1,R4) = \\sqrt {2}  = 1.4142$; $d(R2,R3) = \\sqrt {2}  = 1.4142$; $d(R2,R4) = d(R3,R4) = 1.0000$; $d(R4,R5) = 1.0000$; $d(R3,R5) = \\sqrt {(2-1} ²+(1-0)²) = 1.4142$; $d(R2,R5) = \\sqrt {4+0}  = 2.0000$ (**outside** $\epsilon $); $d(R1,R5) = \\sqrt {4+1}  = 2.2361$ (outside); `R6`'s nearest neighbour is `R5` at $\\sqrt {9+16}  = 5.0000$ (far outside).
+   *Step 1 — the relevant distances.* $d(R1,R2) = d(R1,R3) = 1.0000$; $d(R1,R4) = \sqrt{2} = 1.4142$; $d(R2,R3) = \sqrt{2} = 1.4142$; $d(R2,R4) = d(R3,R4) = 1.0000$; $d(R4,R5) = 1.0000$; $d(R3,R5) = \sqrt{(2-1)^2+(1-0)^2} = 1.4142$; $d(R2,R5) = \sqrt{4+0} = 2.0000$ (**outside** $\epsilon $); $d(R1,R5) = \sqrt{4+1} = 2.2361$ (outside); `R6`'s nearest neighbour is `R5` at $\sqrt{9+16} = 5.0000$ (far outside).
 
    *Step 2 — neighbourhoods (self included).*
 

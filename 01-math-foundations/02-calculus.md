@@ -16,16 +16,16 @@ The chapter assumes you have never seen a derivative. Every symbol is defined wh
 
 ### Functions and Notation
 
-A **function** is a rule that takes an input number and produces an output number. We write $f(\mathbf{x}) = x²$ to mean "the function named *f* takes an input, which we are calling *x*, and returns that input squared." Feeding in a specific number is called **evaluating**: $f(3) = 3² = 9$.
+A **function** is a rule that takes an input number and produces an output number. We write $f(\mathbf{x}) = x^2$ to mean "the function named *f* takes an input, which we are calling *x*, and returns that input squared." Feeding in a specific number is called **evaluating**: $f(3) = 3^2 = 9$.
 
-Graphically, we draw the input *x* along a horizontal axis and the output $f(\mathbf{x})$ along a vertical axis; the collection of all points `(x, f(x))` forms a curve. For $f(\mathbf{x}) = x²$ that curve is a U-shape (a parabola) with its lowest point at $\mathbf{x} = 0$.
+Graphically, we draw the input *x* along a horizontal axis and the output $f(\mathbf{x})$ along a vertical axis; the collection of all points `(x, f(x))` forms a curve. For $f(\mathbf{x}) = x^2$ that curve is a U-shape (a parabola) with its lowest point at $\mathbf{x} = 0$.
 
 Some functions used constantly in this book:
 
 - $f(\mathbf{x}) = c$ — a **constant** function, returning the same number no matter the input. Its graph is a flat horizontal line.
 - $f(\mathbf{x}) = \mathbf{x}^n$ — a **power** function. $\mathbf{x}^2$ is *x* times itself; $\mathbf{x}^3$ is *x* times itself three times; $\mathbf{x}^1 = \mathbf{x}$; $\mathbf{x}^0 = 1$.
-- $f(\mathbf{x}) = e^\mathbf{x}$ — the **exponential** function, where *e* ≈ 2.71828 is a fixed constant (like *π*). It grows extremely fast and appears in the sigmoid and softmax functions later.
-- $f(\mathbf{x}) = ln(\mathbf{x})$ — the **natural logarithm**, the inverse of $e^\mathbf{x}$: if $e^a = b$, then $ln(b) = a$. Defined only for $\mathbf{x} > 0$. It appears in every classification loss function in this book.
+- $f(\mathbf{x}) = e^\mathbf{x}$ — the **exponential** function, where $e \approx 2.71828$ is a fixed constant (like *π*). It grows extremely fast and appears in the sigmoid and softmax functions later.
+- $f(\mathbf{x}) = \ln(\mathbf{x})$ — the **natural logarithm**, the inverse of $e^\mathbf{x}$: if $e^a = b$, then $\ln(b) = a$. Defined only for $\mathbf{x} > 0$. It appears in every classification loss function in this book.
 
 ### Slope: The Idea Behind the Derivative
 
@@ -33,11 +33,11 @@ For a *straight line*, "how steep is it" is easy: pick two points on the line, a
 
 
 $$
-slope = (change in output) / (change in input) = (y_2 - y_1) / (x_2 - x_1)
+\text{slope} = \frac{\text{change in output}}{\text{change in input}} = \frac{y_2 - y_1}{x_2 - x_1}
 $$
 
 
-This is often said as "rise over run." A slope of 2 means the line goes up 2 units for every 1 unit right. A slope of −0.5 means it goes *down* half a unit for every unit right. A slope of 0 means flat.
+This is often said as "rise over run." A slope of 2 means the line goes up 2 units for every 1 unit right. A slope of -0.5 means it goes *down* half a unit for every unit right. A slope of 0 means flat.
 
 For a *curve*, steepness changes from point to point — the parabola $\mathbf{x}^2$ is steeply downward on the left, flat at the bottom, and steeply upward on the right. So asking "what is the slope of $\mathbf{x}^2$" is not a well-formed question. The well-formed question is "what is the slope of $\mathbf{x}^2$ *at the point x = 3*," and answering it is what the derivative does.
 
@@ -49,11 +49,11 @@ The trick: pick the point you care about, pick a second point a tiny distance *h
 
 
 $$
-f'(\mathbf{x}) = lim_{h \rightarrow  0}  ( f(\mathbf{x} + h) - f(\mathbf{x}) ) / h
+f'(\mathbf{x}) = \lim_{h \to 0} \frac{f(\mathbf{x}+h) - f(\mathbf{x})}{h}
 $$
 
 
-The symbol $lim_{h\rightarrow 0}$ means "the value this expression approaches as *h* gets closer and closer to zero, without ever setting *h* exactly to zero" (setting it to zero would give 0/0, which is meaningless). The fraction inside is exactly rise-over-run between the point $\mathbf{x}$ and the nearby point $\mathbf{x} + h$.
+The symbol $\lim_{h\to 0}$ means "the value this expression approaches as *h* gets closer and closer to zero, without ever setting *h* exactly to zero" (setting it to zero would give 0/0, which is meaningless). The fraction inside is exactly rise-over-run between the point $\mathbf{x}$ and the nearby point $\mathbf{x} + h$.
 
 Two notations for the same thing, both used in this book and everywhere in ML:
 - $f'(\mathbf{x})$ — Lagrange notation, compact, good for single-variable functions.

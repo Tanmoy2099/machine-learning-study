@@ -347,8 +347,7 @@ print("correct mu=%.1f sigma=%.1f -> z(test)=%s" %
 
 Output:
 
-
-$$
+```
 plain target means: {'Austin': 0.6666666666666666, 'Boston': 0.5, 'Chicago': 0.0}
 plain test encoding: [0.  0.5]
 
@@ -358,9 +357,9 @@ smoothed test encoding: [0.33333333 0.5       ]
 train buckets: ['junior', 'junior', 'junior', 'junior', 'mid', 'mid']
 test buckets:  ['senior', 'senior']
 
-leaky   mu=5.0 sigma=2.0 -> \mathbf{z}(test)=[1. 2.]
-correct mu=4.0 sigma=1.0 -> \mathbf{z}(test)=[3. 5.]
-$$
+leaky   mu=5.0 sigma=2.0 -> z(test)=[1. 2.]
+correct mu=4.0 sigma=1.0 -> z(test)=[3. 5.]
+```
 
 
 Every number matches the hand computation: the plain target means `0.6667, 0.5, 0.0`, the smoothed means `0.6, 0.5, 0.3333`, and the leaky-vs-correct z-scores `[1, 2]` vs. `[3, 5]`.
@@ -447,8 +446,7 @@ print("test_p:\n", X_test_p)
 
 Output:
 
-
-$$
+```
 poly feature names: ['x1', 'x2', 'x1^2', 'x1 x2', 'x2^2']
 [[ 1.  2.  1.  2.  4.]
  [ 2.  1.  4.  2.  1.]
@@ -481,7 +479,7 @@ train_p:
 test_p:
  [[3.         1.69774938 0.33333333]
  [5.         2.18282063 0.5       ]]
-$$
+```
 
 
 `PolynomialFeatures` reproduces the hand-worked degree-2 table exactly. $TargetEncoder.encodings_$ reproduces the hand-computed smoothed means `[0.6, 0.5, 0.3333]`. The training-set transform is *not* a uniform lookup of those numbers (row 1, an Austin row, gets `0.7778`, not $encodings_[Austin]=0.6$) — that gap is cross-fitting in action: with $cv=KFold(n_{splits}=2, shuffle=False)$, rows 0-2 are encoded using only rows 3-5's statistics and vice versa, so no row is ever encoded using a mean computed from its own label. (Working it by hand: rows 3-5 are Chicago/y=0, Boston/y=1, Austin/y=1, with fold mean $2/3$; Austin's smoothed encoding from that fold alone is $(1\cdot 1 + 2\cdot (2/3))/(1+2) = 0.7778$, exactly the value rows 0 and 2 — both Austin — receive.) `KBinsDiscretizer`'s *automatic* equal-width edges `[2, 3, 4, 5]` are a genuinely different discretization from the hand-chosen domain boundaries `[0, 4.5, 6.5, 100]` used earlier: splitting the training range `[2, 5]` into three equal-width bins puts the single value `2` alone in the first bin and every other training value (`4,4,4,5,5`) together in the last bin, leaving the middle bin empty for this particular data — a reminder that an automatic strategy (uniform, quantile, or k-means binning) encodes a different assumption than a boundary chosen from domain knowledge, and the two will generally disagree. The unseen test values `7, 9` fall past the last edge and are clipped into the final bin, same as the from-scratch `np.clip` behavior. The final `ColumnTransformer`'s scaled $experience$ column reproduces the by-hand $\mu =4, \sigma =1$ leakage-fix numbers from The Math ($\mathbf{z}(7)=3.0, \mathbf{z}(9)=5.0$) exactly; the `salary` column uses $\mu =56, \sigma \approx 8.246$ computed the same way from the six training rows, and the `city` column reproduces the smoothed target encodings.
@@ -540,7 +538,7 @@ $$
    **(b)** Rows 2 and 3 both have interaction term `2`, despite having different $x₁^2$/$x₂^2$ values (`1,4` vs. `4,1`) — the interaction term is symmetric in a way the squared terms are not, so it captures "both features are simultaneously moderate" as the same signal regardless of which one is larger. If the true label depends on the *product* of two effects (e.g., it is high exactly when both `x₁` and `x₂` are non-zero, and zero whenever either is zero — true at rows 1 and 4 here, where the product is 0), only the interaction term encodes that; no linear combination of $x₁^2$ and $x₂^2$ alone can reproduce "zero whenever either input is zero" while being positive at rows 2 and 3.
    **(c)** `price` and $advertising_{spend}$ for predicting `sales`: high spend probably only converts to sales when price is also competitive, and a high price with zero advertising sells nothing regardless of price — the effect of each depends on the other, which is exactly what an interaction term $price \cdot  advertising_{spend}$ is built to capture and what two separate linear terms cannot.
 
-5. **Coding exercise.** Using this chapter's $fit_{target}_encoder$/$apply_{target}_encoder$ functions (or your own reimplementation), write a function $leaky_{vs}_safe_{target}_encoding(categories, \mathbf{y}, test_{categories})$ that computes and prints two versions of target encoding for the test categories: (i) a "leaky" version that fits on $categories + test_{categories}$ combined with $\mathbf{y}$ padded by the *global training mean* for the unknown test labels (simulating a common real mistake: including future rows in a groupby before their true labels are known, or accidentally including validation rows in a training-time aggregate), and (ii) the correct version that fits only on `categories` and $\mathbf{y}$. Run it on $categories = ["\mathbf{A}","\mathbf{A}","\mathbf{B}","\mathbf{B}","\mathbf{B}"]$, $\mathbf{y} = [1,0,1,1,0]$, $test_{categories} = ["\mathbf{A}","\mathbf{B}"]$, and explain the printed difference.
+5. **Coding exercise.** Using this chapter's $fit_{target}_encoder$/$apply_{target}_encoder$ functions (or your own reimplementation), write a function $leaky_{vs}_safe_{target}_encoding(categories, \mathbf{y}, test_{categories})$ that computes and prints two versions of target encoding for the test categories: (i) a "leaky" version that fits on $categories + test_{categories}$ combined with $\mathbf{y}$ padded by the *global training mean* for the unknown test labels (simulating a common real mistake: including future rows in a groupby before their true labels are known, or accidentally including validation rows in a training-time aggregate), and (ii) the correct version that fits only on `categories` and $\mathbf{y}$. Run it on $categories = $ `["A","A","B","B","B"]`, $\mathbf{y} = [1,0,1,1,0]$, $test_{categories} = $ `["A","B"]`, and explain the printed difference.
 
    **Answer.**
 
@@ -587,16 +585,15 @@ $$
 
    Output:
 
-   
-$$
-leaky table: {'\mathbf{A}': 0.5333333333333333, '\mathbf{B}': 0.65}
-   safe table:  {'\mathbf{A}': 0.5, '\mathbf{B}': 0.6666666666666666}
+   ```
+   leaky table: {'A': 0.5333333333333333, 'B': 0.65}
+   safe table:  {'A': 0.5, 'B': 0.6666666666666666}
    leaky test encoding: [0.53333333 0.65      ]
    safe  test encoding: [0.5        0.66666667]
-$$
+   ```
 
 
-   **Explanation.** $\mathbf{y}.mean() = 0.6$ over the five real training rows. For category $\mathbf{A}$, the safe table uses only the two real training rows ($\mathbf{y}=1,0$), giving mean `0.5`. The leaky table adds one extra pseudo-row for the test-set $\mathbf{A}$ with a padded value of `0.6` (the global training mean), so $\mathbf{A}$'s encoded mean becomes $(1+0+0.6)/3 = 0.5333$, measurably different from the safe `0.5` even though no real label was disclosed — merely *counting* a future row in the aggregate shifted the number. The same happens to $\mathbf{B}$: three real rows ($\mathbf{y}=1,1,0$, mean `0.6667`) plus one padded test row (`0.6`) gives $(1+1+0+0.6)/4 = 0.65$, versus the safe `0.6667`. The general lesson: *any* aggregate — a groupby mean, a count, a max — computed over a table that mixes rows destined for different splits is leaking, whether or not the mixed-in rows carry real or padded labels; even a "neutral" padding value moves the statistic and changes what the model sees at training time.
+   **Explanation.** $\mathbf{y}.mean() = 0.6$ over the five real training rows. For category `A`, the safe table uses only the two real training rows ($\mathbf{y}=1,0$), giving mean `0.5`. The leaky table adds one extra pseudo-row for the test-set `A` with a padded value of `0.6` (the global training mean), so `A`'s encoded mean becomes $(1+0+0.6)/3 = 0.5333$, measurably different from the safe `0.5` even though no real label was disclosed — merely *counting* a future row in the aggregate shifted the number. The same happens to `B`: three real rows ($\mathbf{y}=1,1,0$, mean `0.6667`) plus one padded test row (`0.6`) gives $(1+1+0+0.6)/4 = 0.65$, versus the safe `0.6667`. The general lesson: *any* aggregate — a groupby mean, a count, a max — computed over a table that mixes rows destined for different splits is leaking, whether or not the mixed-in rows carry real or padded labels; even a "neutral" padding value moves the statistic and changes what the model sees at training time.
 
 ## Key Takeaways
 

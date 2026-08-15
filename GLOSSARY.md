@@ -10,7 +10,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **AdaBoost** — the original boosting algorithm, which trains weak learners sequentially, reweighting examples after each round to emphasize the ones just misclassified, then combines all rounds into a weighted vote. See [Ensemble Methods](03-classical-ml/05-ensemble-methods.md).
 
-**Adam** — an optimizer that combines momentum's running mean of gradients with RMSProp's running mean of squared gradients, bias-corrects both, and updates $\mathbf{w} ← \mathbf{w} - \alpha \cdot m̂/(\\sqrt {\mathbf{v}} ̂ + \epsilon )$; the default first-choice optimizer for most neural networks. See [Optimizers](04-neural-networks/05-optimizers.md).
+**Adam** — an optimizer that combines momentum's running mean of gradients with RMSProp's running mean of squared gradients, bias-corrects both, and updates $\mathbf{w} \leftarrow \mathbf{w} - \alpha \cdot \hat{m}/(\sqrt{\hat{v}} + \epsilon)$; the default first-choice optimizer for most neural networks. See [Optimizers](04-neural-networks/05-optimizers.md).
 
 **Adapters** — a parameter-efficient fine-tuning method that inserts small trainable bottleneck layers between a pretrained model's existing (frozen) layers, updating only the adapters' parameters during fine-tuning. See [Fine-Tuning and PEFT](06-large-language-models/05-fine-tuning-and-peft.md).
 
@@ -18,7 +18,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Agglomerative Clustering** — a hierarchical clustering method that starts with every point as its own cluster and repeatedly merges the closest pair, producing a dendrogram of nested groupings. See [Clustering](03-classical-ml/08-clustering.md).
 
-**Attention** — a mechanism that lets a model look at every position in an input sequence and dynamically weight how much each position contributes to the current output, computed as $\text{softmax} (\mathbf{Q}\mathbf{K}^\mathbf{T}/\\sqrt {d_k} )\mathbf{V}$ over learned query, key, and value projections; it removes the fixed-size bottleneck of sequence-to-sequence RNNs. See [The Attention Mechanism](05-deep-learning-architectures/03-attention-mechanism.md).
+**Attention** — a mechanism that lets a model look at every position in an input sequence and dynamically weight how much each position contributes to the current output, computed as $\text{softmax}(\mathbf{Q}\mathbf{K}^\mathbf{T}/\sqrt{d_k})\mathbf{V}$ over learned query, key, and value projections; it removes the fixed-size bottleneck of sequence-to-sequence RNNs. See [The Attention Mechanism](05-deep-learning-architectures/03-attention-mechanism.md).
 
 **AUC** — the area under the ROC curve, equal to the probability that a randomly chosen positive example is scored above a randomly chosen negative one; 0.5 is random guessing and 1.0 is a perfect ranker. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
@@ -44,7 +44,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Bernoulli Distribution** — the distribution of a single yes/no trial, taking the value 1 with probability *p* and 0 with probability $1 - p$. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
-**Bias-Variance Tradeoff** — the observation that expected test error splits into $Bias² + Variance + \sigma ²$, and that raising model complexity lowers bias while raising variance, so the best model is generally neither the lowest-bias nor the lowest-variance one. See [Bias, Variance, and Overfitting](02-ml-foundations/03-bias-variance-overfitting.md).
+**Bias-Variance Tradeoff** — the observation that expected test error splits into $Bias^2 + Variance + \sigma^2$, and that raising model complexity lowers bias while raising variance, so the best model is generally neither the lowest-bias nor the lowest-variance one. See [Bias, Variance, and Overfitting](02-ml-foundations/03-bias-variance-overfitting.md).
 
 **Binomial Distribution** — the distribution of the number of successes in *n* independent Bernoulli trials, each with success probability *p*. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
@@ -196,7 +196,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **GPT (Decoder-Only Transformer)** — a Transformer variant that keeps only the decoder stack (self-attention plus a feedforward network per block, with causal masking) and removes the encoder and cross-attention entirely, trained with the causal language modeling objective; the architecture behind the GPT model family. See [GPT Architecture Deep Dive](06-large-language-models/03-gpt-architecture-deep-dive.md).
 
-**Gini Impurity** — an alternative to entropy for measuring how mixed a node's class labels are, $Gini = 1 - \sum  pᵢ²$, cheaper to compute (no logarithm) and used as the default splitting criterion in many decision tree implementations. See [Decision Trees](03-classical-ml/04-decision-trees.md).
+**Gini Impurity** — an alternative to entropy for measuring how mixed a node's class labels are, $Gini = 1 - \sum pᵢ^2$, cheaper to compute (no logarithm) and used as the default splitting criterion in many decision tree implementations. See [Decision Trees](03-classical-ml/04-decision-trees.md).
 
 **Gradient** — the vector of partial derivatives of a function, $\nabla f = [\partial f/\partial x₁, ..., \partial f/\partial xₙ]$; it points in the direction of steepest ascent and its length is that steepest rate. See [Calculus](01-math-foundations/02-calculus.md).
 
@@ -234,7 +234,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Information Gain** — the reduction in impurity (entropy or Gini) achieved by splitting a node on a given feature; a decision tree greedily picks the split with the highest information gain at each step. See [Decision Trees](03-classical-ml/04-decision-trees.md).
 
-**Irreducible Error** — the noise variance $\sigma ²$ in the labels themselves, a floor on test error that no amount of data or model capacity can beat; a model that appears to beat it is leaking. See [Bias, Variance, and Overfitting](02-ml-foundations/03-bias-variance-overfitting.md).
+**Irreducible Error** — the noise variance $\sigma^2$ in the labels themselves, a floor on test error that no amount of data or model capacity can beat; a model that appears to beat it is leaking. See [Bias, Variance, and Overfitting](02-ml-foundations/03-bias-variance-overfitting.md).
 
 ## J
 
@@ -316,7 +316,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Momentum** — an optimizer enhancement that accumulates a running "velocity" from past gradients, weighted so recent gradients count more, and steps by the velocity rather than the raw gradient, letting consistent directions build up speed. See [Optimizers](04-neural-networks/05-optimizers.md).
 
-**MSE** — mean squared error, $(1/n) \sum  (yᵢ - ŷᵢ)²$; it penalizes large errors disproportionately and is in squared units, so RMSE (its square root) is what you report. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
+**MSE** — mean squared error, $(1/n) \sum (yᵢ - ŷᵢ)^2$; it penalizes large errors disproportionately and is in squared units, so RMSE (its square root) is what you report. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 **Multiple Linear Regression (Multilinear Regression)** — a linear regression model that maps multiple input features to a continuous target using a multi-dimensional hyperplane $ŷ = w₁x₁ + ... + w_d x_d + b$. See [Linear Regression](03-classical-ml/01-linear-regression.md).
 
@@ -336,7 +336,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Non-Convex Function** — a function with multiple valleys, saddle points, and plateaus, so that gradient descent may settle in a local rather than global minimum depending on where it starts. See [Optimization Basics](01-math-foundations/04-optimization-basics.md).
 
-**Norm (L1/L2)** — a measure of a vector's size: the L2 (Euclidean) norm is straight-line length $\sqrt (\sum  v_i²)$ and the L1 (Manhattan) norm is $\sum  |v_i|$; they later become L2 and L1 regularization. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
+**Norm (L1/L2)** — a measure of a vector's size: the L2 (Euclidean) norm is straight-line length $\sqrt{\sum v_i^2}$ and the L1 (Manhattan) norm is $\sum  |v_i|$; they later become L2 and L1 regularization. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
 **NDCG (Normalized Discounted Cumulative Gain)** — the standard metric for judging a ranked list against graded relevance labels, computed as $DCG / IDCG$ where $DCG = \sum  relᵢ / log₂(i+1)$ discounts a relevant item's contribution by how late it appears in the ranking, and `IDCG` is the DCG of the ideal (sorted-by-relevance) ordering, so $NDCG = 1.0$ exactly when the produced ranking is already ideal. See [Ranking and Search Systems](08-ml-interviews-and-systems/03-ranking-and-search-systems.md).
 
@@ -414,11 +414,11 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **ReLU (Rectified Linear Unit)** — the activation $\text{ReLU} (\mathbf{z}) = max(0, \mathbf{z})$, with derivative exactly `1` for positive inputs and `0` for negative ones; its non-shrinking derivative largely sidesteps the vanishing gradient problem, making it the default activation for modern deep networks. See [Activation Functions](04-neural-networks/03-activation-functions.md).
 
-**Reparameterization Trick** — rewriting a VAE's random sampling step $\mathbf{z} ~ \mathbf{N}(\mu , \sigma ²)$ as $\mathbf{z} = \mu  + \sigma  ⊙ \epsilon $ with $\epsilon  ~ \mathbf{N}(0, \mathbf{I})$ drawn independently of the network's parameters, isolating all randomness in $\epsilon $ so gradients can backpropagate through $\mu $ and $\sigma $ via ordinary arithmetic. See [Autoencoders](05-deep-learning-architectures/05-autoencoders.md).
+**Reparameterization Trick** — rewriting a VAE's random sampling step $\mathbf{z} ~ \mathbf{N}(\mu , \sigma^2)$ as $\mathbf{z} = \mu  + \sigma  ⊙ \epsilon $ with $\epsilon  ~ \mathbf{N}(0, \mathbf{I})$ drawn independently of the network's parameters, isolating all randomness in $\epsilon $ so gradients can backpropagate through $\mu $ and $\sigma $ via ordinary arithmetic. See [Autoencoders](05-deep-learning-architectures/05-autoencoders.md).
 
 **Residual Connection** — a sub-layer computed as $\mathbf{x} + f(\mathbf{x})$ rather than just $f(\mathbf{x})$, so $f$ only has to learn the change needed on top of its input; it gives gradients a direct path through deep stacks of layers and is a standard component of transformer blocks. See [Transformers](05-deep-learning-architectures/04-transformers.md).
 
-**RMSE** — root mean squared error, $\\sqrt {MSE} $; it is in the same units as $\mathbf{y}$ and is always at least as large as MAE, with the gap measuring how uneven the errors are. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
+**RMSE** — root mean squared error, $\sqrt{MSE}$; it is in the same units as $\mathbf{y}$ and is always at least as large as MAE, with the gap measuring how uneven the errors are. See [Evaluating Models](02-ml-foundations/04-evaluating-models.md).
 
 **RMSProp** — an optimizer that keeps a running average of squared gradients per parameter and divides that parameter's step by the square root of the average, automatically shrinking steps for parameters with a history of large gradients. See [Optimizers](04-neural-networks/05-optimizers.md).
 
@@ -468,7 +468,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 ## T
 
-**Tanh** — the activation $\tanh (\mathbf{z}) = (e^\mathbf{z} - e^{-\mathbf{z}})/(e^\mathbf{z} + e^{-\mathbf{z}})$, a rescaling of sigmoid to the range $(-1, 1)$ with derivative $1 - tanh²(\mathbf{z})$. See [Activation Functions](04-neural-networks/03-activation-functions.md).
+**Tanh** — the activation $\tanh (\mathbf{z}) = (e^\mathbf{z} - e^{-\mathbf{z}})/(e^\mathbf{z} + e^{-\mathbf{z}})$, a rescaling of sigmoid to the range $(-1, 1)$ with derivative $1 - \tanh^2(\mathbf{z})$. See [Activation Functions](04-neural-networks/03-activation-functions.md).
 
 **Target Encoding** — replacing a categorical value with a single number, $mean(\mathbf{y} | category)$ computed on training data, optionally smoothed toward the global mean and cross-fitted to avoid leaking a row's own label; the standard treatment for high-cardinality categoricals. See [Data Pipelines and Feature Engineering](07-practical-ml-engineering/01-data-pipelines-and-feature-engineering.md).
 
@@ -498,7 +498,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 **Vanishing Gradient** — the shrinkage of gradients toward zero as they are multiplied backward through many layers each with a per-layer derivative factor less than 1 (e.g., sigmoid's derivative is bounded by `0.25`), which for decades made deep networks nearly untrainable; ReLU-family activations largely avoid it. See [Activation Functions](04-neural-networks/03-activation-functions.md).
 
-**Variance** — the average squared distance of a random variable from its mean, $Var(\mathbf{X}) = \mathbf{E}[X²] - (\mathbf{E}[\mathbf{X}])²$, measuring how spread out its values are. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
+**Variance** — the average squared distance of a random variable from its mean, $Var(\mathbf{X}) = \mathbf{E}[X^2] - (\mathbf{E}[\mathbf{X}])^2$, measuring how spread out its values are. See [Probability and Statistics](01-math-foundations/03-probability-and-statistics.md).
 
 **Vector** — an ordered list of numbers, written in bold as **v**, representing either a data point or a set of model parameters, and picturable as an arrow in space. See [Linear Algebra](01-math-foundations/01-linear-algebra.md).
 
@@ -506,7 +506,7 @@ _This glossary is populated incrementally as each part of the book is written._
 
 ## W
 
-**WCSS (Within-Cluster Sum of Squares)** — the k-means objective, the total squared distance from every point to its assigned centroid, $\sum ᵢ ‖xᵢ - \mu _{c(i)}‖²$; also called inertia in scikit-learn. It always decreases as $k$ grows, which is why choosing $k$ needs the elbow method or silhouette score rather than raw WCSS. See [Clustering](03-classical-ml/08-clustering.md).
+**WCSS (Within-Cluster Sum of Squares)** — the k-means objective, the total squared distance from every point to its assigned centroid, $\sum ᵢ ‖xᵢ - \mu _{c(i)}‖^2$; also called inertia in scikit-learn. It always decreases as $k$ grows, which is why choosing $k$ needs the elbow method or silhouette score rather than raw WCSS. See [Clustering](03-classical-ml/08-clustering.md).
 
 **Weight Decay** — the effect of L2 regularization rewritten as $\mathbf{w} ← \mathbf{w}(1-\alpha \lambda ) - \alpha \cdot \partial \mathbf{L}/\partial \mathbf{w}$: every update first multiplicatively shrinks each weight toward zero by a constant factor, before the usual gradient step is applied. See [Regularization and Training Dynamics](04-neural-networks/06-regularization-and-training-dynamics.md).
 

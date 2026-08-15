@@ -107,8 +107,8 @@ $$
 
 
 $$
-Precision = TP / (TP + FP)          "of what we flagged, how much was real?"
-Recall    = TP / (TP + FN)          "of what was real, how much did we flag?"
+Precision = TP / (TP + FP) \quad \text{"of what we flagged, how much was real?"}
+Recall = TP / (TP + FN) \quad \text{"of what was real, how much did we flag?"}
 $$
 
 

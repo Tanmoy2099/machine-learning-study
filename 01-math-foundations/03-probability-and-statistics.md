@@ -33,8 +33,8 @@ The **probability** of an event *A*, written $\mathbf{P}(\mathbf{A})$, is a numb
 For a fair die, each of the six outcomes has probability $1/6$, and $\mathbf{P}(even) = \mathbf{P}(2) + \mathbf{P}(4) + \mathbf{P}(6) = 1/6 + 1/6 + 1/6 = 3/6 = 0.5$.
 
 Two more symbols used constantly:
-- $\mathbf{P}(\mathbf{A} and \mathbf{B})$, also written $\mathbf{P}(\mathbf{A} ∩ \mathbf{B})$ — the probability that *both* happen. Read `∩` as "and."
-- $\mathbf{P}(not \mathbf{A})$, also written $\mathbf{P}(Aᶜ)$ — the probability *A* does not happen, which is always $1 - \mathbf{P}(\mathbf{A})$, because *A* either happens or it does not.
+- $\mathbf{P}(\mathbf{A} and \mathbf{B})$, also written $\mathbf{P}(\mathbf{A} \cap \mathbf{B})$ — the probability that *both* happen. Read `∩` as "and."
+- $\mathbf{P}(not \mathbf{A})$, also written $\mathbf{P}(A^c)$ — the probability *A* does not happen, which is always $1 - \mathbf{P}(\mathbf{A})$, because *A* either happens or it does not.
 
 ### Random Variables
 
@@ -78,11 +78,11 @@ P(X = x) = p^x (1 − p)^(1−x)     for x in {0, 1}
 
 **Why this works, step by step.**
 
-**Step 1:** Plug in $\mathbf{x} = 1$. The formula gives $p¹(1-p)⁰$.
+**Step 1:** Plug in $\mathbf{x} = 1$. The formula gives $p^1(1-p)^0$.
 
-**Step 2:** Anything raised to the power 0 equals 1, so $(1-p)⁰ = 1$, and the expression reduces to $p$. Correct.
+**Step 2:** Anything raised to the power 0 equals 1, so $(1-p)^0 = 1$, and the expression reduces to $p$. Correct.
 
-**Step 3:** Plug in $\mathbf{x} = 0$. The formula gives $p⁰(1-p)¹ = 1 \cdot  (1-p) = 1 - p$. Correct.
+**Step 3:** Plug in $\mathbf{x} = 0$. The formula gives $p^0(1-p)^1 = 1 \cdot  (1-p) = 1 - p$. Correct.
 
 **Step 4:** So the exponents act as switches: whichever of *x* and $1-\mathbf{x}$ is 0 turns its factor off. This is exactly the mechanism that produces binary cross-entropy loss in Part 3.
 
@@ -120,9 +120,9 @@ The exclamation mark is the **factorial**: $5! = 5 \times  4 \times  3 \times  2
 
 **Step 1:** Fix one specific sequence of outcomes with exactly *k* successes — say success, success, failure, failure, failure for $n = 5, k = 2$.
 
-**Step 2:** Because the trials are independent, the probability of that exact sequence is the product of the individual probabilities: $p \cdot  p \cdot  (1-p) \cdot  (1-p) \cdot  (1-p) = p²(1-p)³$.
+**Step 2:** Because the trials are independent, the probability of that exact sequence is the product of the individual probabilities: $p \cdot  p \cdot  (1-p) \cdot  (1-p) \cdot  (1-p) = p^2(1-p)^3$.
 
-**Step 3:** Notice that probability depends only on *how many* successes there were, not on where they fell. Any sequence with 2 successes out of 5 has probability $p²(1-p)³$.
+**Step 3:** Notice that probability depends only on *how many* successes there were, not on where they fell. Any sequence with 2 successes out of 5 has probability $p^2(1-p)^3$.
 
 **Step 4:** So we need to count how many such sequences exist and multiply. Choosing which 2 of the 5 positions are successes can be done in $\mathbf{C}(5, 2)$ ways.
 
@@ -132,19 +132,19 @@ The exclamation mark is the **factorial**: $5! = 5 \times  4 \times  3 \times  2
 
 **Step 1: Compute the count $\mathbf{C}(5, 2)$.** $5! = 120$, $2! = 2$, $3! = 6$, so $\mathbf{C}(5,2) = 120 / (2 \times  6) = 120/12 = 10$. There are 10 ways to choose which 2 of the 5 emails are spam.
 
-**Step 2: Compute $p^k = 0.3² = 0.09$.**
+**Step 2: Compute $p^k = 0.3^2 = 0.09$.**
 
-**Step 3: Compute $(1-p)^(n-k) = 0.7³$.** $0.7 \times  0.7 = 0.49$, and $0.49 \times  0.7 = 0.343$.
+**Step 3: Compute $(1-p)^(n-k) = 0.7^3$.** $0.7 \times  0.7 = 0.49$, and $0.49 \times  0.7 = 0.343$.
 
 **Step 4: Multiply all three factors.** $10 \times  0.09 \times  0.343 = 0.9 \times  0.343 = 0.3087$.
 
 So $\mathbf{P}(\mathbf{X} = 2) \approx  30.87%$.
 
-**Step 5: Spot-check against a neighboring value.** For $k = 1$: $\mathbf{C}(5,1) = 5$, $0.3¹ = 0.3$, $0.7⁴ = 0.2401$, giving $5 \times  0.3 \times  0.2401 = 0.36015$. Since the average number of spam emails is $5 \times  0.3 = 1.5$, the probabilities should peak around 1 and 2 — and indeed $k=1$ (0.360) and $k=2$ (0.309) are the two largest, which is the right shape.
+**Step 5: Spot-check against a neighboring value.** For $k = 1$: $\mathbf{C}(5,1) = 5$, $0.3^1 = 0.3$, $0.7^4 = 0.2401$, giving $5 \times  0.3 \times  0.2401 = 0.36015$. Since the average number of spam emails is $5 \times  0.3 = 1.5$, the probabilities should peak around 1 and 2 — and indeed $k=1$ (0.360) and $k=2$ (0.309) are the two largest, which is the right shape.
 
 #### The Gaussian (Normal) Distribution
 
-The most important continuous distribution. It is the familiar bell curve, described by two parameters: the **mean** *μ* (Greek "mu"), which sets where the peak sits, and the **standard deviation** *σ* (Greek "sigma"), which sets how wide the bell is. We write $\mathbf{X} ~ \mathbf{N}(\mu , \sigma ²)$, read "*X* is distributed normally with mean *μ* and variance *σ²*."
+The most important continuous distribution. It is the familiar bell curve, described by two parameters: the **mean** *μ* (Greek "mu"), which sets where the peak sits, and the **standard deviation** *σ* (Greek "sigma"), which sets how wide the bell is. We write $\mathbf{X} \sim \mathbf{N}(\mu , \sigma ^2)$, read "*X* is distributed normally with mean *μ* and variance *σ²*."
 
 Its density function is
 
@@ -156,11 +156,11 @@ $$
 
 **Reading the formula piece by piece, step by step.**
 
-**Step 1:** Look at $(\mathbf{x} - \mu )²$. This is the squared distance from the center. It is 0 at the peak and grows as you move away in either direction — which is why the curve is symmetric.
+**Step 1:** Look at $(\mathbf{x} - \mu )^2$. This is the squared distance from the center. It is 0 at the peak and grows as you move away in either direction — which is why the curve is symmetric.
 
-**Step 2:** That squared distance is divided by $2\sigma ²$, so a large *σ* shrinks the exponent's magnitude, meaning you must move much further from the center before the density falls appreciably. Large *σ* = wide bell.
+**Step 2:** That squared distance is divided by $2\sigma ^2$, so a large *σ* shrinks the exponent's magnitude, meaning you must move much further from the center before the density falls appreciably. Large *σ* = wide bell.
 
-**Step 3:** The whole thing sits in $e^(-...)$, i.e. *e* raised to a negative number. At the peak the exponent is 0 and $e⁰ = 1$, the maximum. As $(\mathbf{x}-\mu )²$ grows, the exponent becomes very negative and $e^(negative)$ shrinks rapidly toward 0. That produces the tails.
+**Step 3:** The whole thing sits in $e^(-...)$, i.e. *e* raised to a negative number. At the peak the exponent is 0 and $e^0 = 1$, the maximum. As $(\mathbf{x}-\mu )^2$ grows, the exponent becomes very negative and $e^(negative)$ shrinks rapidly toward 0. That produces the tails.
 
 **Step 4:** The leading factor $1/(\sigma  \sqrt (2\pi ))$ is a normalizing constant, chosen purely so that the total area under the curve equals exactly 1, as any probability distribution must. It contains *σ* because a wider bell needs a lower peak to keep the same area.
 
@@ -168,7 +168,7 @@ $$
 
 **Step 1: Compute the leading constant.** $\sqrt (2\pi ) = \sqrt (6.28318) \approx  2.50663$, so $1/(1 \times  2.50663) \approx  0.39894$.
 
-**Step 2: Compute the exponent.** $(\mathbf{x} - \mu )² = (1 - 0)² = 1$, and $2\sigma ² = 2(1)² = 2$, so the exponent is $-1/2 = -0.5$.
+**Step 2: Compute the exponent.** $(\mathbf{x} - \mu )^2 = (1 - 0)^2 = 1$, and $2\sigma ^2 = 2(1)^2 = 2$, so the exponent is $-1/2 = -0.5$.
 
 **Step 3: Compute $e^(-0.5) \approx  0.60653$.**
 
@@ -256,13 +256,13 @@ The **standard deviation** is the square root of the variance, $\sigma  = \sqrt 
 
 **A more computable form, derived step by step.**
 
-**Step 1:** Start from the definition and expand the square inside: $Var(\mathbf{X}) = \mathbf{E}[(\mathbf{X} - \mu )²] = \mathbf{E}[X² - 2\mu \mathbf{X} + \mu ²]$.
+**Step 1:** Start from the definition and expand the square inside: $Var(\mathbf{X}) = \mathbf{E}[(\mathbf{X} - \mu )^2] = \mathbf{E}[X^2 - 2\mu \mathbf{X} + \mu ^2]$.
 
-**Step 2:** Split using additivity of expectation: $= \mathbf{E}[X²] - \mathbf{E}[2\mu \mathbf{X}] + \mathbf{E}[\mu ²]$.
+**Step 2:** Split using additivity of expectation: $= \mathbf{E}[X^2] - \mathbf{E}[2\mu \mathbf{X}] + \mathbf{E}[\mu ^2]$.
 
-**Step 3:** Pull out constants. *μ* is a fixed number (not random), so $\mathbf{E}[2\mu \mathbf{X}] = 2\mu \cdot \mathbf{E}[\mathbf{X}] = 2\mu \cdot \mu  = 2\mu ²$, and the expectation of the constant $\mu ²$ is just $\mu ²$.
+**Step 3:** Pull out constants. *μ* is a fixed number (not random), so $\mathbf{E}[2\mu \mathbf{X}] = 2\mu \cdot \mathbf{E}[\mathbf{X}] = 2\mu \cdot \mu  = 2\mu ^2$, and the expectation of the constant $\mu ^2$ is just $\mu ^2$.
 
-**Step 4:** Substitute: $Var(\mathbf{X}) = \mathbf{E}[X²] - 2\mu ² + \mu ² = \mathbf{E}[X²] - \mu ²$.
+**Step 4:** Substitute: $Var(\mathbf{X}) = \mathbf{E}[X^2] - 2\mu ^2 + \mu ^2 = \mathbf{E}[X^2] - \mu ^2$.
 
 So:
 
@@ -278,25 +278,25 @@ $$
 
 **Step 1:** We already have $\mu  = \mathbf{E}[\mathbf{X}] = 3.5$.
 
-**Step 2:** Compute $E[\mathbf{X}^2]$ by squaring each value and averaging: the squares are `1, 4, 9, 16, 25, 36`, summing to `91`. Dividing by 6: $\mathbf{E}[X²] = 91/6 \approx  15.1667$.
+**Step 2:** Compute $E[\mathbf{X}^2]$ by squaring each value and averaging: the squares are `1, 4, 9, 16, 25, 36`, summing to `91`. Dividing by 6: $\mathbf{E}[X^2] = 91/6 \approx  15.1667$.
 
-**Step 3:** Compute $\mu ² = 3.5² = 12.25$.
+**Step 3:** Compute $\mu ^2 = 3.5^2 = 12.25$.
 
 **Step 4:** Subtract: $Var(\mathbf{X}) = 15.1667 - 12.25 = 2.9167$ (exactly $35/12$).
 
 **Step 5:** Standard deviation: $\sigma  = \sqrt (2.9167) \approx  1.708$. So a die roll typically lands about 1.7 away from 3.5 — which matches intuition, since the values run from 1 to 6.
 
-**Step 6: Verify with the original definition** as a cross-check. The squared deviations from 3.5 are $(1-3.5)² = 6.25$, $(2-3.5)² = 2.25$, $(3-3.5)² = 0.25$, $(4-3.5)² = 0.25$, $(5-3.5)² = 2.25$, $(6-3.5)² = 6.25$. Their sum is `17.5`, and $17.5/6 = 2.9167$ ✓. The two formulas agree.
+**Step 6: Verify with the original definition** as a cross-check. The squared deviations from 3.5 are $(1-3.5)^2 = 6.25$, $(2-3.5)^2 = 2.25$, $(3-3.5)^2 = 0.25$, $(4-3.5)^2 = 0.25$, $(5-3.5)^2 = 2.25$, $(6-3.5)^2 = 6.25$. Their sum is `17.5`, and $17.5/6 = 2.9167$ ✓. The two formulas agree.
 
 **Worked numeric example 2: a Bernoulli variable with $p = 0.3$.**
 
 **Step 1:** $\mu  = p = 0.3$, computed earlier.
 
-**Step 2:** Compute $E[\mathbf{X}^2]$. Since *X* is only ever 0 or 1, $X² = \mathbf{X}$ (because $0² = 0$ and $1² = 1$), so $\mathbf{E}[X²] = \mathbf{E}[\mathbf{X}] = 0.3$.
+**Step 2:** Compute $E[\mathbf{X}^2]$. Since *X* is only ever 0 or 1, $X^2 = \mathbf{X}$ (because $0^2 = 0$ and $1^2 = 1$), so $\mathbf{E}[X^2] = \mathbf{E}[\mathbf{X}] = 0.3$.
 
-**Step 3:** Apply the formula: $Var(\mathbf{X}) = 0.3 - 0.3² = 0.3 - 0.09 = 0.21$.
+**Step 3:** Apply the formula: $Var(\mathbf{X}) = 0.3 - 0.3^2 = 0.3 - 0.09 = 0.21$.
 
-**Step 4:** Note the general result: $Var = p - p² = p(1 - p)$. Check: $0.3 \times  0.7 = 0.21$ ✓.
+**Step 4:** Note the general result: $Var = p - p^2 = p(1 - p)$. Check: $0.3 \times  0.7 = 0.21$ ✓.
 
 **Step 5:** Observe when this is largest. $p(1-p)$ peaks at $p = 0.5$, where it equals 0.25, and shrinks to 0 at $p = 0$ or $p = 1$. A coin you are completely unsure about is maximally variable; a coin that always lands heads has no variability at all. This is the same shape as the sigmoid's derivative from the calculus chapter — not a coincidence, and it means a classifier's predictions are least certain, and its gradient largest, exactly where its predicted probability is near 0.5.
 
@@ -475,7 +475,7 @@ Everything above described a distribution you were handed. In practice you are h
 
 
 $$
-\mathbf{x}̄ = (1/n) \sum _{i=1}^{n} x_i
+\bar{x} = (1/n) \sum _{i=1}^{n} x_i
 $$
 
 
@@ -485,7 +485,7 @@ Add up your *n* data values and divide by *n*. This is the ordinary average.
 
 
 $$
-s^2 = ( 1 / (n - 1) ) \sum _{i=1}^{n} (x_i - \mathbf{x}̄)^2
+s^2 = ( 1 / (n - 1) ) \sum _{i=1}^{n} (x_i - \bar{x})^2
 $$
 
 
@@ -517,7 +517,7 @@ $$
 
 
 $$
-\mathbf{x}̄ = 40 / 8 = 5
+\bar{x} = 40 / 8 = 5
 $$
 
 
@@ -563,7 +563,7 @@ Variance describes one variable's spread. **Covariance** describes how two varia
 
 
 $$
-Cov(\mathbf{X}, \mathbf{Y}) = ( 1 / (n - 1) ) \sum _{i=1}^{n} (x_i - \mathbf{x}̄)(y_i - ȳ)
+Cov(\mathbf{X}, \mathbf{Y}) = ( 1 / (n - 1) ) \sum _{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})
 $$
 
 
@@ -588,7 +588,7 @@ $$
 $$
 
 
-**Step 1: Compute the means.** $\mathbf{x}̄ = (1+2+3+4+5)/5 = 15/5 = 3$. $ȳ = (2+4+5+4+5)/5 = 20/5 = 4$.
+**Step 1: Compute the means.** $\bar{x} = (1+2+3+4+5)/5 = 15/5 = 3$. $\bar{y} = (2+4+5+4+5)/5 = 20/5 = 4$.
 
 **Step 2: Compute the deviations.**
 $dx = [-2, -1, 0, 1, 2]$ and $dy = [-2, 0, 1, 0, 1]$.
@@ -599,7 +599,7 @@ $(-2)(-2) = 4$, $(-1)(0) = 0$, $(0)(1) = 0$, $(1)(0) = 0$, $(2)(1) = 2$.
 
 **Step 4: Sum the products.** $4 + 0 + 0 + 0 + 2 = 6$. Divide by $n - 1 = 4$: $Cov(\mathbf{X},\mathbf{Y}) = 6/4 = 1.5$.
 
-**Step 5: Compute the two standard deviations.** Squared deviations of *x*: `4, 1, 0, 1, 4`, summing to `10`, so $s_X² = 10/4 = 2.5$ and $s_X = \sqrt (2.5) \approx  1.5811$. Squared deviations of *y*: `4, 0, 1, 0, 1`, summing to `6`, so $s_Y² = 6/4 = 1.5$ and $s_Y \approx  1.2247$.
+**Step 5: Compute the two standard deviations.** Squared deviations of *x*: `4, 1, 0, 1, 4`, summing to `10`, so $s_X^2 = 10/4 = 2.5$ and $s_X = \sqrt (2.5) \approx  1.5811$. Squared deviations of *y*: `4, 0, 1, 0, 1`, summing to `6`, so $s_Y^2 = 6/4 = 1.5$ and $s_Y \approx  1.2247$.
 
 **Step 6: Compute the correlation.**
 
@@ -622,7 +622,7 @@ $$
 
 The data alone cannot distinguish these. Only an intervention — an experiment where you change *X* yourself and hold everything else fixed, i.e. an A/B test — can. This matters practically because a model trained on correlations will happily exploit a confounder and then fail the moment the confounder's relationship shifts. A classic failure: a model that "detects pneumonia from chest X-rays" turns out to have learned to recognize the portable X-ray machine used for the sickest patients. It was highly accurate on the test set and useless in deployment.
 
-One more caution: $r = 0$ means no *linear* relationship, not no relationship. The points $(-2,4), (-1,1), (0,0), (1,1), (2,4)$ sit exactly on the parabola $\mathbf{y} = x²$ — a perfect, deterministic relationship — yet their correlation is exactly 0, because the rising and falling halves cancel. Always plot your data; do not trust a single correlation number.
+One more caution: $r = 0$ means no *linear* relationship, not no relationship. The points $(-2,4), (-1,1), (0,0), (1,1), (2,4)$ sit exactly on the parabola $\mathbf{y} = x^2$ — a perfect, deterministic relationship — yet their correlation is exactly 0, because the rising and falling halves cancel. Always plot your data; do not trust a single correlation number.
 
 ## Where This Is Used in Machine Learning
 
@@ -964,9 +964,9 @@ The last block is the single most useful thing in this section to internalize: a
    **Step 1: Check the probabilities sum to 1.** $0.1 + 0.2 + 0.3 + 0.4 = 1.0$ ✓.
    **Step 2: Compute E[X].** $1(0.1) + 2(0.2) + 3(0.3) + 4(0.4) = 0.1 + 0.4 + 0.9 + 1.6$ = **3.0**.
    **Step 3: Compute E[X²]** by squaring each value while keeping its probability: $1(0.1) + 4(0.2) + 9(0.3) + 16(0.4) = 0.1 + 0.8 + 2.7 + 6.4$ = **10.0**.
-   **Step 4: Apply the variance formula.** $Var(\mathbf{X}) = \mathbf{E}[X²] - (\mathbf{E}[\mathbf{X}])² = 10.0 - 9.0$ = **1.0**.
+   **Step 4: Apply the variance formula.** $Var(\mathbf{X}) = \mathbf{E}[X^2] - (\mathbf{E}[\mathbf{X}])^2 = 10.0 - 9.0$ = **1.0**.
    **Step 5: Standard deviation.** $\sqrt (1.0)$ = **1.0**.
-   **Step 6: Sanity check with the definition.** Squared deviations from 3: $(1-3)²=4$, $(2-3)²=1$, $(3-3)²=0$, $(4-3)²=1$. Weighted: $4(0.1) + 1(0.2) + 0(0.3) + 1(0.4) = 0.4 + 0.2 + 0 + 0.4 = 1.0$ ✓. Both routes agree.
+   **Step 6: Sanity check with the definition.** Squared deviations from 3: $(1-3)^2=4$, $(2-3)^2=1$, $(3-3)^2=0$, $(4-3)^2=1$. Weighted: $4(0.1) + 1(0.2) + 0(0.3) + 1(0.4) = 0.4 + 0.2 + 0 + 0.4 = 1.0$ ✓. Both routes agree.
 
 2. **Bayes' theorem by hand.** A spam filter flags 95% of spam emails as spam (sensitivity 0.95) and wrongly flags 2% of legitimate emails as spam. Overall, 20% of incoming email is spam. An email arrives and is flagged as spam. (a) What is the probability it is actually spam? (b) Recompute for an inbox where only 1% of email is spam, and explain the difference.
 
@@ -1080,7 +1080,7 @@ The last block is the single most useful thing in this section to internalize: a
 
 - A **random variable** assigns a number to each outcome; it is **discrete** if its values can be listed and **continuous** if they fill a range. A **probability distribution** specifies how probability is spread over those values — a PMF for discrete variables, a PDF (density, where probability is the *area*) for continuous ones.
 - The **Bernoulli** distribution $\mathbf{P}(\mathbf{X}=\mathbf{x}) = p^\mathbf{x}(1-p)^(1-\mathbf{x})$ models one yes/no trial and underlies every binary classifier and binary cross-entropy. The **Binomial** counts successes over *n* independent trials. The **Gaussian** is the bell curve set entirely by its mean *μ* and standard deviation *σ*, with the 68-95-99.7 rule as a quick sanity check.
-- **Expectation** $\mathbf{E}[\mathbf{X}] = \sum  \mathbf{x}\cdot \mathbf{P}(\mathbf{X}=\mathbf{x})$ is the long-run average. **Variance** $Var(\mathbf{X}) = \mathbf{E}[X²] - (\mathbf{E}[\mathbf{X}])²$ is the average squared distance from that average; its square root, the **standard deviation**, is in the original units.
+- **Expectation** $\mathbf{E}[\mathbf{X}] = \sum  \mathbf{x}\cdot \mathbf{P}(\mathbf{X}=\mathbf{x})$ is the long-run average. **Variance** $Var(\mathbf{X}) = \mathbf{E}[X^2] - (\mathbf{E}[\mathbf{X}])^2$ is the average squared distance from that average; its square root, the **standard deviation**, is in the original units.
 - **Conditional probability** $\mathbf{P}(\mathbf{A}|\mathbf{B}) = \mathbf{P}(\mathbf{A} and \mathbf{B})/\mathbf{P}(\mathbf{B})$ restricts the world to *B* and renormalizes. $\mathbf{P}(\mathbf{A}|\mathbf{B})$ and $\mathbf{P}(\mathbf{B}|\mathbf{A})$ are different quantities, and confusing them is the most common probability mistake in ML.
 - **Bayes' theorem** $\mathbf{P}(\mathbf{A}|\mathbf{B}) = \mathbf{P}(\mathbf{B}|\mathbf{A})\mathbf{P}(\mathbf{A})/\mathbf{P}(\mathbf{B})$ converts prior belief plus evidence into a posterior. When the prior is small, even a highly accurate test yields a low posterior: a 99% sensitive test for a 1%-prevalence disease gives only a 16.7% chance of disease given a positive result.
 - **Independence** means $\mathbf{P}(\mathbf{A} and \mathbf{B}) = \mathbf{P}(\mathbf{A})\mathbf{P}(\mathbf{B})$ — knowing one event tells you nothing about the other.

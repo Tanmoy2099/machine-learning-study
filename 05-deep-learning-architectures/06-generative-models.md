@@ -56,19 +56,19 @@ Gradient of $L_D$ with respect to $w_d$ (by the chain rule, using $d\sigma (\mat
 
 
 $$
-x_t = \\sqrt {1 - \beta _t}  \cdot  x_{t-1} + \\sqrt {\beta _t}  \cdot  \epsilon _t,     \epsilon _t ~ N(0, 1)
+x_t = \sqrt{1 - \beta _t}  \cdot  x_{t-1} + \sqrt{\beta _t}  \cdot  \epsilon _t,     \epsilon _t ~ N(0, 1)
 $$
 
 
-Reading this: the previous value $x_{t-1}$ is shrunk slightly (multiplied by $\\sqrt {1-\beta _t} $, a number just under `1`) and a small amount of fresh random noise ($\\sqrt {\beta _t}  \cdot  \epsilon _t$) is added in. The two coefficients $\\sqrt {1-\beta _t} $ and $\\sqrt {\beta _t} $ are chosen specifically so that *if* $x_{t-1}$ already has unit variance, $x_t$ also has unit variance — the process is designed to gradually replace signal with noise while keeping the overall scale of the values stable, rather than blowing up or collapsing to zero.
+Reading this: the previous value $x_{t-1}$ is shrunk slightly (multiplied by $\sqrt{1-\beta _t} $, a number just under `1`) and a small amount of fresh random noise ($\sqrt{\beta _t}  \cdot  \epsilon _t$) is added in. The two coefficients $\sqrt{1-\beta _t} $ and $\sqrt{\beta _t} $ are chosen specifically so that *if* $x_{t-1}$ already has unit variance, $x_t$ also has unit variance — the process is designed to gradually replace signal with noise while keeping the overall scale of the values stable, rather than blowing up or collapsing to zero.
 
 **Step 4c — worked by hand over three steps.** Start with $x_0 = 2.0$. Use noise schedule $\beta _1=0.1, \beta _2=0.2, \beta _3=0.3$ (deliberately increasing, as real schedules do) and fixed noise draws $\epsilon _1=0.5, \epsilon _2=-1.0, \epsilon _3=0.3$ (in a real run these would be freshly sampled from $N(0,1)$; fixed values are used here so the arithmetic is fully traceable).
 
-Step 1: $\\sqrt {1-0.1}  = \\sqrt {0} .9 = 0.948683$, $\\sqrt {0} .1 = 0.316228$. $x_1 = 0.948683 \times  2.0 + 0.316228 \times  0.5 = 1.897367 + 0.158114 = 2.055480$.
+Step 1: $\sqrt{1-0.1}  = \sqrt{0.9} = 0.948683$, $\sqrt{0.1} = 0.316228$. $x_1 = 0.948683 \times  2.0 + 0.316228 \times  0.5 = 1.897367 + 0.158114 = 2.055480$.
 
-Step 2: $\\sqrt {1-0.2}  = \\sqrt {0} .8 = 0.894427$, $\\sqrt {0} .2 = 0.447214$. $x_2 = 0.894427 \times  2.055480 + 0.447214 \times  (-1.0) = 1.838478 - 0.447214 = 1.391264$.
+Step 2: $\sqrt{1-0.2}  = \sqrt{0.8} = 0.894427$, $\sqrt{0.2} = 0.447214$. $x_2 = 0.894427 \times  2.055480 + 0.447214 \times  (-1.0) = 1.838478 - 0.447214 = 1.391264$.
 
-Step 3: $\\sqrt {1-0.3}  = \\sqrt {0} .7 = 0.836660$, $\\sqrt {0} .3 = 0.547723$. $x_3 = 0.836660 \times  1.391264 + 0.547723 \times  0.3 = 1.164137 + 0.164317 = 1.328454$. (Computed here by hand to six decimals; the code below carries full floating-point precision throughout and gets `1.328332`, a difference of only `0.000122` from rounding intermediate values to six decimals at each hand-computed step — not a discrepancy in the method.)
+Step 3: $\sqrt{1-0.3}  = \sqrt{0.7} = 0.836660$, $\sqrt{0.3} = 0.547723$. $x_3 = 0.836660 \times  1.391264 + 0.547723 \times  0.3 = 1.164137 + 0.164317 = 1.328454$. (Computed here by hand to six decimals; the code below carries full floating-point precision throughout and gets `1.328332`, a difference of only `0.000122` from rounding intermediate values to six decimals at each hand-computed step — not a discrepancy in the method.)
 
 Notice $x_0=2.0 \rightarrow  x_1\approx 2.055 \rightarrow  x_2\approx 1.391 \rightarrow  x_3\approx 1.328$ drifting away from the original value `2.0` and toward `0` (the mean of the noise being injected) as more steps accumulate — exactly the "gradually replace signal with noise" behavior Step 4b describes.
 
@@ -76,11 +76,11 @@ Notice $x_0=2.0 \rightarrow  x_1\approx 2.055 \rightarrow  x_2\approx 1.391 \rig
 
 
 $$
-x_t = \\sqrt {\bar{\alpha} _t}  \cdot  x_0 + \\sqrt {1 - \bar{\alpha} _t}  \cdot  \epsilon ̄,     \epsilon ̄ ~ N(0, 1)
+x_t = \sqrt{\bar{\alpha} _t}  \cdot  x_0 + \sqrt{1 - \bar{\alpha} _t}  \cdot  \bar\epsilon,     \bar\epsilon ~ N(0, 1)
 $$
 
 
-For the schedule above: $\bar{\alpha} _1 = 0.9$, $\bar{\alpha} _2 = 0.9 \times  0.8 = 0.72$, $\bar{\alpha} _3 = 0.72 \times  0.7 = 0.504$, giving $\\sqrt  \bar{\alpha} _3 = 0.709930$ and $\\sqrt {1-\bar{\alpha} _3}  = 0.704273$. This closed form is why diffusion training doesn't require running $t$ sequential noising steps for every training example — a single random $t$, a single noise draw $\epsilon ̄$, and this one formula produce a valid noisy sample $x_t$ directly, verified in the code below.
+For the schedule above: $\bar{\alpha} _1 = 0.9$, $\bar{\alpha} _2 = 0.9 \times  0.8 = 0.72$, $\bar{\alpha} _3 = 0.72 \times  0.7 = 0.504$, giving $\sqrt{\bar\alpha_3} = 0.709930$ and $\sqrt{1-\bar{\alpha} _3}  = 0.704273$. This closed form is why diffusion training doesn't require running $t$ sequential noising steps for every training example — a single random $t$, a single noise draw $\bar\epsilon$, and this one formula produce a valid noisy sample $x_t$ directly, verified in the code below.
 
 **Step 4e — the reverse process, explained conceptually (no full derivation).** The forward process (Steps 4b–4d) is fixed and requires no learning — it is pure math applied to real data. The generative power comes from the **reverse process**: a neural network trained to predict, given a noisy $x_t$ and the step index $t$, either the noise $\epsilon $ that was added to produce it, or directly an estimate of the slightly-less-noisy $x_{t-1}$. Once trained, generation starts from pure noise $x_T ~ \mathbf{N}(0, \mathbf{I})$ (no real data involved at all) and repeatedly applies the trained network's denoising prediction, step by step, from $t=\mathbf{T}$ down to $t=1$, gradually turning random noise into a sample that resembles the training distribution. The precise training objective that makes this work — derived from **score matching** (learning the gradient of the log-density of noisy data at each noise level) and connected to the forward process via a technique sometimes framed as approximate maximum-likelihood training of a very deep latent-variable model — is a substantial derivation in its own right (Ho, Jolicoeur-Martineau, and related works) and is deliberately not re-derived here, consistent with this book's policy of naming advanced results with intuition and a Further Reading pointer rather than deriving them from axioms. The intuition to keep is simply: **the network only ever has to learn "undo a small amount of noise," never "generate a complete sample from nothing," and repeating many small, learnable undo-steps in sequence is what makes the overall generation task tractable.**
 
@@ -184,7 +184,7 @@ print("real data mean/std (reference):", sample_real(1000).mean().item(), sample
 Output:
 
 
-$$
+```
 step    0  loss_D 4.362056  loss_G 1.433624  fake mean/std 0.535384/0.006672
 step  500  loss_D 1.409033  loss_G 0.670610  fake mean/std 4.022226/0.058221
 step 1000  loss_D 1.223952  loss_G 0.952198  fake mean/std 5.671586/0.051729
@@ -195,7 +195,7 @@ step 3000  loss_D 1.364296  loss_G 0.683491  fake mean/std 3.803797/0.057729
 
 generated mean/std after training: 3.8188812732696533 0.05790844559669495
 real data mean/std (reference): 4.02523946762085 0.5031577348709106
-$$
+```
 
 
 The generator's mean converges near the real data's mean ($\approx 3.82$ vs. `4.0`) but its standard deviation ($\approx 0.058$) stays roughly $10\times $ narrower than the real data's ($\approx 0.50$) even after 3,000 steps, and both losses keep fluctuating rather than settling — a small, direct, reproducible illustration of Step 3's instability and variance-underestimation behavior, not a hypothetical.
@@ -234,23 +234,23 @@ print("\nclosed-form x_3 with a single eps_bar=0.3 (illustrative; a different no
 Output:
 
 
-$$
-t=1: \sqrt (1-beta)=0.948683  \sqrt (beta)=0.316228  eps=0.5  x_t=2.055480
-t=2: \sqrt (1-beta)=0.894427  \sqrt (beta)=0.447214  eps=-1.0  x_t=1.391264
-t=3: \sqrt (1-beta)=0.836660  \sqrt (beta)=0.547723  eps=0.3  x_t=1.328332
+```
+t=1: sqrt(1-beta)=0.948683  sqrt(beta)=0.316228  eps=0.5  x_t=2.055480
+t=2: sqrt(1-beta)=0.894427  sqrt(beta)=0.447214  eps=-1.0  x_t=1.391264
+t=3: sqrt(1-beta)=0.836660  sqrt(beta)=0.547723  eps=0.3  x_t=1.328332
 
-alpha_{bar} (cumulative product of (1-beta) up to each step): [0.9   0.72  0.504]
-t=1: \sqrt (alpha_{bar})=0.948683  \sqrt (1-alpha_{bar})=0.316228
-t=2: \sqrt (alpha_{bar})=0.848528  \sqrt (1-alpha_{bar})=0.529150
-t=3: \sqrt (alpha_{bar})=0.709930  \sqrt (1-alpha_{bar})=0.704273
+alpha_bar (cumulative product of (1-beta) up to each step): [0.9   0.72  0.504]
+t=1: sqrt(alpha_bar)=0.948683  sqrt(1-alpha_bar)=0.316228
+t=2: sqrt(alpha_bar)=0.848528  sqrt(1-alpha_bar)=0.529150
+t=3: sqrt(alpha_bar)=0.709930  sqrt(1-alpha_bar)=0.704273
 
-closed-form x_3 with a single eps_{bar}=0.3 (illustrative; a different noise draw than the step-by-step trace above, so it need not match x_3 exactly): 1.631141
-$$
+closed-form x_3 with a single eps_bar=0.3 (illustrative; a different noise draw than the step-by-step trace above, so it need not match x_3 exactly): 1.631141
+```
 
 
 ## Library Implementation
 
-There is no meaningful "library" version of the toy GAN above to compare against — a linear generator and discriminator are already about as simple as `torch.nn` allows, and no mainstream library ships a prebuilt "GAN" module the way `torch.nn.LSTM` exists for recurrent networks, since real GAN architectures vary too much between use cases to standardize into one off-the-shelf class. Instead, this section demonstrates how Step 4's forward noising process is exposed in production code via Hugging Face's `diffusers` library, whose `DDPMScheduler` implements exactly the $\\sqrt {\bar{\alpha} _t} \cdot x_0 + \\sqrt {1-\bar{\alpha} _t} \cdot \epsilon ̄$ closed-form formula from Step 4d, with the noise schedule $\beta _1..\beta _T$ and cumulative products $\bar{\alpha} _t$ precomputed internally:
+There is no meaningful "library" version of the toy GAN above to compare against — a linear generator and discriminator are already about as simple as `torch.nn` allows, and no mainstream library ships a prebuilt "GAN" module the way `torch.nn.LSTM` exists for recurrent networks, since real GAN architectures vary too much between use cases to standardize into one off-the-shelf class. Instead, this section demonstrates how Step 4's forward noising process is exposed in production code via Hugging Face's `diffusers` library, whose `DDPMScheduler` implements exactly the $\sqrt{\bar{\alpha} _t} \cdot x_0 + \sqrt{1-\bar{\alpha} _t} \cdot \bar\epsilon$ closed-form formula from Step 4d, with the noise schedule $\beta _1..\beta _T$ and cumulative products $\bar{\alpha} _t$ precomputed internally:
 
 ```python
 # Illustrative only (not run as part of this chapter's verification, since it requires the
@@ -276,7 +276,7 @@ This chapter deliberately stops at the forward process. Training a real reverse-
 ## Exercises
 
 1. **Hand-compute one step of the diffusion forward process.** Given $x_{t-1} = 3.0$, noise schedule value $\beta _t = 0.25$, and sampled noise $\epsilon _t = -0.8$, compute $x_t$.
-   **Answer:** $\\sqrt {1-0.25}  = \\sqrt {0} .75 = 0.866025$, $\\sqrt {0} .25 = 0.5$. $x_t = 0.866025 \times  3.0 + 0.5 \times  (-0.8) = 2.598076 - 0.4 = 2.198076$.
+   **Answer:** $\sqrt{1-0.25}  = \sqrt{0.75} = 0.866025$, $\sqrt{0.25} = 0.5$. $x_t = 0.866025 \times  3.0 + 0.5 \times  (-0.8) = 2.598076 - 0.4 = 2.198076$.
 
 2. **Minimax loss, hand-computed.** Using Step 2d's setup ($\mathbf{D}(\mathbf{x})=\sigma (0.5x)$, $x_{real}=2.0$), suppose instead the fake sample is $x_{fake} = 3.5$ (a much more convincing fake, closer to the real value). Compute $\mathbf{D}(x_{fake})$ and the non-saturating generator loss $L_G = -\log  \mathbf{D}(x_{fake})$, and compare to Step 2d's value of `0.575939` for $x_{fake}=0.5$.
    **Answer:** $\mathbf{D}(3.5) = \sigma (0.5 \times  3.5) = \sigma (1.75) = 1/(1+e^{-1.75}) = 0.851953$. $L_G = -\log (0.851953) = 0.160224$. This is much lower than Step 2d's `0.575939` (for the far less convincing $x_{fake}=0.5$), confirming the loss behaves as intended: a more convincing fake (closer to values the discriminator associates with "real") produces a smaller generator loss, giving the generator a clear, correctly-signed gradient direction toward more convincing outputs.
@@ -295,7 +295,7 @@ This chapter deliberately stops at the forward process. Training a real reverse-
 - All generative models here (VAE, GAN, diffusion) learn a *sampling procedure* rather than an explicit density $p_{model}(\mathbf{x})$ — the shared goal from Step 1, pursued by three structurally different mechanisms.
 - A GAN's minimax objective ($min_G max_D \mathbf{E}[\log  \mathbf{D}(\mathbf{x})] + \mathbf{E}[\log (1-\mathbf{D}(\mathbf{G}(\mathbf{z})))]$) pits a generator against a discriminator; the practical non-saturating generator loss ($-\log  \mathbf{D}(\mathbf{G}(\mathbf{z}))$) avoids the vanishing-gradient problem of the raw minimax formula early in training — both worked by hand to concrete numbers in Step 2d.
 - GAN training is structurally unstable: both networks' loss landscapes shift under each other every step (no fixed optimization target), and **mode collapse** — the generator producing realistic but low-diversity output — is a directly observed failure mode, demonstrated in this chapter's own 3,000-step training run (generated std roughly $10\times $ narrower than real data's std even after training, and the gap does not shrink when the target variance is scaled up).
-- The diffusion forward process destroys data with fixed, un-learned Gaussian noise additions over $T$ steps ($x_t = \\sqrt {1-\beta _t} x_{t-1} + \\sqrt {\beta _t} \epsilon _t$, with a closed-form single-step shortcut via $\bar{\alpha} _t$), worked by hand over three steps; the reverse process is a trained network that undoes one small noise step at a time, explained here conceptually (named theory: score matching / DDPM training; not re-derived) with generation starting from pure noise and ending at a realistic sample.
+- The diffusion forward process destroys data with fixed, un-learned Gaussian noise additions over $T$ steps ($x_t = \sqrt{1-\beta _t} x_{t-1} + \sqrt{\beta _t} \epsilon _t$, with a closed-form single-step shortcut via $\bar{\alpha} _t$), worked by hand over three steps; the reverse process is a trained network that undoes one small noise step at a time, explained here conceptually (named theory: score matching / DDPM training; not re-derived) with generation starting from pure noise and ending at a realistic sample.
 - Diffusion models have displaced GANs as the dominant approach for state-of-the-art image generation largely because they avoid GAN's adversarial instability and mode collapse, trading that stability for slower, multi-step generation — an active area of ongoing speed-focused research.
 
 ## Further Reading

@@ -36,7 +36,7 @@ v_1 = 3     v_2 = 1     v_3 = 4
 $$
 
 
-You need one index to specify a number inside a vector. When we say "**v** is in R^n" (read: "*v* is in R-n"), we mean **v** is a vector of *n* real numbers. $R$ stands for the real numbers — every ordinary number, including fractions and decimals, positive and negative. So $\mathbf{v} = [3, 1, 4]$ is in R^3.
+You need one index to specify a number inside a vector. When we say "$\mathbf{v} \in \mathbb{R}^n$" (read: "*v* is in R-n"), we mean **v** is a vector of *n* real numbers. $\mathbb{R}$ stands for the real numbers — every ordinary number, including fractions and decimals, positive and negative. So $\mathbf{v} = [3, 1, 4] \in \mathbb{R}^3$.
 
 There is a geometric picture that goes with this. A 2-dimensional vector `[3, 1]` can be drawn as an arrow starting at the origin (the point `(0,0)`) and ending at the point 3 units right and 1 unit up. A 3-dimensional vector is an arrow in 3D space. A 200-dimensional vector is an arrow in a 200-dimensional space that no one can visualize — but every rule we derive in 2D keeps working there, unchanged, and that is exactly why the algebra is worth having.
 

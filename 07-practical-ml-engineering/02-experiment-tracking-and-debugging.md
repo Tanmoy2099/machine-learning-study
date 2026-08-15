@@ -301,40 +301,39 @@ print("Too-high learning rate (1.1):", [round(w, 4) for w in gradient_descent_tr
 
 Output:
 
-
-$$
+```
 Grid search results (also written to JSON):
-  run-01: lr=0.01, n_{estimators}=50 -> val_{loss}=1.0600
-  run-02: lr=0.01, n_{estimators}=100 -> val_{loss}=0.5600
-  run-03: lr=0.1, n_{estimators}=50 -> val_{loss}=1.1500
-  run-04: lr=0.1, n_{estimators}=100 -> val_{loss}=0.6500
+  run-01: lr=0.01, n_estimators=50 -> val_loss=1.0600
+  run-02: lr=0.01, n_estimators=100 -> val_loss=0.5600
+  run-03: lr=0.1, n_estimators=50 -> val_loss=1.1500
+  run-04: lr=0.1, n_estimators=100 -> val_loss=0.6500
 
-Best logged run: run-02 (lr=0.01, n_{estimators}=100, val_{loss}=0.56)
+Best logged run: run-02 (lr=0.01, n_estimators=100, val_loss=0.56)
 Example JSON record:
 {
-  "code_{version}": "a1b2c3d",
-  "data_{version}": "2026-01-15",
+  "code_version": "a1b2c3d",
+  "data_version": "2026-01-15",
   "metrics": {
-    "val_{loss}": 0.56
+    "val_loss": 0.56
   },
   "params": {
-    "learning_{rate}": 0.01,
-    "n_{estimators}": 100
+    "learning_rate": 0.01,
+    "n_estimators": 100
   },
-  "run_{id}": "run-02",
+  "run_id": "run-02",
   "timestamp": "2026-08-09T04:33:48.247724+00:00"
 }
 
 Random search, 4 trials, seed=42:
-  lr=0.0797, n_{estimators}=60 -> val_{loss}=0.4879
-  lr=0.0495, n_{estimators}=54 -> val_{loss}=0.6760
-  lr=0.0873, n_{estimators}=76 -> val_{loss}=0.1549
-  lr=0.0728, n_{estimators}=99 -> val_{loss}=0.4128
-Best random trial: lr=0.0873, n_{estimators}=76, val_{loss}=0.1549
+  lr=0.0797, n_estimators=60 -> val_loss=0.4879
+  lr=0.0495, n_estimators=54 -> val_loss=0.6760
+  lr=0.0873, n_estimators=76 -> val_loss=0.1549
+  lr=0.0728, n_estimators=99 -> val_loss=0.4128
+Best random trial: lr=0.0873, n_estimators=76, val_loss=0.1549
 
 Good learning rate (0.1): [10.0, 8.0, 6.4, 5.12, 4.096, 3.2768, 2.6214]
 Too-high learning rate (1.1): [10.0, -12.0, 14.4, -17.28, 20.736, -24.8832, 29.8598]
-$$
+```
 
 
 Every number matches The Math: the four grid losses `1.06, 0.56, 1.15, 0.65`, the four random-search results down to four decimal places, and both learning-rate traces exactly (the `timestamp` field is `datetime.now()` at logging time and will differ on every run; every other field is deterministic).
@@ -385,16 +384,15 @@ print(f"\nBest run: {best_run_id[:8]} with val_loss={best_loss}")
 Output (MLflow's own setup-logging lines, e.g. `INFO mlflow.store.db.utils: Creating initial MLflow database tables...`, printed to stderr on first use of a fresh SQLite store, are omitted below for brevity):
 
 
-$$
-run_{id}    learning_{rate}   n_{estimators}  val_{loss}  
+```
+run_id    learning_rate   n_estimators  val_loss  
 6e633ced  0.01            50            1.06      
 e3e3fc05  0.01            100           0.56      
 42c45266  0.1             50            1.15      
 d4f5f808  0.1             100           0.65      
 
-Best run: e3e3fc05 with val_{loss}=0.56
-$$
-
+Best run: e3e3fc05 with val_loss=0.56
+```
 
 (Run IDs are randomly generated hex strings assigned by MLflow at $start_{run}()$ time — the exact hexadecimal shown here will differ on every execution, but the four $val_{loss}$ values and which run wins are exactly the grid-search numbers from The Math and the From-Scratch Implementation, reproduced through a real experiment-tracking backend instead of hand-written JSON.)
 
@@ -460,17 +458,16 @@ $$
 
    Output (using the four runs logged earlier in this chapter):
 
-   
-$$
-holding {'learning_{rate}': 0.01} fixed:
-     n_{estimators}=50 -> val_{loss}=1.06
-     n_{estimators}=100 -> val_{loss}=0.56
-     change in val_{loss} as n_{estimators} increases: [-0.5]
-   holding {'learning_{rate}': 0.1} fixed:
-     n_{estimators}=50 -> val_{loss}=1.15
-     n_{estimators}=100 -> val_{loss}=0.65
-     change in val_{loss} as n_{estimators} increases: [-0.5]
-$$
+   ```
+   holding {'learning_rate': 0.01} fixed:
+     n_estimators=50 -> val_loss=1.06
+     n_estimators=100 -> val_loss=0.56
+     change in val_loss as n_estimators increases: [-0.5]
+   holding {'learning_rate': 0.1} fixed:
+     n_estimators=50 -> val_loss=1.15
+     n_estimators=100 -> val_loss=0.65
+     change in val_loss as n_estimators increases: [-0.5]
+   ```
 
 
    **Interpretation.** Holding $learning_{rate}$ fixed at either value, increasing $n_{estimators}$ from 50 to 100 lowers $val_{loss}$ by exactly `0.5` both times — a consistent, additive effect, which matches the underlying formula $100(lr-0.05)² + 0.001(n-80)²$ being separable (a sum of a term depending only on `lr` and a term depending only on `n`), so changing `n` by a fixed amount changes the loss by the same amount regardless of `lr`'s value. This is exactly the kind of pattern a one-hyperparameter-at-a-time comparison is built to surface, and it is also why, in general (for a non-separable loss surface, where the two hyperparameters interact), the same comparison would show *different* deltas in each group — which is itself a diagnostic: if changing one hyperparameter's effect depends on another's value, the two interact, and a search strategy that varies them independently (as a naive one-at-a-time sweep does) will not find the joint optimum, which is one more reason grid and random search vary all hyperparameters jointly rather than one at a time.

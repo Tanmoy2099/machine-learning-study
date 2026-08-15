@@ -43,7 +43,7 @@ Vocabulary, precisely:
 
 - A **feature** is one input column — one measured property of an example. Also called an attribute, a predictor, or (in statistics) an independent variable. Here: experience, salary, bonus, city.
 - A **label** is the output column you are trying to predict. Also called the target, the response, or the dependent variable. Here: promoted.
-- A **feature vector** `xᵢ` is one row's features stacked into a vector. Row 1 is $x₁ = [2, 46, 5, Austin]$ before encoding.
+- A **feature vector** `xᵢ` is one row's features stacked into a vector. Row 1 is $x_1 = [2, 46, 5, Austin]$ before encoding.
 - **Numerical features** are quantities where arithmetic is meaningful. **Continuous** ones can take any value in a range (salary); **discrete** ones are counts (number of children).
 - **Categorical features** take one of a fixed set of values. **Nominal** ones have no order (city, browser, country). **Ordinal** ones do have an order but no meaningful spacing (small/medium/large, or a 1-5 star rating) — the gap between "small" and "medium" is not guaranteed to equal the gap between "medium" and "large."
 
@@ -57,7 +57,7 @@ Two values of `bonus` are missing. The options, in the order you should consider
 2. **Drop the rows.** Simple and unbiased *if* the values are missing completely at random. Costly: dropping 2 of 8 rows discards 25% of your data, including all their other perfectly good features. Untenable when many columns have a few missing values each, since the rows with *any* missing value can easily be most of the dataset.
 3. **Drop the column.** Reasonable if most of the column is missing.
 4. **Impute a constant.** Fill numerical columns with the **mean** or the **median**, categorical columns with the **mode** (most frequent category). The median is safer when the column is skewed or has outliers, for the same reason the median resisted the outlier in Chapter 1's exercise.
-5. **Add a missingness indicator.** Create a new binary column $bonus_{was}_missing$, then impute. This is nearly free and often valuable, because *whether* a value is recorded is frequently informative — patients who skipped a lab test differ systematically from those who took it.
+5. **Add a missingness indicator.** Create a new binary column $\text{bonus\_was\_missing}$, then impute. This is nearly free and often valuable, because *whether* a value is recorded is frequently informative — patients who skipped a lab test differ systematically from those who took it.
 6. **Model-based imputation.** Predict the missing column from the others (k-NN imputation, iterative imputation). More accurate, more expensive, and easier to get wrong.
 
 **Worked example: mean and median imputation.**
@@ -72,15 +72,15 @@ Two values of `bonus` are missing. The options, in the order you should consider
 
 **Derivation: mean imputation shrinks the variance by the factor (observed count / total count).**
 
-**Step 1:** Let $k$ be the number of observed values with mean $\mu $ and population variance $\sigma ² = (1/k) \sum _{observed} (xᵢ - \mu )²$. Let `n` be the total number of rows, so $n - k$ are missing.
+**Step 1:** Let $k$ be the number of observed values with mean $\mu $ and population variance $\sigma^2 = \frac{1}{k} \sum_{\text{observed}} (x_i - \mu)^2$. Let `n` be the total number of rows, so $n - k$ are missing.
 
 **Step 2:** Fill every missing value with $\mu $. The new sum is $(sum of observed) + (n - k)\mu  = k\mu  + (n - k)\mu  = n\mu $, so the new mean is $n\mu /n = \mu $. **The mean is unchanged** — that is the appeal of mean imputation.
 
-**Step 3:** Compute the new sum of squared deviations. Observed rows contribute the same $\sum  (xᵢ - \mu )² = k\sigma ²$ as before. Each imputed row contributes $(\mu  - \mu )² = 0$. Total: $k\sigma ² + 0 = k\sigma ²$.
+**Step 3:** Compute the new sum of squared deviations. Observed rows contribute the same $\sum (x_i - \mu)^2 = k\sigma^2$ as before. Each imputed row contributes $(\mu - \mu)^2 = 0$. Total: $k\sigma^2 + 0 = k\sigma^2$.
 
-**Step 4:** The new variance divides that by `n` instead of $k$: $\sigma ²_new = k\sigma ²/n = (k/n)\cdot \sigma ²$.
+**Step 4:** The new variance divides that by `n` instead of $k$: $\sigma^2_{new} = \frac{k\sigma^2}{n} = \frac{k}{n}\cdot \sigma^2$.
 
-**Step 5: Verify numerically.** Observed bonuses have mean 14, and deviations $-9, -6, -4, 1, 6, 12$, whose squares are `81, 36, 16, 1, 36, 144`, summing to `314`. So $\sigma ² = 314/6 \approx  52.333$ and $\sigma  \approx  7.234$. After imputing two 14s: $\sigma ²_new = 314/8 = 39.25$, and $\sigma _new \approx  6.265$. The predicted ratio is $k/n = 6/8 = 0.75$, and indeed $39.25/52.333 = 0.75$ ✓. The standard deviation shrank by $\\sqrt {0} .75 \approx  0.866$, about 13%.
+**Step 5: Verify numerically.** Observed bonuses have mean 14, and deviations $-9, -6, -4, 1, 6, 12$, whose squares are `81, 36, 16, 1, 36, 144`, summing to `314`. So $\sigma^2 = \frac{314}{6} \approx 52.333$ and $\sigma \approx 7.234$. After imputing two 14s: $\sigma^2_{new} = \frac{314}{8} = 39.25$, and $\sigma_{new} \approx 6.265$. The predicted ratio is $k/n = 6/8 = 0.75$, and indeed $39.25/52.333 = 0.75$ ✓. The standard deviation shrank by $\sqrt{0.75} \approx 0.866$, about 13%.
 
 The practical reading: mean imputation makes your data look less variable and your feature look more informative than it is, and the distortion grows with the missing fraction. That is the argument for the missingness-indicator column, which lets a model recover the information imputation destroyed.
 
@@ -102,9 +102,9 @@ where $\mu $ is the column mean and $\sigma $ its standard deviation, both from 
 
 **Step 2:** By definition $\mathbf{E}[\mathbf{X}] = \mu $, so the numerator is $\mu  - \mu  = 0$, giving $\mathbf{E}[\mathbf{Z}] = 0/\sigma  = 0$. Subtracting the mean **centers** the column.
 
-**Step 3:** Now the variance. Variance ignores additive shifts and scales by the square of a multiplicative constant: $Var(aX + b) = a²Var(\mathbf{X})$. Here $a = 1/\sigma $ and $b = -\mu /\sigma $.
+**Step 3:** Now the variance. Variance ignores additive shifts and scales by the square of a multiplicative constant: $Var(aX + b) = a^2 Var(\mathbf{X})$. Here $a = 1/\sigma $ and $b = -\mu /\sigma $.
 
-**Step 4:** So $Var(\mathbf{Z}) = (1/\sigma )² Var(\mathbf{X}) = Var(\mathbf{X})/\sigma ² = \sigma ²/\sigma ² = 1$, and the standard deviation is $\\sqrt {1}  = 1$. Dividing by the standard deviation **rescales** the column.
+**Step 4:** So $Var(\mathbf{Z}) = \left(\frac{1}{\sigma}\right)^2 Var(\mathbf{X}) = \frac{Var(\mathbf{X})}{\sigma^2} = \frac{\sigma^2}{\sigma^2} = 1$, and the standard deviation is $\sqrt{1} = 1$. Dividing by the standard deviation **rescales** the column.
 
 **Step 5:** Note what standardization does *not* do. It does not change the shape of the distribution — a skewed column stays skewed, a bimodal column stays bimodal, and outliers stay outliers (a point 6σ away is still at $\mathbf{z} = 6$). It only moves and stretches the axis. If you need to change the shape, that is a different tool: a log transform, a power transform, or quantile binning.
 
@@ -118,7 +118,7 @@ where $\mu $ is the column mean and $\sigma $ its standard deviation, both from 
 
 **Step 4: Squared deviations.** `9, 1, 1, 1, 0, 0, 4, 16`. Sum $= 32$.
 
-**Step 5: Variance and standard deviation.** Population variance $\sigma ² = 32/8 = 4$, so $\sigma  = \\sqrt {4}  = 2$.
+**Step 5: Variance and standard deviation.** Population variance $\sigma ² = 32/8 = 4$, so $\sigma = \sqrt{4} = 2$.
 
 **Step 6: Apply $\mathbf{z} = (\mathbf{x} - 5)/2$ to every value.**
 
@@ -190,7 +190,7 @@ $$
 
 **The problem with integer encoding.** Map Austin → 0, Boston → 1, Chicago → 2. A linear model computes $\mathbf{w} \cdot  \mathbf{x}$, so it will learn a single weight $w_{city}$ and predict $w_{city} \cdot  0$, $w_{city} \cdot  1$, $w_{city} \cdot  2$ for the three cities. You have forced the model to believe that Boston's effect is exactly halfway between Austin's and Chicago's, and that Chicago's is exactly twice Boston's. Those constraints are pure fiction introduced by the arbitrary alphabetical order in which you happened to assign the integers. Distance-based models suffer the same way: `|Austin − Chicago| = 2` but `|Austin − Boston| = 1`, so the encoding claims Austin is more similar to Boston than to Chicago.
 
-**The fix.** Replace one column holding $\mathbf{C}$ categories with $\mathbf{C}$ binary columns, exactly one of which is 1 per row. Formally, category $k$ maps to the standard basis vector $e_k ∈ ℝ^\mathbf{C}$ from Part 1 — a vector of zeros with a single 1 in position $k$.
+**The fix.** Replace one column holding $\mathbf{C}$ categories with $\mathbf{C}$ binary columns, exactly one of which is 1 per row. Formally, category $k$ maps to the standard basis vector $e_k \in \mathbb{R}^\mathbf{C}$ from Part 1 — a vector of zeros with a single 1 in position $k$.
 
 **Derivation: why one-hot removes the false structure.**
 
@@ -200,7 +200,7 @@ $$
 
 **Step 3:** Those weights are free to take any values independently. No arithmetic relationship among them is imposed, so no false ordering or spacing exists.
 
-**Step 4:** The distances also become symmetric. Any two distinct categories are at squared Euclidean distance $1² + 1² = 2$ from each other, and every category is at distance 0 from itself. All distinct categories are equidistant, which is exactly the right statement for a nominal variable.
+**Step 4:** The distances also become symmetric. Any two distinct categories are at squared Euclidean distance $1^2 + 1^2 = 2$ from each other, and every category is at distance 0 from itself. All distinct categories are equidistant, which is exactly the right statement for a nominal variable.
 
 **Worked example on `city`.**
 
@@ -281,7 +281,7 @@ The general name is **data leakage**: information available at training time tha
 
 **The split discipline is the entire foundation of Chapter 3 and Chapter 4.** Overfitting is defined as a gap between training and held-out performance; you cannot measure it without a held-out set. Cross-validation is a more efficient way of producing held-out sets. Every metric in Chapter 4 is meaningless on training data.
 
-**Leakage is the most common serious bug in industrial ML**, and it is a standard interview probe. The classic examples: including a $total_{charges}$ column when predicting whether a customer churned (it is only finalized after they leave), including $days_{until}_discharge$ when predicting hospital readmission, or scaling before splitting. The diagnostic instinct to develop is that **an unexpectedly excellent offline score is evidence of a bug, not of success**.
+**Leakage is the most common serious bug in industrial ML**, and it is a standard interview probe. The classic examples: including a $total_{charges}$ column when predicting whether a customer churned (it is only finalized after they leave), including $\text{days\_until\_discharge}$ when predicting hospital readmission, or scaling before splitting. The diagnostic instinct to develop is that **an unexpectedly excellent offline score is evidence of a bug, not of success**.
 
 ## Diagrams
 
@@ -651,14 +651,14 @@ Two habits worth adopting from this code. First, **always use a `Pipeline`**: th
    **Step 1: Mean.** $(10 + 12 + 14 + 16 + 18)/5 = 70/5$ = **14**.
    **Step 2: Deviations.** $-4, -2, 0, 2, 4$. They sum to 0 ✓.
    **Step 3: Squared deviations.** `16, 4, 0, 4, 16`, summing to `40`.
-   **Step 4: Variance and standard deviation.** $\sigma ² = 40/5 = 8$, so $\sigma  = \\sqrt {8}  = 2\\sqrt {2} $ ≈ **2.8284**.
-   **Step 5: z-scores.** Divide each deviation by 2.8284: $-4/2.8284$ = **−1.4142**, $-2/2.8284$ = **−0.7071**, $0/2.8284$ = **0**, `0.7071`, `1.4142`. (Exactly $-\\sqrt {2} , -\\sqrt {2} /2, 0, \\sqrt {2} /2, \\sqrt {2} $.)
+   **Step 4: Variance and standard deviation.** $\sigma ² = 40/5 = 8$, so $\sigma = \sqrt{8} = 2\sqrt{2}$ ≈ **2.8284**.
+   **Step 5: z-scores.** Divide each deviation by 2.8284: $-4/2.8284$ = **−1.4142**, $-2/2.8284$ = **−0.7071**, $0/2.8284$ = **0**, `0.7071`, `1.4142`. (Exactly $-\sqrt{2}, -\sqrt{2}/2, 0, \sqrt{2}/2, \sqrt{2}$.)
    **Step 6: Check the mean.** $(-1.4142 - 0.7071 + 0 + 0.7071 + 1.4142)/5 = 0/5$ = **0** ✓ — the symmetry makes them cancel in pairs.
    **Step 7: Check the standard deviation.** Squares: `2, 0.5, 0, 0.5, 2`, summing to `5`. Variance $= 5/5 = 1$, so $\sigma $ = **1** ✓.
    **(e) Step 8:** Use the *frozen* training constants: $\mathbf{z} = (30 - 14)/2.8284 = 16/2.8284$ = **5.657**. A z-score of 5.66 is a legitimate output — it correctly says "this value is wildly outside anything seen in training," which is useful information a downstream monitor should act on. Recomputing $\mu $ and $\sigma $ to include it would (i) change the meaning of every previously produced z-score, so the model's learned weights would no longer correspond to the same feature; (ii) leak information from prediction-time data into the transform; and (iii) be impossible in production anyway, where predictions arrive one row at a time and there is no batch to compute statistics over.
 
 2. **Encoding decisions.** For each feature, say whether it is numerical (continuous or discrete), nominal categorical, or ordinal categorical, and give the encoding you would use and why.
-   (a) $t_{shirt}_size$ ∈ {XS, S, M, L, XL}. (b) `country` (195 values). (c) $num_{prior}_purchases$ (0-400). (d) $payment_{method}$ ∈ {credit, debit, paypal, crypto}. (e) $star_{rating}$ ∈ {1,2,3,4,5}. (f) $user_{id}$ (2 million values). (g) $hour_{of}_day$ ∈ {0,...,23}.
+   (a) $\text{t\_shirt\_size} \in \{XS, S, M, L, XL\}$. (b) `country` (195 values). (c) $\text{num\_prior\_purchases}$ (0-400). (d) $payment_{method}$ ∈ {credit, debit, paypal, crypto}. (e) $star_{rating}$ ∈ {1,2,3,4,5}. (f) $user_{id}$ (2 million values). (g) $\text{hour\_of\_day} \in \{0,...,23\}$.
 
    **Answer.**
    (a) **Ordinal categorical.** The order is real, so integer-encode $XS=0 ... XL=4$. This asserts equal spacing, which is a mild and usually harmless approximation; if you doubt it, one-hot instead and let the model learn five free weights.
@@ -689,7 +689,7 @@ Two habits worth adopting from this code. First, **always use a `Pipeline`**: th
    **Step 3: (b) Median.** Sorted: `4, 8, 12, 16, 20`. Odd count, so the middle value: **12**. (Mean and median coincide here because the observed values are perfectly symmetric.)
    **Step 4: (c) Variance before.** Deviations from 12: $-8, -4, 0, 4, 8$; squares `64, 16, 0, 16, 64` summing to `160`. $\sigma ² = 160/5$ = **32**, $\sigma  \approx  5.657$.
    **Step 5: Variance after.** The filled column is `[4, 8, 12, 12, 12, 12, 16, 20]`. Its mean is $(4+8+12+12+12+12+16+20)/8 = 96/8 = 12$ — unchanged ✓. The three imputed values deviate by 0, so the sum of squared deviations is still `160`. $\sigma ²_new = 160/8$ = **20**, $\sigma _new \approx  4.472$.
-   **Step 6: Confirm the formula.** $k/n = 5/8 = 0.625$, and $20/32 = 0.625$ ✓. The variance lost 37.5% of its magnitude and the standard deviation shrank by $\\sqrt {0} .625 \approx  0.79$, about 21%. With 3 of 8 missing this is severe — a warning that heavy mean imputation makes a feature look artificially tight and can make a model overconfident about it.
+   **Step 6: Confirm the formula.** $k/n = 5/8 = 0.625$, and $20/32 = 0.625$ ✓. The variance lost 37.5% of its magnitude and the standard deviation shrank by $\sqrt{0.625} \approx 0.79$, about 21%. With 3 of 8 missing this is severe — a warning that heavy mean imputation makes a feature look artificially tight and can make a model overconfident about it.
    **Step 7: (d) Indicator column.** `[0, 0, 1, 0, 1, 1, 0, 0]` — 1 exactly where the original was `NaN`.
    **When it beats the values:** if the column is $income_{reported}$ on a loan application, people who decline to state their income default at a systematically different rate than people who state it, regardless of what the imputed number is. The indicator captures a real behavioral signal; the imputed 12 captures nothing but the column average. Same story for a skipped medical test, an unanswered survey item, or a null timestamp meaning "never happened." The general principle: **missingness is data**, and if you impute without an indicator you delete it.
 

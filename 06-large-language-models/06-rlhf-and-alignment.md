@@ -166,9 +166,9 @@ print(f"prob change (lower-reward completion):  {probs_after[1] - probs_before[1
 Output:
 
 
-$$
+```
 diff = 1.9
-\mathbf{P}(chosen preferred) = \text{sigmoid} (diff) = 0.869892
+P(chosen preferred) = sigmoid(diff) = 0.869892
 loss = 0.139387
 
 probs before update: [0.57444252 0.42555748]
@@ -176,7 +176,7 @@ advantage: [ 0.75 -0.75]
 probs after update:  [0.6791787 0.3208213]
 prob change (higher-reward completion): +0.104736
 prob change (lower-reward completion):  -0.104736
-$$
+```
 
 
 ## Library Implementation
@@ -222,11 +222,11 @@ print("accuracy:", result.metrics["accuracy"])
 Output:
 
 
-$$
-train_{loss}: 0.6925677061080933
-mean_{reward}: -0.01007080078125
+```
+train_loss: 0.6925677061080933
+mean_reward: -0.01007080078125
 accuracy: 0.5
-$$
+```
 
 
 The loss ($\approx 0.693 = ln(2)$) and `accuracy: 0.5` are exactly what is expected from a single gradient step on two examples starting from a randomly-initialized scalar reward head (`score.weight` was reported as newly initialized when loading $sshleifer/tiny-gpt2$ for sequence classification) — the model has not yet learned to separate chosen from rejected, matching the untrained-baseline $\text{sigmoid} (0)=0.5$ case worked in Step 2b.

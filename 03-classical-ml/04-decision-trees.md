@@ -28,23 +28,23 @@ The tree then chooses the split that produces the biggest drop in impurity — t
 
 ### Entropy
 
-**Entropy** measures how surprising or unpredictable a node's labels are, in bits. For a node $S$ whose examples fall into classes with proportions $p₁, ..., p_C$:
+**Entropy** measures how surprising or unpredictable a node's labels are, in bits. For a node $S$ whose examples fall into classes with proportions $p_1, \ldots, p_C$:
 
 
 $$
-H(S) = - \sum ᵢ pᵢ log₂(pᵢ)
+H(S) = -\sum_i p_i \log_2(p_i)
 $$
 
 
-with the convention that $0 log₂ 0 = 0$ (a class that never occurs contributes nothing).
+with the convention that $0 \log_2 0 = 0$ (a class that never occurs contributes nothing).
 
-**Reading the formula.** $log₂(pᵢ)$ is negative for any probability below 1, so the leading minus sign makes $H$ non-negative. $-log₂(pᵢ)$ is the "surprise" of seeing class `i`: a class with probability 1 has surprise $-log₂(1) = 0$ (no information in a certainty), and a class with probability 1/8 has surprise 3 bits. Entropy is the *average* surprise, weighted by how often each class occurs. The units are bits because the log is base 2: entropy is literally the average number of yes/no questions needed to identify an example's class.
+**Reading the formula.** $\log_2(p_i)$ is negative for any probability below 1, so the leading minus sign makes $H$ non-negative. $-\log_2(p_i)$ is the "surprise" of seeing class `i`: a class with probability 1 has surprise $-\log_2(1) = 0$ (no information in a certainty), and a class with probability 1/8 has surprise 3 bits. Entropy is the *average* surprise, weighted by how often each class occurs. The units are bits because the log is base 2: entropy is literally the average number of yes/no questions needed to identify an example's class.
 
 **Worked example: entropy of a 9-Yes, 5-No node.** This is the root of the dataset used throughout the chapter.
 
 **Step 1: compute the class proportions.** $p(Yes) = 9/14 = 0.642857$ and $p(No) = 5/14 = 0.357143$.
 
-**Step 2: compute each log.** $log₂(0.642857) = -0.637429$ and $log₂(0.357143) = -1.485427$. (Recall $log₂(\mathbf{u}) = ln(\mathbf{u})/ln(2)$; $ln(0.642857) = -0.441833$ and $0.441833/0.693147 = 0.637429$.)
+**Step 2: compute each log.** $\log_2(0.642857) = -0.637429$ and $\log_2(0.357143) = -1.485427$. (Recall $\log_2(\mathbf{u}) = \ln(\mathbf{u})/\ln(2)$; $\ln(0.642857) = -0.441833$ and $0.441833/0.693147 = 0.637429$.)
 
 **Step 3: multiply each probability by its log.** $0.642857 \times  (-0.637429) = -0.409776$ and $0.357143 \times  (-1.485427) = -0.530510$.
 
@@ -66,15 +66,15 @@ It is a symmetric arch: zero at both pure ends, maximal at 0.5, and — importan
 
 
 $$
-G(S) = 1 - \sum ᵢ pᵢ^2
+G(S) = 1 - \sum_i p_i^2
 $$
 
 
-**Reading the formula.** $\sum pᵢ²$ is the probability that two examples drawn at random (with replacement) from the node have the *same* class. So $G$ is the probability they differ — the chance you would mislabel a random example if you guessed by drawing another random example's label. Zero for a pure node, maximal at a balanced one.
+**Reading the formula.** $\sum_i p_i^2$ is the probability that two examples drawn at random (with replacement) from the node have the *same* class. So $G$ is the probability they differ — the chance you would mislabel a random example if you guessed by drawing another random example's label. Zero for a pure node, maximal at a balanced one.
 
 **Worked example: Gini of the same 9-Yes, 5-No node.**
 
-**Step 1: square each proportion.** $(9/14)² = 0.642857² = 0.413265$ and $(5/14)² = 0.357143² = 0.127551$.
+**Step 1: square each proportion.** $(9/14)^2 = 0.642857^2 = 0.413265$ and $(5/14)^2 = 0.357143^2 = 0.127551$.
 
 **Step 2: sum them.** $0.413265 + 0.127551 = 0.540816$.
 
@@ -144,20 +144,20 @@ Fourteen days of weather, and whether tennis was played.
 
 **Step 3: entropy of each child.**
 
-- Overcast is **pure**: $p(Yes) = 1$, so $\mathbf{H} = -1\cdot log₂(1) = 0.0000$. Once you know it is overcast, there is nothing left to ask.
-- Rain: $p(Yes) = 3/5 = 0.6$, $p(No) = 0.4$. $\mathbf{H} = -(0.6 log₂0.6 + 0.4 log₂0.4) = -(0.6(-0.736966) + 0.4(-1.321928)) = 0.442180 + 0.528771 = 0.9710$.
+- Overcast is **pure**: $p(Yes) = 1$, so $\mathbf{H} = -1\cdot \log_2(1) = 0.0000$. Once you know it is overcast, there is nothing left to ask.
+- Rain: $p(Yes) = 3/5 = 0.6$, $p(No) = 0.4$. $\mathbf{H} = -(0.6 \log_2 0.6 + 0.4 \log_2 0.4) = -(0.6(-0.736966) + 0.4(-1.321928)) = 0.442180 + 0.528771 = 0.9710$.
 - Sunny: 2 Yes, 3 No — the same proportions mirrored, so the same value, $H = 0.9710$.
 
 **Step 4: weight by child size and sum.** The weights are the child sizes over 14: $4/14 = 0.285714$ for Overcast and $5/14 = 0.357143$ for each of Rain and Sunny.
 
 
-$$
+```
 (4/14)(0.000000) = 0.000000
 (5/14)(0.970951) = 0.346768
 (5/14)(0.970951) = 0.346768
                    --------
 weighted average =  0.693536
-$$
+```
 
 
 So the weighted child entropy is **0.6935 bits**. Note that Overcast contributes nothing at all, because a pure node has zero entropy no matter how many examples it holds.

@@ -36,8 +36,8 @@ Three consequences follow immediately, and they explain most of what makes ML fe
 
 Every supervised learning problem has the same four pieces.
 
-- **An input space $\mathbf{X}$.** The set of things you can be shown. For spam, each input is a vector $\mathbf{x} ∈ ℝ^d$ of *d* numbers extracted from an email. The vector notation is exactly the one from [Linear Algebra](../01-math-foundations/01-linear-algebra.md).
-- **An output space $\mathbf{Y}$.** The set of possible answers. For spam, $\mathbf{Y} = {0, 1}$. For house prices, $\mathbf{Y} = ℝ$.
+- **An input space $\mathbf{X}$.** The set of things you can be shown. For spam, each input is a vector $\mathbf{x} \in \mathbb{R}^d$ of *d* numbers extracted from an email. The vector notation is exactly the one from [Linear Algebra](../01-math-foundations/01-linear-algebra.md).
+- **An output space $\mathbf{Y}$.** The set of possible answers. For spam, $\mathbf{Y} = \{0, 1\}$. For house prices, $\mathbf{Y} = \mathbb{R}$.
 - **An unknown target relationship.** There is some true pattern connecting inputs to outputs. Nature does not hand it to you; you only see samples from it. Formally there is a probability distribution $\mathbf{P}(\mathbf{x}, \mathbf{y})$ over input-output pairs, in the sense of [Probability and Statistics](../01-math-foundations/03-probability-and-statistics.md), and your data is a sample drawn from it.
 - **A training set.** $\mathbf{D} = {(x₁, y₁), (x₂, y₂), ..., (x_n, y_n)}$ — *n* examples, each an input paired with its correct output. `n` is the number of examples; $d$ is the number of features per example.
 

@@ -30,7 +30,7 @@ A **distance metric** $d(a, b)$ measures how far apart two feature vectors are. 
 
 
 $$
-d(a, b) = \\sqrt { \sum ⱼ (aⱼ - bⱼ} ^2 )
+d(a,b) = \sqrt{\sum_j (a_j - b_j)^2}
 $$
 
 
@@ -38,19 +38,19 @@ $$
 
 
 $$
-d(a, b) = \sum ⱼ |aⱼ - bⱼ|
+d(a,b) = \sum_j |a_j - b_j|
 $$
 
 
-Both are special cases of the **Minkowski distance** $(\sum ⱼ|aⱼ - bⱼ|^p)^{1/p}$: $p = 2$ is Euclidean, $p = 1$ is Manhattan. (scikit-learn's $p$ parameter is exactly this.)
+Both are special cases of the **Minkowski distance** $(\sum_j|a_j - b_j|^p)^{1/p}$: $p = 2$ is Euclidean, $p = 1$ is Manhattan. (scikit-learn's $p$ parameter is exactly this.)
 
 **Worked example: computing both distances step by step.** Take $a = (5, 5)$ (a new point we want to classify) and $b = (7, 6)$ (a training point).
 
-**Step 1: compute the per-coordinate differences.** $a₁ - b₁ = 5 - 7 = -2$, and $a₂ - b₂ = 5 - 6 = -1$.
+**Step 1: compute the per-coordinate differences.** $a_1 - b_1 = 5 - 7 = -2$, and $a_2 - b_2 = 5 - 6 = -1$.
 
-**Step 2 (Euclidean): square each difference.** $(-2)² = 4$ and $(-1)² = 1$. Squaring is what removes the signs, so direction does not matter.
+**Step 2 (Euclidean): square each difference.** $(-2)^2 = 4$ and $(-1)^2 = 1$. Squaring is what removes the signs, so direction does not matter.
 
-**Step 3 (Euclidean): sum and take the square root.** $4 + 1 = 5$, and $\\sqrt {5}  = 2.2361$.
+**Step 3 (Euclidean): sum and take the square root.** $4 + 1 = 5$, and $\sqrt{5} = 2.2361$.
 
 **Step 4 (Manhattan): take absolute values instead of squares.** $|-2| = 2$ and $|-1| = 1$.
 
@@ -60,27 +60,25 @@ So $b$ is 2.2361 away by Euclidean distance and 3 away by Manhattan. Manhattan i
 
 **A second pair, to show the metrics can disagree about *ordering*.** Compare $c = (9, 5)$ and $d = (6, 8)$ against the same $a = (5, 5)$.
 
-- $c$: differences $(-4, 0)$. Euclidean $= \\sqrt {16 + 0}  = 4.0000$. Manhattan $= 4 + 0 = 4$.
-- $d$: differences $(-1, -3)$. Euclidean $= \\sqrt {1 + 9}  = 3.1623$. Manhattan $= 1 + 3 = 4$.
+- $c$: differences $(-4, 0)$. Euclidean $= \sqrt{16 + 0} = 4.0000$. Manhattan $= 4 + 0 = 4$.
+- $d$: differences $(-1, -3)$. Euclidean $= \sqrt{1 + 9} = 3.1623$. Manhattan $= 1 + 3 = 4$.
 
 By Euclidean distance $d$ is clearly nearer (3.16 vs 4.00). By Manhattan they are **tied** at 4. This is the difference between the two metrics in a nutshell: Euclidean rewards being close in *every* coordinate simultaneously, while Manhattan only cares about the total displacement and is indifferent to how it is distributed. In high dimensions Manhattan is often the better choice precisely because it is less dominated by whichever single coordinate happens to differ most.
 
 **Two practical notes.**
 
-- **Square roots are optional for ranking.** $\\sqrt {\mathbf{u}} $ is monotone in $\mathbf{u}$, so sorting by squared distance gives the identical neighbour ordering as sorting by distance. Real implementations skip the square root inside the search loop and save `n` calls to $\sqrt $ per query. Only take the root if you need to report or weight by the actual distance.
-- **Other metrics exist for other data.** **Cosine distance** ($1 - cos \theta $ between vectors) ignores magnitude and compares only direction, which is what you want for text and for the embedding vectors of Part 6. **Hamming distance** counts differing positions, for categorical or binary features.
+- **Square roots are optional for ranking.** $\sqrt{\mathbf{u}}$ is monotone in $\mathbf{u}$, so sorting by squared distance gives the identical neighbour ordering as sorting by distance. Real implementations skip the square root inside the search loop and save `n` calls to $\sqrt{\cdot}$ per query. Only take the root if you need to report or weight by the actual distance.
+- **Other metrics exist for other data.** **Cosine distance** ($1 - \cos\theta$ between vectors) ignores magnitude and compares only direction, which is what you want for text and for the embedding vectors of Part 6. **Hamming distance** counts differing positions, for categorical or binary features.
 
 ### The Algorithm
 
 To classify a query point $q$ given a training set of `n` labelled examples:
 
 
-$$
-1. Compute d(q, xᵢ)\quad \text{for} \quad every training example i.        cost: O(nd)
-2. Sort those n distances ascending (or partial-select).  cost: O(n \log  n) or O(n)
-3. Take the k smallest — the k nearest neighbours.
+1. Compute $d(q, x_i)$ for every training example $i$ — cost: $O(nd)$.
+2. Sort those $n$ distances ascending (or partial-select) — cost: $O(n \log n)$ or $O(n)$.
+3. Take the $k$ smallest — the $k$ nearest neighbours.
 4. Return the most common label among them.
-$$
 
 
 For **regression**, replace step 4 with "return the mean (or median) of the $k$ neighbours' target values". Everything else is identical, which is why `KNeighborsRegressor` exists and needs no separate chapter.
@@ -107,7 +105,7 @@ Ten labelled training points in two dimensions. Classify the query point $q = (5
 | Q4 | (9, 5) | 1 |
 | Q5 | (7, 3) | 1 |
 
-**Step 1: compute the Euclidean distance from $q = (5, 5)$ to every training point.** Each entry is $\\sqrt {(5 - x₁} ² + (5 - x₂)²)$.
+**Step 1: compute the Euclidean distance from $q = (5, 5)$ to every training point.** Each entry is $\sqrt{(5 - x_1)^2 + (5 - x_2)^2}$.
 
 | Point | Δ = q − point | squared terms | sum | distance |
 |---|---|---|---|---|
@@ -159,7 +157,7 @@ $k$ is the model's only real hyperparameter, and it controls complexity in the o
 
 **Large $k$ (low variance, high bias).** As $k$ grows, each prediction averages over more and more of the data, so the boundary smooths out and stops reacting to individual points. Push it far enough and the model becomes constant: at $k = n$ every query gets the same answer, the global majority class, regardless of its features. That is maximal bias — the model cannot represent any structure at all.
 
-**The optimum is in between and must be found empirically**, by cross-validation ([Evaluating Models](../02-ml-foundations/04-evaluating-models.md)). A common rule of thumb is $k \approx  \\sqrt {n} $, but it is a starting point for a search, not an answer.
+**The optimum is in between and must be found empirically**, by cross-validation ([Evaluating Models](../02-ml-foundations/04-evaluating-models.md)). A common rule of thumb is $k \approx \sqrt{n}$, but it is a starting point for a search, not an answer.
 
 **Worked example: the U-shape, measured.** Here are the from-scratch results from later in this chapter, on 200 training and 100 test points drawn from two overlapping Gaussian blobs:
 
@@ -212,7 +210,7 @@ Every point being an edge case means every prediction is an extrapolation, and t
 | 100 | 3.3490 | 4.6533 | **1.39×** |
 | 1000 | 12.1656 | 13.5527 | **1.11×** |
 
-In two dimensions the closest point is 136 times closer than the farthest — "nearest neighbour" is a meaningful distinction. In 1,000 dimensions the closest point is 11% closer than the farthest. Every point is roughly the same distance from every other point, the ranking that KNN depends on is decided by noise, and the concept of a nearest neighbour has dissolved. (This is a named result: distances concentrate as $d \rightarrow  ∞$ under mild conditions. See Further Reading for the Beyer et al. paper.)
+In two dimensions the closest point is 136 times closer than the farthest — "nearest neighbour" is a meaningful distinction. In 1,000 dimensions the closest point is 11% closer than the farthest. Every point is roughly the same distance from every other point, the ranking that KNN depends on is decided by noise, and the concept of a nearest neighbour has dissolved. (This is a named result: distances concentrate as $d \rightarrow \infty$ under mild conditions. See Further Reading for the Beyer et al. paper.)
 
 **What to do about it.** Reduce the dimension before applying KNN (PCA — see [Dimensionality Reduction](09-dimensionality-reduction.md)), select features aggressively, use a metric that degrades more gracefully (cosine for text and embeddings, Manhattan over Euclidean), or use a model that does its own feature weighting instead — trees and linear models both effectively ignore useless dimensions, while KNN gives every dimension an equal vote whether it carries signal or not. That last point is the key one: **KNN has no mechanism for deciding a feature is irrelevant.** Add fifty columns of pure noise to a two-feature problem and KNN's accuracy will collapse while logistic regression's barely moves.
 

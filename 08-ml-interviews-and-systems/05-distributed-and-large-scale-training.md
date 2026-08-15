@@ -22,23 +22,23 @@ for a total of **16 bytes per parameter** before a single activation is stored �
 **Step 1: Compute the static (parameter-and-optimizer) memory for a hypothetical 100-million-parameter model.**
 
 
-$$
-params:      100,000,000 \times  4 bytes = 0.4 GB
-gradients:   100,000,000 \times  4 bytes = 0.4 GB
-Adam m, \mathbf{v}:   100,000,000 \times  4 bytes \times  2 = 0.8 GB
+```
+params:      100,000,000 x  4 bytes = 0.4 GB
+gradients:   100,000,000 x  4 bytes = 0.4 GB
+Adam m, v:   100,000,000 x  4 bytes x  2 = 0.8 GB
 --------------------------------------------
 static total:                       1.6 GB
-$$
+```
 
 
 **Step 2: Add activation memory.** Activations (the intermediate outputs of every layer, kept around for the backward pass) scale with batch size and network width/depth, not just parameter count. For a hypothetical 24-layer network with hidden width 1024 and batch size 32, a simple per-layer estimate is $batch_{size} \times  hidden_{width}$ activation values stored per layer:
 
 
-$$
-activations per layer: 32 \times  1024 = 32,768 elements
-across 24 layers:       32,768 \times  24 = 786,432 elements
-in FP32 bytes:          786,432 \times  4 = 3,145,728 bytes \approx  0.0031 GB
-$$
+```
+activations per layer: 32 x  1024 = 32,768 elements
+across 24 layers:       32,768 x  24 = 786,432 elements
+in FP32 bytes:          786,432 x  4 = 3,145,728 bytes ~ 0.0031 GB
+```
 
 
 **Step 3: Total and read the result.** $1.6 GB + 0.0031 GB \approx  1.60 GB$ for this specific toy shape — for this particular width/depth/batch combination, the static optimizer state dominates and activation memory is nearly negligible; but activation memory scales with batch size and sequence length (for a transformer, quadratically with sequence length inside attention), so a larger batch or longer context can flip that balance and make activations the dominant term instead. Either way, the qualitative conclusion holds: **optimizer state alone is 4× the raw parameter memory**, which is why the widely quoted rule of thumb "a model needs roughly 4× its parameter count in bytes just to train, before activations" undersells Adam-style optimizers specifically — 16 bytes/parameter (4 bytes params + 4 gradients + 8 Adam state) is the more precise version. Scale this same arithmetic to a billion-parameter model and the static memory alone is 16 GB — already at or past the limit of a single consumer GPU, before a single activation or a batch of data is loaded. This is the concrete, numeric version of "single-GPU training stops scaling."
@@ -60,21 +60,21 @@ which is exactly the mean of the K workers' local-shard gradients $\nabla L_k(\t
 **Step 3: Worked numeric example — 4 workers on a toy linear regression.** Fit $\mathbf{y} = \mathbf{w}\cdot \mathbf{x} + b$ on 16 points generated from $\mathbf{y} = 3x + 2 + noise$, split evenly into 4 shards of 4 points each, starting from $\mathbf{w} = 0.5, b = 0.0$. Each worker computes $grad_w = 2\cdot mean(error\cdot \mathbf{x})$, $grad_b = 2\cdot mean(error)$ on its own shard only:
 
 
-$$
+```
 worker 0: grad_w=-0.006783  grad_b=-0.134596
 worker 1: grad_w= 0.618142  grad_b=-2.708892
 worker 2: grad_w=-1.553381  grad_b=-5.380976
 worker 3: grad_w=-6.542716  grad_b=-8.041506
-$$
+```
 
 
 **Step 4: Average the four workers' gradients** and compare against the gradient computed directly on the full 16-point dataset in one shot:
 
 
-$$
+```
 averaged grad_w: -1.871184     full-batch grad_w: -1.871184
 averaged grad_b: -4.066492     full-batch grad_b: -4.066492
-$$
+```
 
 
 The two match to the precision shown (the tiny residual difference is only floating-point rounding, on the order of $1e-15$), which is the numeric confirmation of Step 2's algebra: **4 workers computing gradients on 4 disjoint shards and averaging them is mathematically identical to one worker computing the gradient on all 16 points at once** — the entire payoff of data parallelism is that this identical result is obtained roughly 4× faster in wall-clock time, since the 4 forward/backward passes happen concurrently rather than sequentially.
@@ -98,11 +98,11 @@ The interview-relevant summary: data parallelism is the default first choice (si
 **Step 2: Worked numeric example.** For a single weight tensor of shape `(1024, 1024)` — `1,048,576` elements:
 
 
-$$
-FP32: 1,048,576 \times  4 bytes = 4,194,304 bytes = 4.194304 MB
-FP16: 1,048,576 \times  2 bytes = 2,097,152 bytes = 2.097152 MB
-ratio: exactly 2.0\times
-$$
+```
+FP32: 1,048,576 x  4 bytes = 4,194,304 bytes = 4.194304 MB
+FP16: 1,048,576 x  2 bytes = 2,097,152 bytes = 2.097152 MB
+ratio: exactly 2.0x
+```
 
 
 **Step 3: Read the result and its limits.** Storing this one tensor in FP16 instead of FP32 exactly halves its memory footprint — the ratio is precisely `2.0`, not an approximation, since each FP16 value is defined to take exactly half the bytes of an FP32 value. Applied across an entire model's weights, gradients, and activations, this is why mixed precision typically cuts total training memory by roughly (not exactly) half — "roughly" because the optimizer's master weight copy and its moment estimates are usually still kept in FP32 for numeric stability, so the savings apply to activations, gradients, and the forward/backward-pass weight copies rather than every single stored value in the system. The numeric-stability cost is **reduced dynamic range**: FP16 cannot represent very small gradient values without underflowing to zero, which is why real mixed-precision implementations pair it with **loss scaling** (multiplying the loss by a large constant before the backward pass, then dividing the resulting gradients by the same constant before the optimizer step, which shifts small gradient values into FP16's representable range without changing the final update).
@@ -232,7 +232,7 @@ print("updated w:", new_w, "updated b:", new_b)
 Output:
 
 
-$$
+```
 worker 0 grad_w=-0.006783 grad_b=-0.134596
 worker 1 grad_w=0.618142 grad_b=-2.708892
 worker 2 grad_w=-1.553381 grad_b=-5.380976
@@ -241,8 +241,8 @@ averaged grad_w: -1.8711844724765567
 averaged grad_b: -4.066492494294823
 full-batch grad_w: -1.871184472476557
 full-batch grad_b: -4.066492494294823
-updated \mathbf{w}: 0.6871184472476557 updated b: 0.40664924942948233
-$$
+updated w: 0.6871184472476557 updated b: 0.40664924942948233
+```
 
 
 The averaged and full-batch gradients agree to 12+ significant figures (the residual difference is floating-point rounding noise, not a modeling approximation) — the printed evidence for Step 2's algebra above. Note also how differently sized the four workers' individual gradients are ($grad_w$ ranges from $-0.0068$ to $-6.54$, more than 900× apart) purely because each shard happens to contain different points along the noisy line; a single worker training on only its own shard forever, without ever averaging with the others, would converge toward a systematically different — and wrong — solution, which is precisely why the synchronization step is not optional.
@@ -309,9 +309,9 @@ print("DDP and AMP code structure defined (requires CUDA + torchrun to execute).
 Output:
 
 
-$$
+```
 DDP and AMP code structure defined (requires CUDA + torchrun to execute).
-$$
+```
 
 
 The two library tools map directly onto the chapter's two worked examples: `DDP`'s automatic gradient all-reduce is exactly the averaging step verified by hand and in NumPy above, and `GradScaler`'s `scale`/`step`/`update` sequence is exactly the loss-scaling fix motivated by the FP16 underflow risk in the mixed-precision worked example. In production, nobody hand-writes the all-reduce or the loss-scaling arithmetic — the value of having derived them by hand first is being able to reason about *why* a distributed training job is slow (communication-bound? bubble-bound?) or numerically unstable (did loss scaling saturate?) rather than treating these calls as opaque.
@@ -364,10 +364,10 @@ The two library tools map directly onto the chapter's two worked examples: `DDP`
    Output:
 
    
-$$
+```
 8-worker averaged grad_w: -1.871184472476557 vs full-batch: -1.871184472476557
-   8-worker averaged grad_b: -4.066492494294823 vs full-batch: -4.066492494294823
-$$
+8-worker averaged grad_b: -4.066492494294823 vs full-batch: -4.066492494294823
+```
 
 
    The result matches the 4-worker case exactly (both agree with the full-batch gradient to floating-point precision — for the 8-worker split they are identical to every printed digit), confirming that averaging is exact regardless of how many equal-sized shards the data is split into — doubling the worker count changes only how the work is parallelized, not the mathematical result.

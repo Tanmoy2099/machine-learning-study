@@ -55,7 +55,7 @@ Both are detected the same practical way: compare a feature's (or the model's er
 
 **Step 1: Compute both means.** Train: $(10+12+14+16+18)/5 = 70/5 = 14$. Prod: $(14+16+18+20+22)/5 = 90/5 = 18$.
 
-**Step 2: Compute both population standard deviations.** Train deviations from 14: $-4,-2,0,2,4$; squares `16,4,0,4,16`, sum `40`, variance $40/5=8$, $\sigma  = \\sqrt {8}  \approx  2.8284$. Prod deviations from 18: $-4,-2,0,2,4$ — identical spread, just recentered; same sum of squares `40`, same variance `8`, same $\sigma  \approx  2.8284$. The two samples have **identical shape and spread**, shifted by a constant.
+**Step 2: Compute both population standard deviations.** Train deviations from 14: $-4,-2,0,2,4$; squares `16,4,0,4,16`, sum `40`, variance $40/5=8$, $\sigma  = \sqrt{8}  \approx  2.8284$. Prod deviations from 18: $-4,-2,0,2,4$ — identical spread, just recentered; same sum of squares `40`, same variance `8`, same $\sigma  \approx  2.8284$. The two samples have **identical shape and spread**, shifted by a constant.
 
 **Step 3: The standardized mean shift.** Compute how many training standard deviations apart the two means are: $(18 - 14) / 2.8284 \approx  1.414$. A shift of roughly 1.4 standard deviations in the mean, with unchanged spread, is a moderate-to-notable drift signal — production orders are meaningfully larger on average than anything the model was trained on, even though the *shape* of the distribution (how spread out values are around their own mean) has not changed at all. This is exactly analogous to comparing z-scores across datasets, from [Data, Features, and Preprocessing](../02-ml-foundations/02-data-features-and-preprocessing.md): the same arithmetic, applied to compare two distributions instead of standardizing one.
 

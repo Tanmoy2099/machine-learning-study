@@ -45,10 +45,10 @@ Increasing $N$ tenfold ($100M \rightarrow  1B$ parameters), holding data fixed, 
 
 **Step 2b — the empirical finding, stated (not derived).** Hoffmann et al. found that the compute-optimal $N$ and $D$ both scale as roughly the same power of $\mathbf{C}$ ($N_{opt} ∝ \mathbf{C}^{0.5}$, $D_{opt} ∝ \mathbf{C}^{0.5}$ in their fit) — meaning **model size and data size should be scaled together, in roughly equal proportion**, as compute grows. A convenient way to state their finding is as an approximate ratio: at compute-optimal, $D_{opt} \approx  20 \times  N_{opt}$ — for every parameter, train on roughly 20 tokens. This is the headline result that made "Chinchilla" famous: most large models trained before this paper (including the original GPT-3) had $D/N$ far below `20`, meaning they were **oversized and undertrained** for the compute spent on them — a smaller model trained on more tokens would have reached lower loss for the *same* compute cost.
 
-**Step 2c — worked numeric example: two training-budget scenarios.** Fix a compute budget $\mathbf{C} = 6 \times  10^{21}$ FLOPs. Using $\mathbf{C} = 6ND$ and the $D_{opt} = 20 N_{opt}$ ratio: substituting gives $\mathbf{C} = 6 \cdot  N_{opt} \cdot  20 N_{opt} = 120 N_{opt}^2$, so $N_{opt} = \sqrt (\mathbf{C} / 120)$.
+**Step 2c — worked numeric example: two training-budget scenarios.** Fix a compute budget $\mathbf{C} = 6 \times  10^{21}$ FLOPs. Using $\mathbf{C} = 6ND$ and the $D_{opt} = 20 N_{opt}$ ratio: substituting gives $\mathbf{C} = 6 \cdot  N_{opt} \cdot  20 N_{opt} = 120 N_{opt}^2$, so $N_{opt} = \sqrt{\mathbf{C} / 120}$.
 
 **Step 1 of the substitution:** $\mathbf{C} / 120 = (6\times 10^{21}) / 120 = 5\times 10^{19}$.
-**Step 2:** $N_{opt} = \sqrt (5\times 10^{19}) \approx  7.071\times 10^9$ (≈7.1B parameters).
+**Step 2:** $N_{opt} = \sqrt{5\times 10^{19}} \approx  7.071\times 10^9$ (≈7.1B parameters).
 **Step 3:** $D_{opt} = 20 \times  N_{opt} \approx  1.414\times 10^{11}$ (≈141B tokens).
 **Step 4:** predicted loss at this compute-optimal point, $\mathbf{L}(N_{opt}, D_{opt}) \approx  2.182$ nats/token (computed exactly in code below).
 
@@ -140,7 +140,7 @@ for label, N, D in [("optimal", N_opt, D_opt), ("scenario B (5x bigger)", N_b, D
 Output:
 
 
-$$
+```
 Predicted loss vs. parameter count (D fixed at 3e11 tokens):
   N=1e+07  predicted loss = 3.6353
   N=1e+08  predicted loss = 2.7155
@@ -151,10 +151,10 @@ Predicted loss vs. parameter count (D fixed at 3e11 tokens):
 L(N=1e+08, D=1e+10) = 3.115295
 L(N=1e+09, D=1e+10) = 2.694875
 
-optimal                      N=7.071e+09  D=1.414e+11  \mathbf{C}=6.000e+21  L=2.1820
-scenario \mathbf{B} (5x bigger)       N=3.536e+10  D=2.828e+10  \mathbf{C}=6.000e+21  L=2.2818
-scenario \mathbf{C} (5x smaller)      N=1.414e+09  D=7.071e+11  \mathbf{C}=6.000e+21  L=2.2022
-$$
+optimal                      N=7.071e+09  D=1.414e+11  C=6.000e+21  L=2.1820
+scenario B (5x bigger)       N=3.536e+10  D=2.828e+10  C=6.000e+21  L=2.2818
+scenario C (5x smaller)      N=1.414e+09  D=7.071e+11  C=6.000e+21  L=2.2022
+```
 
 
 Note the loss keeps falling as $N$ grows even with $D$ fixed (top table) — consistent with the formula's shape, though in practice fixing $D$ while growing $N$ without bound is not compute-optimal, which is exactly Step 2's point. All three compute-matched scenarios (bottom table) hit $\mathbf{C}=6.000e+21$ exactly, and the optimal split achieves the lowest loss of the three, confirming the Step 2c hand-worked numbers.
@@ -198,13 +198,13 @@ print(f"fitted slope = {slope:.4f}  (expected -alpha = {-alpha:.4f})")
 Output:
 
 
-$$
+```
 N:                 [1.e+07 1.e+08 1.e+09 1.e+10 1.e+11 1.e+12]
 predicted loss:     [3.6353 2.7155 2.2951 2.1029 2.0151 1.975 ]
 log10(N):           [ 7.  8.  9. 10. 11. 12.]
-log10(\mathbf{A}/N^alpha):   [ 0.2290 -0.111  -0.4510 -0.7910 -1.131  -1.471 ]
+log10(A/N^alpha):   [ 0.2290 -0.111  -0.4510 -0.7910 -1.131  -1.471 ]
 fitted slope = -0.3400  (expected -alpha = -0.3400)
-$$
+```
 
 
 The recovered slope matches $-alpha = -0.34$ exactly (to the precision shown), confirming numerically what the published figures show visually: plotting $\log (loss - \mathbf{E})$ against $\log (\mathbf{N})$ produces a perfectly straight line, because the underlying relationship really is a pure power law once the irreducible-loss floor $E$ and the (here fixed) data term are subtracted out. If `matplotlib` were used interactively, `plt.plot(log_N, log_term)` on this data would draw exactly that straight line.
@@ -215,7 +215,7 @@ The recovered slope matches $-alpha = -0.34$ exactly (to the precision shown), c
    **Answer:** $\mathbf{N}^alpha = (3\times 10^8)^{0.34} \approx  762.47$, so $\mathbf{A}/\mathbf{N}^alpha \approx  406.4/762.47 \approx  0.533$. $\mathbf{D}^beta = (6\times 10^9)^{0.28} \approx  546.87$, so $\mathbf{B}/\mathbf{D}^beta \approx  410.7/546.87 \approx  0.751$. $\mathbf{L} = 1.69 + 0.533 + 0.751 \approx  2.974$ nats/token (matches the code-verified value `2.9740`).
 
 2. **Compute-optimal ratio, applied.** A team has a compute budget of $\mathbf{C} = 1.2\times 10^{22}$ FLOPs and wants to use the $D_{opt} = 20 N_{opt}$ compute-optimal ratio. Using $\mathbf{C} = 6ND = 120N^2$, find $N_{opt}$ and $D_{opt}$.
-   **Answer:** $N_{opt} = \sqrt (\mathbf{C}/120) = \sqrt (1.2\times 10^{22}/120) = \sqrt (1\times 10^{20}) = 1\times 10^{10}$ (10B parameters). $D_{opt} = 20 \times  N_{opt} = 2\times 10^{11}$ (200B tokens). Sanity check: $6 \times  N_{opt} \times  D_{opt} = 6 \times  10^{10} \times  2\times 10^{11} = 1.2\times 10^{22}$, matching the budget exactly.
+   **Answer:** $N_{opt} = \sqrt{\mathbf{C}/120} = \sqrt{1.2\times 10^{22}/120} = \sqrt{1\times 10^{20}} = 1\times 10^{10}$ (10B parameters). $D_{opt} = 20 \times  N_{opt} = 2\times 10^{11}$ (200B tokens). Sanity check: $6 \times  N_{opt} \times  D_{opt} = 6 \times  10^{10} \times  2\times 10^{11} = 1.2\times 10^{22}$, matching the budget exactly.
 
 3. **Diminishing returns, conceptually.** Explain, using the $alpha\approx 0.34$ exponent, why doubling model size late in a scaling curve (e.g., $10^{11} \rightarrow  2\times 10^{11}$ params) buys much less loss reduction than doubling it early (e.g., $10^7 \rightarrow  2\times 10^7$ params), even though both are "one doubling."
    **Answer:** The loss-reduction term is $\mathbf{A}/\mathbf{N}^alpha$; it is already small at large $N$ (since $\mathbf{A}/\mathbf{N}^alpha$ shrinks toward `0` as $N$ grows), so an identical *relative* change in $N$ produces a much smaller *absolute* change in an already-small quantity than the same relative change would produce at small $N$. Concretely, from the from-scratch table above: $\mathbf{N}=1e7\rightarrow 1e8$ (10×, larger than a doubling but illustrating the same point) drops loss from `3.6353` to `2.7155`, a change of `0.9198`; but $\mathbf{N}=1e10\rightarrow 1e11$ (also 10×) drops loss only from `2.1029` to `2.0151`, a change of `0.0878` — roughly $10\times $ smaller absolute improvement for the same *relative* increase in $N$. This is the power law's diminishing-returns shape made concrete.
