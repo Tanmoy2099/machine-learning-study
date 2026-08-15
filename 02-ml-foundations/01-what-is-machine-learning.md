@@ -360,8 +360,7 @@ print(f"Training accuracy -- rule: {rule_acc:.2f}, nearest-mean: {nm_acc:.2f}")
 
 Output:
 
-
-$$
+```text
 Learned ham  centroid mu0 = [1. 1.]
 Learned spam centroid mu1 = [6.5 3. ]
 Equivalent linear model: \mathbf{w} = [5.5 2. ], b = -24.625
@@ -375,7 +374,7 @@ Equivalent linear model: \mathbf{w} = [5.5 2. ], b = -24.625
 
 Distance form and linear form agree exactly.
 Training accuracy -- rule: 1.00, nearest-mean: 1.00
-$$
+```
 
 
 Both approaches get all 8 training emails right, so on the training set they look identical. They differ on `[5, 1]`, an email the training set never contained. **The models are only distinguishable on data they have not seen** — which is the reason the next chapter insists on holding data out.
@@ -415,8 +414,7 @@ print("\ntraining accuracy:", nc.score(X, y), knn.score(X, y))
 
 Output:
 
-
-$$
+```text
 sklearn centroids:
  [[1.  1. ]
  [6.5 3. ]]
@@ -429,7 +427,7 @@ sklearn centroids:
  [0, 0]            0            0
 
 training accuracy: 1.0 1.0
-$$
+```
 
 
 Two things to notice. The centroids match the hand computation exactly — the library is doing the arithmetic from The Math, nothing more. And 1-NN agrees with nearest-centroid on all five test points here, but the two models are genuinely different: nearest-centroid compresses each class to a single point and is therefore always a straight-line boundary, while 1-NN keeps all *n* points and can carve out arbitrarily jagged regions. That difference in flexibility is exactly the bias-variance story of Chapter 3.
@@ -454,7 +452,7 @@ The `fit`/`predict`/`score` interface is worth memorizing now. Every one of the 
    (e) **Unsupervised, anomaly detection.** One example: $\mathbf{x}$ = a transaction's features, no $\mathbf{y}$. If you *did* have confirmed-fraud labels this would become supervised classification — and the availability of labels, not the business problem, is what decides.
    (f) **Supervised, multiclass classification** (12 classes). One example: $\mathbf{x}$ = the ticket text and metadata, $\mathbf{y}$ = the queue it was eventually handled by. Watch for label noise: historical routing includes mistakes and re-routes, so the labels are imperfect.
 
-2. **Reframe a hand-written rule as a learning problem.** A team ships this fraud rule: $flag if amount > $500 AND country != home_{country} AND hour is between 1am and 5am$. It catches 40% of fraud with a 3% false-positive rate, and needs constant manual tuning. Describe the ML reformulation: what is $\mathbf{x}$, what is $\mathbf{y}$, what is $H$, where does the training data come from, and name two things that will go wrong.
+2. **Reframe a hand-written rule as a learning problem.** A team ships this fraud rule: `flag if amount > $500 AND country != home_country AND hour is between 1am and 5am`. It catches 40% of fraud with a 3% false-positive rate, and needs constant manual tuning. Describe the ML reformulation: what is $\mathbf{x}$, what is $\mathbf{y}$, what is $H$, where does the training data come from, and name two things that will go wrong.
 
    **Answer.**
    **$\mathbf{x}$:** a feature vector per transaction — amount, hours since last transaction, distance from the last transaction's location, merchant category, card age, count of transactions in the past hour, whether the country matches the home country, local hour encoded so 11pm and 1am are near each other, and so on. Notice the hand-written rule uses three features; the learned model can use three hundred.
@@ -462,7 +460,7 @@ The `fit`/`predict`/`score` interface is worth memorizing now. Every one of the 
    **$H$:** start with logistic regression (Part 3) for an interpretable linear baseline; gradient-boosted trees are the industry default for this kind of tabular problem.
    **Training data:** historical transactions joined against chargeback and fraud-investigation records. The labels arrive from the dispute process, typically 30-90 days after the transaction.
    **What goes wrong, 1 — extreme class imbalance.** Fraud is well under 1% of transactions, so a model predicting "never fraud" scores over 99% accuracy and is worthless. Chapter 4 covers precision, recall, and why accuracy is the wrong metric here.
-   **What goes wrong, 2 — label delay and feedback loops.** Recent transactions have no labels yet, so your training data is always stale. Worse, transactions the current system blocked never happened, so you never learn whether they were fraudulent — the model's own decisions censor its future training data. Third candidate: **leakage**, where a feature like $was_{manually}_reviewed$ encodes the answer and produces a model that is superb offline and useless in production.
+   **What goes wrong, 2 — label delay and feedback loops.** Recent transactions have no labels yet, so your training data is always stale. Worse, transactions the current system blocked never happened, so you never learn whether they were fraudulent — the model's own decisions censor its future training data. Third candidate: **leakage**, where a feature like `was_manually_reviewed` encodes the answer and produces a model that is superb offline and useless in production.
 
 3. **Compute a nearest-mean classifier by hand.** Training data, features $[height_{cm}, weight_{kg}]$: class A = `(150, 50)`, `(160, 60)`, `(170, 55)`; class B = `(180, 85)`, `(190, 95)`, `(185, 90)`. (a) Find both centroids. (b) Classify `(175, 70)` using squared distances. (c) Find the equivalent $\mathbf{w}$ and $b$ and verify the score matches half the difference of squared distances.
 
@@ -485,7 +483,7 @@ The `fit`/`predict`/`score` interface is worth memorizing now. Every one of the 
    (b) Collect a fresh set of emails that neither model has seen, label them, and compare accuracy on those. That is the **test set**, and holding one out before you start is the single most important procedural habit in machine learning. Formally: `R̂` on held-out data is an unbiased estimate of $R$, whereas `R̂` on the training data is biased downward because you chose the model to make it small.
    (c) A lookup table: `if x is exactly one of the 8 training points, return its stored label; otherwise return 0`. It scores 100% on training data and its predictions on anything new are pure noise. This is **memorization** in its purest form, and it is the failure mode Chapter 3 is about. Every model sits on a spectrum between "too rigid to fit the data" and "flexible enough to memorize it."
 
-5. **Coding exercise.** Implement $nearest_{mean}_fit(\mathbf{X}, \mathbf{y})$ and $nearest_{mean}_predict(centroids, \mathbf{X})$ in pure Python (lists, no NumPy), and a `decision_boundary_points(centroids, x_range)` helper that returns points on the boundary line so you could plot it. Then use them to show that adding one extreme outlier to a class visibly moves the boundary. Explain why this happens.
+5. **Coding exercise.** Implement $\texttt{nearest\_mean\_fit}(\mathbf{X}, \mathbf{y})$ and $\texttt{nearest\_mean\_predict}(\texttt{centroids}, \mathbf{X})$ in pure Python (lists, no NumPy), and a `decision_boundary_points(centroids, x_range)` helper that returns points on the boundary line so you could plot it. Then use them to show that adding one extreme outlier to a class visibly moves the boundary. Explain why this happens.
 
    **Answer.**
 
@@ -550,8 +548,7 @@ The `fit`/`predict`/`score` interface is worth memorizing now. Every one of the 
 
    Output:
 
-   
-$$
+   ```text
 clean centroids: {1: [6.5, 3.0], 0: [1.0, 1.0]} -> ([5.5, 2.0], -24.625)
    boundary: [(0, 12.3125), (2, 6.8125), (4, 1.3125), (6, -4.1875)]
    predict [5,1]: [1]
@@ -559,7 +556,7 @@ clean centroids: {1: [6.5, 3.0], 0: [1.0, 1.0]} -> ([5.5, 2.0], -24.625)
    with outlier: {1: [6.5, 3.0], 0: [6.8, 1.0]} -> ([-0.3, 2.0], -2.005)
    predict [5,1]: [0]
    predict [7,2]: [0]
-$$
+   ```
 
 
    (Python will actually print $-0.2999999999999998$ and $-2.0050000000000026$; those are floating-point rounding artifacts of the exact values $-0.3$ and $-2.005$, shown rounded here.)
